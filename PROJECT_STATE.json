@@ -12,22 +12,20 @@
     "P0-18": "access"
   },
   "last_handoff": {
-    "actor": "zn-conductor",
-    "at": "2026-12-17T13:41:43+00:00",
-    "blockers": "اجرای واقعی OpenCode، دو دستگاه و هاست تست بررسی نشده‌اند.",
-    "next": "OpenCode ابتدا /zn-connect برای P0-12 و در صورت نبود دسترسی P0-02 را پیش ببرد.",
-    "revision": "8fcfcc0e56d7dc9911b0751901e3277519c5ec1a",
-    "summary": "۱۰ نقش فعال، گزارش واحد و استفادهٔ مجدد از آزمون موفق در همان نشست برقرار شد.",
-    "tests": "۱۱۲ آزمون محلی موفق بود. هر ۸ رسید قبلی معتبر است.",
-    "tool": "Codex"
+    "actor": "writer-70b3636ad2",
+    "at": "2026-12-17T14:56:56+00:00",
+    "blockers": "P0-12 تا P0-16 منتظر دسترسی هاست؛ P0-06 و P0-18 منتظر دستگاه دوم.",
+    "next": "بررسی P0-03 و P0-10 ادامه یابد؛ P0-12 تا P0-16 در مانع host و P0-06/P0-18 در مانع access باقی‌اند.",
+    "revision": "d392c0cebe12c47907be00a2ded1f34929f43619",
+    "summary": "P0-02 با تطبیق ده ایراد ممیزی، شواهد قبل/بعد و رأی مستقل zn-governance پذیرفته شد.",
+    "tests": "اجرای کامل روی 5576ae0: ۱۱۴ آزمون موفق و ۱۳ skip شامل ۱۲ آزمون Linux در test_host و ۱ آزمون POSIX.",
+    "tool": "opencode"
   },
-  "open": [
-    "P0-02"
-  ],
+  "open": [],
   "phases": {
     "P0": {
-      "accepted": 8,
-      "percent": 44.44,
+      "accepted": 9,
+      "percent": 50.0,
       "total": 18
     },
     "P1": {
@@ -87,8 +85,8 @@
     }
   },
   "progress": {
-    "accepted": 8,
-    "percent": 6.78,
+    "accepted": 9,
+    "percent": 7.63,
     "total": 118
   }
 }
