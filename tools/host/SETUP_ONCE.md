@@ -85,7 +85,7 @@ python -B tools/zn.py deploy --package PATH --approval PATH
 از نشست `Start-ZeeNet.cmd --tool terminal` و پس از همگامی main، فرمان release را اجرا کنید. پس از بررسی واقعی همان بسته توسط مسئول محصول، پلیس و بازبین رابط، مسئول انتشار فایل یک‌بارمصرف `.zeenet/local/approval.json` را با قالب زیر و مقادیر واقعی ایجاد کند. این فایل کنترل تطبیق محلی است. امضای رمزنگاری‌شدهٔ اشخاص نیست. هیچ مدلی حق صدور مجوز ندارد.
 
 ```json
-{"environment":"test","revision":"FULL_MAIN_SHA","sha256":"PACKAGE_SHA256","reviews":["zn-product-manager","zn-police","zn-frontend-qa"]}
+{"environment":"test","revision":"FULL_MAIN_SHA","sha256":"PACKAGE_SHA256","reviews":["zn-product-manager","zn-governance","zn-frontend-qa"]}
 ```
 
 برای deploy آدرس فایل تولیدی release را در --package و همین مسیر محلی را در --approval بدهید. تأیید پس از شروع تلاش مصرف می‌شود. در شکست، پیش از تکرار، سلامت و وضعیت همان نسخه را بررسی و مجوز همان نسخه را دوباره ثبت کنید. فرایند بسته‌بندی و اجرا در این نسخه مخصوص آزمون P0 است.

@@ -9,7 +9,17 @@ STATE = '.zeenet/state/checklist.json'
 BASE = '.zeenet/checklist/base.md'
 VIEW = 'ZeeNet_Phase_Checklist_FA.md'
 SIDES = '.zeenet/reports/'
-ROLES = set('zn-backend zn-frontend zn-frontend-qa zn-police zn-product-manager zn-monitor zn-analyst zn-conductor zn-token-optimizer zn-research zn-prompt-engineer zn-memory zn-handoff zn-pre-reporter zn-phase-reporter zn-checklist'.split())
+ROLES = set('zn-conductor zn-context-optimizer zn-analyst zn-product-manager zn-backend zn-frontend zn-frontend-qa zn-api-qa zn-devops zn-governance'.split())
+LEGACY = {
+    ".zeenet/reports/CK-P0-01-R01.json": "d01636299fb2d8c5974d7e8cf456db6d3490cd5ee0205fe109600ce6ac79a400",
+    ".zeenet/reports/CK-P0-04-R01.json": "e91d9da97a48d3ade29719a3a10d00a12a4cfa3e1bbb07c2d1b4dfd1c2b24228",
+    ".zeenet/reports/CK-P0-05-R01.json": "13eb444e9d4c06e0da7101da404f17ddac3fee501ee6ffe8db40bda8e04c74e2",
+    ".zeenet/reports/CK-P0-07-R01.json": "ac6bb914df19aaf737d066d95691e71813172c7a267159b35206f07d84639c66",
+    ".zeenet/reports/CK-P0-08-R01.json": "7086b3072a1c0f9b24221dae7b98ed6753d15afdb19b7b958ab734e277dc89d9",
+    ".zeenet/reports/CK-P0-09-R01.json": "a2f4f35297cf89d9ccb16adc0b62da3255c38985d6dbb3b87aa276b808a28273",
+    ".zeenet/reports/CK-P0-11-R01.json": "c22bd95f88ca44518647c756bbc0c5a639b2fa8f6354987da34056229f5ef547",
+    ".zeenet/reports/CK-P0-17-R01.json": "38a45e1d8ae37e79438f58e0342dafff49a969b8565b78a65df321b2b4685e80"
+}
 LINE = re.compile(r'^- \[ \] `(P\d+-\d\d)`', re.M)
 BLOCKS = {'remote','host','access','decision','tests','report','tool','review','dependency','source','conflict'}
 LIVE = {'P0-05':'github-repo','P0-06':'handoff','P0-12':'cpanel-ftps','P0-13':'test-release',
@@ -76,7 +86,10 @@ def proof(tid,name):
     require(set(obj)=={'items'} and type(obj['items']) is dict,'receipt must contain items')
     r=obj['items'][tid]
     require(set(r)==set('actor trace reviewer review_trace work review revision scope facts'.split()),'wrong receipt fields')
-    require(r['actor'] in ROLES-{'zn-checklist'} and r['reviewer'] in {'zn-police','zn-product-manager','zn-frontend-qa','zn-monitor'} and r['actor']!=r['reviewer'],'independent review required')
+    historical=LEGACY.get(n)==digest(n)
+    reviewers={'zn-governance','zn-product-manager','zn-frontend-qa','zn-api-qa'}
+    require(r['actor']!=r['reviewer'] and (historical or
+            (r['actor'] in ROLES and r['reviewer'] in reviewers)), 'independent review required')
     require(all(re.fullmatch(r'[A-Za-z0-9._-]{5,128}',r[k]) for k in ('trace','review_trace')) and r['trace']!=r['review_trace'],'different task references required')
     require(re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}',r['revision']),'full work commit required')
     g=subprocess.run(['git','merge-base','--is-ancestor',r['revision'],'HEAD'],cwd=ROOT,capture_output=True,timeout=20)

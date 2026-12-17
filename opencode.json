@@ -25,26 +25,6 @@
     },
     {
       "action": "read",
-      "resource": "NEXT_TASK.md",
-      "effect": "allow"
-    },
-    {
-      "action": "read",
-      "resource": "HANDOFF.md",
-      "effect": "allow"
-    },
-    {
-      "action": "read",
-      "resource": "CHANGELOG.md",
-      "effect": "allow"
-    },
-    {
-      "action": "read",
-      "resource": "BLOCKERS.md",
-      "effect": "allow"
-    },
-    {
-      "action": "read",
       "resource": "DECISIONS.md",
       "effect": "allow"
     },

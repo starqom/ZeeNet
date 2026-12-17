@@ -125,10 +125,8 @@ def handoff(root):
     lines = ''.join(f'<div><dt>{label}</dt><dd><bdi>{text(data.get(k) or "ثبت نشده")}</bdi></dd></div>'
                     for k, label in fields)
     notes = []
-    for key, name, label in [('summary', 'HANDOFF.md', 'آخرین فعالیت'), ('next', 'NEXT_TASK.md', 'گام بعدی')]:
+    for key, label in [('summary','آخرین فعالیت'), ('next','گام بعدی')]:
         value = data.get(key, '')
-        if not value and (root / name).is_file():
-            value = re.sub(r'^#+ .+\n?', '', read(root, name), flags=re.M)
         notes.append(f'<div><h3>{label}</h3><p>{text(value or "ثبت نشده")}</p></div>')
     return f"""<section class="handoff">
 <div class="line"><h2>تحویل نوبت</h2><span>زمان تهران · {stamp(data.get("at")) or "ثبت نشده"}</span></div>

@@ -61,7 +61,7 @@ class GraphChecks(unittest.TestCase):
             gf.require_ready(self.root)
 
     def test_source_change_only(self):
-        (self.root / "NEXT_TASK.md").write_text("handoff")
+        (self.root / "PROJECT_STATE.json").write_text("handoff")
         self.source.write_bytes(b"n = 2\r\n")
         gf.require_ready(self.root)
         self.source.write_bytes(b"n = 3\n")

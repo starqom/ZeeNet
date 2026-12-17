@@ -65,22 +65,34 @@ def frozen_checks(root, tree, index, folder):
     scores=guard.audit(root,tree)
     ck.require(min(scores.values())>=70,'Score below threshold.')
     required={'tools/zn.py','tools/guard.py','tools/team.py','PROGRESS.html',
-              'AGENTS.md','opencode.json','HANDOFF.md','PROJECT_STATE.json',
-              'NEXT_TASK.md','.zeenet/state/phases.json','.zeenet/state/checklist.json'}
-    ck.require(required<=scores.keys() and len([n for n in scores if n.startswith('.opencode/agents/')])==16,
+              'AGENTS.md','opencode.json','.zeenet/state/handoff.json','PROJECT_STATE.json',
+              '.zeenet/state/phases.json','.zeenet/state/checklist.json'}
+    ck.require(required<=scores.keys() and {n for n in scores if n.startswith('.opencode/agents/')}=={f'.opencode/agents/{r}.md' for r in ck.ROLES},
                'Required sources or roles missing.')
     folder.mkdir()
     git(root,'checkout-index','--all','--prefix='+folder.as_posix()+'/',index=index)
-    # A prior accepted report may not be silently removed or changed in this snapshot.
-    for name in scores:
-        if name.startswith('.zeenet/reports/') and not name.endswith('/LATEST.md'):
-            previous=git(root,'ls-tree','HEAD','--',name)
-            ck.require(not previous or previous==git(root,'ls-tree',tree,'--',name),
-                       'Historical report modified.')
-    removed=git(root,'diff','--name-only','--diff-filter=D','HEAD',tree,'--','.zeenet/reports')
-    ck.require(not removed,'Historical reports removed.')
+    # One diff instead of starting one Git process per historical report.
+    changed=git(root,'diff','--no-renames','--name-only','--diff-filter=MDT','HEAD',tree,
+                '--','.zeenet/reports')
+    ck.require(changed in ('','.zeenet/reports/LATEST.md'),'Historical reports modified or removed.')
+    verify_once(root,tree,folder)
+
+
+_last_verified=None
+
+
+def verify_once(root,tree,folder):
+    """Reuse only a successful run for identical inputs within this process."""
+    global _last_verified
+    listing=git(root,'ls-tree','-r','-z',tree)
+    derived={'PROGRESS.html','PROJECT_STATE.json','.zeenet/state/handoff.json'}
+    inputs=tuple(row for row in listing.split('\0') if row and row.split('\t',1)[1] not in derived)
+    key=(root,sys.executable,sys.version,os.environ.get('PATH'),inputs)
+    if _last_verified==key:return
+    _last_verified=None
     verify_tests(folder)
     product_check.verify(folder)
+    _last_verified=key
 
 
 def work_fingerprint(root,names):

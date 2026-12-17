@@ -9,10 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 AGENTS = ROOT / ".opencode/agents"
 COMMANDS = ROOT / ".opencode/commands"
-NAMES = {"zn-" + name for name in (
-    "conductor token-optimizer pre-reporter checklist research prompt-engineer analyst "
-    "product-manager backend frontend frontend-qa monitor police memory handoff phase-reporter"
-).split()}
+NAMES = set("zn-conductor zn-context-optimizer zn-analyst zn-product-manager zn-backend zn-frontend zn-frontend-qa zn-api-qa zn-devops zn-governance".split())
 ENFORCER = "zn-shadcn-admin-enforcer"
 CONFIG = json.loads((ROOT / "opencode.json").read_text(encoding="utf-8"))
 
@@ -55,9 +52,8 @@ class TeamRoles(unittest.TestCase):
                 self.assertIn(name, prompt)
                 self.assertEqual(effect("zn-conductor", "subagent", name), "allow")
             self.assertEqual(effect(name, "subagent", "general"), "deny")
-        order = ["zn-token-optimizer", "zn-pre-reporter", "zn-checklist", "zn-research", "zn-prompt-engineer"]
-        indices = [prompt.index(n) for n in order]
-        self.assertEqual(indices, sorted(indices))
+        self.assertEqual(len(NAMES),10)
+        self.assertIn('python -B tools/zn.py brief',header(AGENTS/'zn-conductor.md')[0])
 
     def test_commands_no_shell_expansion(self):
         for command in "first resume start handoff check connect template checklist".split():

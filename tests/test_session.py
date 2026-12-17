@@ -101,3 +101,24 @@ class Session(unittest.TestCase):
 
 Session.fixture_setup=_Fixture.setUp
 del _Fixture
+
+
+class Reuse(unittest.TestCase):
+    def test_only_handoff_reuses_success(self):
+        tree='100644 blob 123\ttools/run.py\0'
+        inputs=[tree+'100644 blob '+n+'\tPROJECT_STATE.json\0' for n in ('a','b')]
+        with patch.object(publish,'_last_verified',None),patch.object(publish,'git',side_effect=inputs+[tree+'100644 blob x\ttests/test_roles.py\0']),patch.object(publish,'verify_tests') as tests,patch.object(publish.product_check,'verify') as product:
+            for n in range(3):publish.verify_once('repo',n,'export')
+            self.assertEqual((tests.call_count,product.call_count),(2,2))
+
+    def test_failure_is_never_cached(self):
+        with patch.object(publish,'_last_verified',None),patch.object(publish,'git',return_value='100644 blob abc\ta\0'),patch.object(publish,'verify_tests',side_effect=ValueError) as tests:
+            for _ in range(2):
+                with self.assertRaises(ValueError):publish.verify_once('repo','rev','export')
+            self.assertEqual(tests.call_count,2)
+
+    def test_no_duplicate_note(self):
+        m=publish.memory
+        with patch.object(ck,'data',return_value=dict(actor='a',tool='b',summary='c',next='d',tests='e',blockers='f')),patch.object(ck,'write') as write:
+            self.assertFalse(m.note('a','b','a'*40,'c','d','e','f'))
+            write.assert_not_called()

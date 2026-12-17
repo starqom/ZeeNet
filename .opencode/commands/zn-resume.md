@@ -3,4 +3,4 @@ description: ادامهٔ معتبر آخرین کار تحویل‌شده
 agent: zn-conductor
 subagent: false
 ---
-در P0 از .zeenet/prompts/HOST.md شروع کن. اولین کار عملی OpenCode بررسی هاست تست است. در ادامه طبق .zeenet/prompts/RESUME.md و NEXT_TASK.md از آخرین ردیف مجاز و ناتمام ادامه بده. هر تغییر فقط پس از اثبات نشست نویسنده، کنترل وابستگی‌ها و نبود تعارض انجام شود. اگر شرح تحویل با نسخه سازگار نیست، مغایرت را گزارش بده.
+در OpenCode ابتدا P0-12 طبق HOST.md سپس .zeenet/prompts/RESUME.md.

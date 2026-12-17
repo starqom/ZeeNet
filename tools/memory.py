@@ -42,24 +42,6 @@ def refresh(write=False):
                  blocked=blocked,last_handoff=hand)
     files={
         'PROJECT_STATE.json':ck.asjson(overall),
-        'HANDOFF.md':f"""# تحویل آخرین نوبت
-
-{hand['at']} · {hand['actor']} · {hand['tool']}
-
-نسخهٔ مبنای بررسی `{hand['revision']}`
-
-{hand['summary']}
-
-## آزمون‌ها
-
-{hand['tests']}
-
-## اقدام بعدی
-
-{hand['next']}
-""",
-        'NEXT_TASK.md':f"# ادامهٔ {ph}\n\n{hand['next']}\n\nردیف‌های باز و در حال کار به ترتیب اولویت\n\n"+'، '.join(pending or ['نیازمند بررسی شواهد'])+'\n',
-        'BLOCKERS.md':'# موارد مسدود\n\n'+hand['blockers']+'\n\n'+''.join(f'- {k} — {v}\n' for k,v in sorted(blocked.items())),
         'PROGRESS.html':progress.render(ck.ROOT),
     }
     for path, data in files.items():
@@ -75,11 +57,23 @@ def note(actor, tool, revision, summary, next_task, tests, blockers):
         ck.require(isinstance(v,str) and 0<len(v.strip())<=1200 and not re.search(r'[\r\n\x00<>]',v),
                    'Use one short plain-text line for each handoff field.')
         guard.no_secrets(v)
-    stamp=datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-%f')
-    name=f'.zeenet/reports/NOTE-{stamp}.json'
-    ck.require(not ck.rel(name).exists(), 'Duplicate note')
-    ck.write(name,ck.asjson(rec))
+    old=ck.data(HANDOFF)
+    if all(rec[k]==old.get(k) for k in ('actor','tool','summary','next','tests','blockers')):
+        return False
     ck.write(HANDOFF,ck.asjson(rec))
-    old=ck.read('CHANGELOG.md') if ck.rel('CHANGELOG.md').exists() else '# سابقهٔ تحویل\n'
-    ck.write('CHANGELOG.md', old+f"\n- [{stamp}]({name}) · {actor} · {summary}\n")
     refresh(True)
+    return True
+
+
+def brief():
+    state=refresh()
+    phase=state['active']
+    count=state['phases'].get(phase,state['progress'])
+    hand=state['last_handoff']
+    task=state['open'][0] if state['open'] else None
+    if phase=='P0' and ck.load()['rows'].get('P0-12',{}).get('s')!='ok':
+        task='P0-12'
+    return dict(phase=phase,accepted=count['accepted'],total=count['total'],
+                task=task,blocked=state['blocked'].get(task),
+                fallback=next((k for k in state['open'] if k!=task),None),
+                next=hand['next'][:180])

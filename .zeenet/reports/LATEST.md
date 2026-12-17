@@ -1,3 +1,3 @@
-# راهنمای آخرین تحویل
+# وضعیت جاری
 
-نتیجهٔ فعلی در [تحویل](../../HANDOFF.md)، [تاریخچهٔ نوبت‌ها](../../CHANGELOG.md) و [چک‌لیست](../../ZeeNet_Phase_Checklist_FA.md) است. در [وضعیت شواهد](../state/checklist.json) برای هر مورد پذیرفته‌شده مسیر رسید و هش گزارش‌ها را ببینید. [ممیزی زیرساخت](P0-AUDIT-R01.md) موارد باز را جدا کرده است.
+[آخرین تحویل](../../PROJECT_STATE.json) · [شواهد](../state/checklist.json) · [چک‌لیست](../../ZeeNet_Phase_Checklist_FA.md)

@@ -73,8 +73,8 @@ class PhaseControl(unittest.TestCase):
         roles = {
             "zn-conductor": "P0-01 P0-05 P0-18 P1-14",
             "zn-analyst": "P0-02 P1-02 P1-03 P1-04",
-            "zn-monitor": "P0-08",
-            "zn-police": "P0-09 P1-07 P1-13",
+            "zn-api-qa": "P0-08",
+            "zn-governance": "P0-09 P1-07 P1-13",
             "zn-frontend": "P0-10 P0-17 P1-06 P1-08 P1-09",
             "zn-frontend-qa": "P0-15 P1-10 P1-11 P1-12",
         }
@@ -82,7 +82,7 @@ class PhaseControl(unittest.TestCase):
             if not tid.startswith(phase + "-"):
                 continue
             actor = next((role for role, ids in roles.items() if tid in ids.split()), "zn-backend")
-            reviewer = "zn-monitor" if actor == "zn-police" else "zn-police"
+            reviewer = "zn-api-qa" if actor == "zn-governance" else "zn-governance"
             work, review = [ck.SIDES + prefix + tid + ".md" for prefix in ("W-", "R-")]
             fact = facts.get(tid, {})
             if tid in ck.LIVE:

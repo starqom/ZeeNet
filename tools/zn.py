@@ -39,7 +39,7 @@ def show():
     s=memory.refresh()
     p=s['progress']
     print(s['active'],p['accepted'],'/',p['total'],p['percent'],'%',flush=True)
-    print(ck.read('NEXT_TASK.md'),flush=True)
+    print(s['last_handoff']['next'][:180],flush=True)
 
 
 def view():
@@ -72,7 +72,7 @@ def approval(path,revision,package):
     item=guard.strict_json(ck.read(APPROVAL))
     ck.require(item==dict(environment='test',revision=revision,
               sha256=hashlib.sha256(package.read_bytes()).hexdigest(),
-              reviews=['zn-product-manager','zn-police','zn-frontend-qa']),
+              reviews=['zn-product-manager','zn-governance','zn-frontend-qa']),
               'Release approval does not match this build.')
 
 
@@ -161,7 +161,7 @@ def handle(child,tool):
     missing=(sha()!=start or bool(guard.changes(ROOT))) and ck.digest(memory.HANDOFF)==previous
     if missing:
         with ck.lock():
-            memory.note('zn-handoff','launcher',sha(),'نشست با تغییر و بدون گزارش صریح پایان یافت.',
+            memory.note('launcher','launcher',sha(),'نشست با تغییر و بدون گزارش صریح پایان یافت.',
                         'اختلاف این نسخه و آخرین تحویل معتبر را پیش از ادامه بررسی کنید.',
                         'نتیجهٔ تست مرحله ثبت نشده است.','گزارش تکمیلی نویسنده لازم است.')
     end=watcher.flush()
@@ -227,7 +227,7 @@ def main(args):
         return
     p=argparse.ArgumentParser()
     sub=p.add_subparsers(dest='cmd',required=True)
-    for name in ('status','check','view','sync','whoami','release','doctor','host-check','host-release'):
+    for name in ('brief','status','check','view','sync','whoami','release','doctor','host-check','host-release'):
         sub.add_parser(name)
     st=sub.add_parser('start')
     st.add_argument('--tool',choices=CLIENTS,default='opencode')
@@ -243,7 +243,8 @@ def main(args):
     dp.add_argument('--package',required=True)
     dp.add_argument('--approval',required=True)
     a=p.parse_args(args)
-    if a.cmd=='status':show()
+    if a.cmd=='brief':print(json.dumps(memory.brief(),ensure_ascii=False,separators=(',',':')))
+    elif a.cmd=='status':show()
     elif a.cmd=='view':view()
     elif a.cmd=='check':
         show()
@@ -264,8 +265,8 @@ def main(args):
     elif a.cmd=='note':
         actor=identity()
         with ck.lock():
-            memory.note(actor,os.environ.get('ZN_CLIENT','terminal'),sha(),a.summary,a.next,a.tests,a.blockers)
-        ck.write(LOCAL+'flush','1')
+            changed=memory.note(actor,os.environ.get('ZN_CLIENT','terminal'),sha(),a.summary,a.next,a.tests,a.blockers)
+        if changed:ck.write(LOCAL+'flush','1')
     elif a.cmd=='phase':
         identity()
         print(phase_control.change(a.action,a.phase_id,a.evidence))
