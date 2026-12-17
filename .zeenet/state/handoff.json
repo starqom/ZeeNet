@@ -1,10 +1,10 @@
 {
-  "actor": "writer-69a5193853",
-  "at": "2026-12-17T20:04:56+00:00",
-  "blockers": "P0-12..P0-16 بلاک host (مسیر 404 و گواهی خودامضا)؛ P0-06/P0-18 بلاک access؛ ناسازگاری هش result-desktop.png و ارجاع غایب review-draft.",
-  "next": "P1-01/P1-14 نیازمند میزبان واقعی، P1-04 نیازمند GF-05/H01-H06 با عضو دوم و بنچمارک توکن، و اصلاح review-draft توسط مالک بسته است؛ ردیف P1 پذیرفته نشد.",
-  "revision": "488fadc4e6b5e58a076b136086d6ec38f21e2aeb",
-  "summary": "گزارش اعتبارسنجی محلی P1 R01 منتشر شد: قالب، Graphify محلی، Django/PostgreSQL زنده، فرانت‌اند و مرورگر آزمون شدند و موانع باز صادقانه ثبت شد.",
-  "tests": "verify.py 580 فایل؛ قالب 247 فایل؛ Graphify fixture 5/7 و 6/9 node/edge؛ Django 5 آزمون و PG زنده 200/503/405؛ pnpm lint/build و مرورگر 6 عرض؛ جزئیات در گزارش.",
+  "actor": "writer-4a565cea3f",
+  "at": "2026-12-17T20:40:38+00:00",
+  "blockers": "فاز فعال P0 (11 از 18) و موانع host/access بدون ورودی جدید تکرار نشدند؛ P1-01/P1-14 و GF-05/H01-H06 باز؛ Graphify.json ساخته نشد.",
+  "next": "پذیرش ردیف‌های P1 نیازمند فعال‌شدن فاز P1 پس از P0 و رفع موانع باز است؛ هیچ ردیف P1 اعمال نشد.",
+  "revision": "ef852d5cb62d58f1916ba1ca0b37fe7ac6032238",
+  "summary": "بسته R02 بررسی شد؛ اصلاحات P1-08/P1-11/P1-13 محلی معتبرند و بازبینی QA و Police هر دو PASS شد؛ گزارش P1-LOCAL-VALIDATION-R02 منتشر شد.",
+  "tests": "verify.py 581 فایل + گزارش UI و 6 هش؛ web_digest 290fd17b منطبق؛ مرورگر 6 عرض و تعاملات؛ zn_template verify و verify --local در سندباکس PASS؛ بازبینی QA و Police PASS؛ Django/Graphify/بیلد طبق دستور تکرار نشد.",
   "tool": "terminal"
 }
