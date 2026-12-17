@@ -66,8 +66,14 @@
       "s": "ok"
     },
     "P0-09": {
-      "at": "2026-12-17T05:40:54+00:00",
-      "s": "work"
+      "at": "2026-12-17T10:52:32+00:00",
+      "hashes": {
+        ".zeenet/reports/CK-P0-09-R01.json": "a2f4f35297cf89d9ccb16adc0b62da3255c38985d6dbb3b87aa276b808a28273",
+        ".zeenet/reports/REVIEW-P0-09-R01.md": "d2e412ec1a58c896aa5ea43f9dd348faa75713281cc88ef14981ee9098dd222e",
+        ".zeenet/reports/WORK-P0-09-R01.md": "ed926b26c729281cd3488d5b9a8d0044b29ac5c3b95417b54afbb18c2b93d7ea"
+      },
+      "receipt": ".zeenet/reports/CK-P0-09-R01.json",
+      "s": "ok"
     },
     "P0-10": {
       "at": "2026-12-17T05:40:54+00:00",

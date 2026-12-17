@@ -59,8 +59,10 @@ def command(tool):
         ck.require(b'--standalone' in flags,'Standalone OpenCode required to inherit this shift.')
         cmd=[binary,'--standalone']
         if b'--agent' in flags:cmd+=['--agent','zn-conductor']
-        if b'--prompt' in flags:cmd+=['--prompt',PROMPT]
-        else:print('OpenCode: /zn-resume',flush=True)
+        first=ck.phase()=='P0' and ck.load()['rows'].get('P0-12',{}).get('s')!='ok'
+        prompt='Verify writer. First task: follow .zeenet/prompts/HOST.md for P0-12. Persian, concise.' if first else PROMPT
+        if b'--prompt' in flags:cmd+=['--prompt',prompt]
+        else:print('OpenCode:', '/zn-connect' if first else '/zn-resume',flush=True)
         return cmd
     return [binary,PROMPT]
 
@@ -74,16 +76,40 @@ def approval(path,revision,package):
               'Release approval does not match this build.')
 
 
-def deploy(package,receipt):
+def host_check():
+    import http.client
+    identity()
+    ck.require(os.getenv('ZN_CLIENT')=='opencode' and ck.phase()=='P0','OpenCode P0 only.')
+    stage='local test profile'
+    try:
+        cfg=release._config(ROOT)
+        stage='FTPS'
+        with release._connect(cfg) as ftp:
+            ftp.voidcmd('NOOP')
+        stage='HTTPS'
+        conn=http.client.HTTPSConnection(release.wire.endpoint(cfg['ZN_HEALTH_URL']),timeout=8)
+        try:
+            conn.request('GET','/api/health/',headers={'Cache-Control':'no-store'})
+            status=conn.getresponse().status
+        finally:
+            conn.close()
+        print('FTPS connected, HTTPS',status,'- readiness and release health unverified.')
+    except Exception:
+        raise ValueError('Host preflight blocked at '+stage+'. No upload.') from None
+
+
+def deploy(package,receipt,*,via_opencode=False):
     identity()
     rev=sha()
-    ck.require(ck.phase()=='P0' and os.getenv('ZN_CLIENT')=='terminal',
-               'Use a terminal writer session for P0 deployment.')
+    client='opencode' if via_opencode else 'terminal'
+    ck.require(ck.phase()=='P0' and os.getenv('ZN_CLIENT')==client,'Wrong release session.')
+    if via_opencode:
+        ck.require(ck.load()['rows'].get('P0-12',{}).get('s')=='ok','P0-12 evidence required.')
     ck.require(team.tip(ROOT)==rev,'Remote differs.')
     memory.refresh()
     guard.audit(ROOT,rev)
     original=release.build(ROOT,rev)
-    ck.require(Path(package).absolute()==original,'Package path mismatch.')
+    if not via_opencode:ck.require(Path(package).absolute()==original,'Package path mismatch.')
     approval(receipt,rev,original)
     identity()
     done=ck.rel(LOCAL+'used-'+secrets.token_hex(8)+'.json')
@@ -201,7 +227,7 @@ def main(args):
         return
     p=argparse.ArgumentParser()
     sub=p.add_subparsers(dest='cmd',required=True)
-    for name in ('status','check','view','sync','whoami','release','doctor'):
+    for name in ('status','check','view','sync','whoami','release','doctor','host-check','host-release'):
         sub.add_parser(name)
     st=sub.add_parser('start')
     st.add_argument('--tool',choices=CLIENTS,default='opencode')
@@ -251,6 +277,8 @@ def main(args):
         guard.audit(ROOT,rev)
         path=release.build(ROOT,rev)
         print(path,hashlib.sha256(path.read_bytes()).hexdigest())
+    elif a.cmd=='host-check':host_check()
+    elif a.cmd=='host-release':deploy(None,APPROVAL,via_opencode=True)
     elif a.cmd=='deploy':deploy(a.package,a.approval)
 
 

@@ -66,6 +66,12 @@ class TeamRoles(unittest.TestCase):
             self.assertIn("subagent: false", fields)
             self.assertNotIn("!`", body)
 
+    def test_host_scope(self):
+        for role in NAMES:
+            for cmd,decision in [('host-check','allow'),('host-release','ask')]:
+                expected=decision if role=='zn-conductor' else 'deny'
+                self.assertEqual(effect(role,'shell','python -B tools/zn.py '+cmd),expected)
+
     def test_denials(self):
         for name in NAMES:
             for path in (".env", ".zeenet/local/writer.key", ".git/config", "web/src/.env.local",

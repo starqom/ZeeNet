@@ -32,7 +32,9 @@ class Checks(unittest.TestCase):
     def test_required_suites_must_run(self):
         names='cockpit graph_check guard host phase_control profile progress release roles session team template preflight'.split()
         self.files(*('tests/test_'+n+'.py' for n in names))
-        (self.root/'tests/test_extra.py').write_text('import unittest\\nclass A(unittest.TestCase):\\n    def test_extra(self): pass\\n')
+        valid="import unittest\nclass A(unittest.TestCase):\n    def test_extra(self): pass\n"
+        compile(valid,'test_extra.py','exec')
+        (self.root/'tests/test_extra.py').write_text(valid)
         with self.assertRaisesRegex(ValueError,'Unit tests failed'):publish.verify_tests(self.root)
 
     def test_mobile_variants(self):
@@ -71,9 +73,27 @@ class Checks(unittest.TestCase):
         self.assertFalse(any('test' in c.args[1] for c in self.run_check.call_args_list))
 
     def test_client_flags_checked(self):
-        with patch.object(zn.shutil,'which',return_value='opencode'),patch.object(zn.subprocess,'run') as cli:
+        with patch.object(zn.ck,'phase',return_value='P0'),patch.object(zn.ck,'load',return_value={'rows':{}}),patch.object(zn.shutil,'which',return_value='opencode'),patch.object(zn.subprocess,'run') as cli:
             cli.return_value.stdout=b'--standalone --prompt --agent'
             cli.return_value.stderr=b''
-            self.assertIn('zn-conductor',zn.command('opencode'))
+            cmd=zn.command('opencode')
+            self.assertIn('zn-conductor',cmd)
+            self.assertIn('HOST.md',cmd[-1])
             cli.return_value.stdout=b'--agent'
             with self.assertRaises(ValueError):zn.command('opencode')
+
+    @patch.object(zn,'identity',return_value='writer')
+    @patch.object(zn.ck,'phase',return_value='P0')
+    @patch.dict(zn.os.environ,ZN_CLIENT='opencode')
+    def test_missing_host_no_transfer(self,*_):
+        with patch.object(zn.release,'_config',side_effect=ValueError('hidden')),patch.object(zn.release,'_connect') as ftp:
+            with self.assertRaisesRegex(ValueError,'local test profile'):zn.host_check()
+            ftp.assert_not_called()
+
+    @patch.object(zn,'identity',return_value='writer')
+    @patch.object(zn.ck,'phase',return_value='P0')
+    @patch.dict(zn.os.environ,ZN_CLIENT='opencode')
+    def test_unverified_host_no_release(self,*_):
+        with patch.object(zn,'sha',return_value='a'*40),patch.object(zn.ck,'load',return_value={'rows':{}}),patch.object(zn.release,'deploy') as send:
+            with self.assertRaisesRegex(ValueError,'P0-12 evidence'):zn.main(['host-release'])
+            send.assert_not_called()

@@ -1,0 +1,15 @@
+{
+  "items": {
+    "P0-09": {
+      "actor": "zn-conductor",
+      "facts": {},
+      "review": ".zeenet/reports/REVIEW-P0-09-R01.md",
+      "review_trace": "preflight-review",
+      "reviewer": "zn-police",
+      "revision": "2d3af2cc8fd80aa295107fc1e3cc13b387a3b0e2",
+      "scope": "project",
+      "trace": "preflight-test",
+      "work": ".zeenet/reports/WORK-P0-09-R01.md"
+    }
+  }
+}
