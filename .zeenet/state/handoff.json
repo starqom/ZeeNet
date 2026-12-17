@@ -1,10 +1,10 @@
 {
-  "actor": "writer-c632e31e0c",
-  "at": "2026-12-17T21:14:56+00:00",
-  "blockers": "فاز P0 فعال (۱۱ از ۱۸) و موانع host/access بدون ورودی جدید تکرار نشدند؛ P1-01/P1-14 و GF-05/H01-H06 باز؛ Graphify.json ساخته نشد.",
-  "next": "پذیرش P1 نیازمند فعال‌شدن فاز P1 پس از P0 و رفع موانع host/GF-05/H01-H06 است؛ هیچ ردیف P1 اعمال نشد.",
-  "revision": "bd5273880bebc922a324f173d6bd9a92cefcd2bd",
-  "summary": "بسته R03 بررسی شد؛ ۵۸۶ فایل، digest d6172b20… و delta ۱/۲۰/۲ منطبق؛ اصلاح auth-store/tsconfig/حذف .env.example و netlify و شواهد local-evidence تأیید شد و QA/Police هر دو PASS دادند.",
-  "tests": "rehearse.py/verify.py ۵۸۶ فایل + گزارش و ۶ هش؛ digest/delta مستقل؛ مرورگر ۶ عرض با API محلی؛ JSON/tsconfig و auth-store؛ QA/Police PASS؛ Django/Graphify/بیلد کامل تکرار نشد.",
+  "actor": "writer-8aad0c6b09",
+  "at": "2026-12-17T21:55:04+00:00",
+  "blockers": "موانع host/GF-05/H01-H06 و فاز P0 باقی است؛ هیچ پذیرش رسمی، seed، تغییر فاز یا Graphify.json ایجاد نشد.",
+  "next": "P1-01/P1-14 و GF-05/H01-H06 همچنان بازند؛ برای پیشروی، دستور مالک برای رفع موانع host/دستگاه دوم و فعال‌سازی فاز P1 لازم است.",
+  "revision": "7a2483344c4a7c60cd44acf7b91f23a99d5061cf",
+  "summary": "اصلاحات محلی R04 اعمال و اعتبارسنجی شد؛ بستهٔ مستقل ZeeNet_P1_Local_R04.zip و گزارش P1-LOCAL-VALIDATION-R04 منتشر شد و QA/Police PASS دادند.",
+  "tests": "rehearse/verify و آزمون‌های منفی، lint/tsc/build، Prettier، آزمون کوکی در مرورگر و شش عرض result؛ ZIP/SHA-256 و شواهد محلی تأیید شد.",
   "tool": "terminal"
 }
