@@ -48,11 +48,17 @@ def view():
     webbrowser.open(ck.rel('PROGRESS.html').as_uri())
 
 
-def command(tool):
+def command(tool,desktop=False):
     if tool=='terminal':
         return ['cmd.exe','/d'] if os.name=='nt' else ['/bin/sh','-i']
     binary=shutil.which(tool)
     ck.require(binary,'Client missing from PATH.')
+    if desktop:
+        ck.require(tool=='opencode','Desktop requires OpenCode.')
+        info=subprocess.run([binary,'serve','--help'],capture_output=True,timeout=20,check=True)
+        flags=info.stdout+info.stderr
+        ck.require(b'--hostname' in flags and b'--port' in flags,'OpenCode serve unavailable.')
+        return [binary,'serve','--hostname','127.0.0.1','--port','4096']
     if tool=='opencode':
         helptext=subprocess.run([binary,'--help'],capture_output=True,timeout=20,check=True)
         flags=helptext.stdout+helptext.stderr
@@ -119,7 +125,7 @@ def deploy(package,receipt,*,via_opencode=False):
     print(version)
 
 
-def handle(child,tool):
+def handle(child,tool,desktop=False):
     def event(kind):
         cockpit.render_local(ROOT,tool,kind)
     event('start')
@@ -128,6 +134,7 @@ def handle(child,tool):
     flush=ck.rel(LOCAL+'flush')
     start=sha()
     previous=ck.digest(memory.HANDOFF)
+    stopped=False
     while child.poll() is None:
         try:
             if time.monotonic()-last>=45:
@@ -143,6 +150,7 @@ def handle(child,tool):
                 if watcher.last!=old:event('change')
             time.sleep(1)
         except KeyboardInterrupt:
+            stopped=True
             if child.poll() is None:
                 child.terminate()
             break
@@ -157,6 +165,7 @@ def handle(child,tool):
             watcher.error=str(exc)
             time.sleep(3)
     result=child.wait(timeout=20)
+    if desktop and stopped:result=0
     team.renew(ROOT)
     missing=(sha()!=start or bool(guard.changes(ROOT))) and ck.digest(memory.HANDOFF)==previous
     if missing:
@@ -172,13 +181,14 @@ def handle(child,tool):
     return result
 
 
-def start(tool,recover):
+def start(tool,recover,desktop=False):
+    ck.require(not desktop or tool=='opencode','Desktop requires OpenCode.')
     restart=os.environ.pop('ZN_RESTART','')
     if restart:
         ck.require(hmac.compare_digest(ck.read(LOCAL+'restart'),hashlib.sha256(restart.encode()).hexdigest()),
                    'Restart mismatch.')
         ck.rel(LOCAL+'restart').unlink()
-        return launch(tool)
+        return launch(tool,desktop=True) if desktop else launch(tool)
     before=sha()
     if not team.acquire(ROOT,recover=recover):
         team.sync(ROOT)
@@ -190,25 +200,34 @@ def start(tool,recover):
             # Re-import updated launch code after fast-forward, under this same lease.
             nonce=secrets.token_hex(32)
             ck.write(LOCAL+'restart',hashlib.sha256(nonce.encode()).hexdigest())
-            return subprocess.call([sys.executable,'-B','tools/zn.py','start','--tool',tool],cwd=ROOT,
+            return subprocess.call([sys.executable,'-B','tools/zn.py','start','--tool',tool]+(['--desktop'] if desktop else []),cwd=ROOT,
                  env={**os.environ,'ZN_RESTART':nonce})
-        return launch(tool)
+        return launch(tool,desktop=True) if desktop else launch(tool)
     finally:
         session.unlink(missing_ok=True)
         team.release(ROOT)
         print('Writer lease released.',flush=True)
 
 
-def launch(tool):
+def launch(tool,desktop=False):
     team.assert_writer(ROOT)
     publish.retry(ROOT)
     show()
     nonce=secrets.token_hex(32)
     ck.write(LOCAL+'session',hashlib.sha256(nonce.encode()).hexdigest())
-    child=subprocess.Popen(command(tool),cwd=ROOT,
-         env={**os.environ,'ZN_SESSION':nonce,'ZN_CLIENT':tool,'PYTHONUTF8':'1'})
+    env={**os.environ,'ZN_SESSION':nonce,'ZN_CLIENT':tool,'PYTHONUTF8':'1'}
+    args=command(tool,desktop=True) if desktop else command(tool)
+    if desktop:
+        # One ephemeral password per dedicated loopback server. Never persisted by ZeeNet.
+        pw=secrets.token_hex(24)
+        env.update(OPENCODE_PASSWORD=pw,OPENCODE_SERVER_PASSWORD=pw,
+                   OPENCODE_SERVER_USERNAME='opencode')
+        print('Desktop server: http://127.0.0.1:4096',flush=True)
+        print('Username: opencode; local password: '+pw,flush=True)
+        print('Keep this window open. Do not share the password or terminal output.',flush=True)
+    child=subprocess.Popen(args,cwd=ROOT,env=env)
     try:
-        return handle(child,tool)
+        return handle(child,tool,desktop=True) if desktop else handle(child,tool)
     finally:
         if child.poll() is None:
             child.terminate()
@@ -231,6 +250,7 @@ def main(args):
         sub.add_parser(name)
     st=sub.add_parser('start')
     st.add_argument('--tool',choices=CLIENTS,default='opencode')
+    st.add_argument('--desktop',action='store_true',help='Dedicated local server for OpenCode Desktop')
     st.add_argument('--recover',action='store_true')
     n=sub.add_parser('note')
     for key in ('summary','next','tests','blockers'):
@@ -261,7 +281,7 @@ def main(args):
         print(team.sync(ROOT))
         show()
     elif a.cmd=='whoami':print(identity())
-    elif a.cmd=='start':return start(a.tool,a.recover)
+    elif a.cmd=='start':return start(a.tool,a.recover,desktop=a.desktop)
     elif a.cmd=='note':
         actor=identity()
         with ck.lock():

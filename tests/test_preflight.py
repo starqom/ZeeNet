@@ -97,3 +97,24 @@ class Checks(unittest.TestCase):
         with patch.object(zn,'sha',return_value='a'*40),patch.object(zn.ck,'load',return_value={'rows':{}}),patch.object(zn.release,'deploy') as send:
             with self.assertRaisesRegex(ValueError,'P0-12 evidence'):zn.main(['host-release'])
             send.assert_not_called()
+
+    def test_desktop_dedicated_loopback(self):
+        with patch.object(zn.shutil,'which',return_value='opencode'),patch.object(zn.subprocess,'run') as cli:
+            cli.return_value.stdout=b'--hostname --port'
+            cli.return_value.stderr=b''
+            self.assertEqual(zn.command('opencode',desktop=True),
+                             ['opencode','serve','--hostname','127.0.0.1','--port','4096'])
+            cli.return_value.stdout=b'--port'
+            with self.assertRaises(ValueError):zn.command('opencode',desktop=True)
+
+    def test_desktop_uses_writer_and_ephemeral_password(self):
+        from contextlib import redirect_stdout
+        import io
+        with patch.object(zn.team,'assert_writer'),patch.object(zn.publish,'retry'),patch.object(zn,'show'),patch.object(zn.ck,'write'),patch.object(zn,'command',return_value=['opencode','serve']),patch.object(zn.subprocess,'Popen') as child,patch.object(zn,'handle',return_value=0),redirect_stdout(io.StringIO()):
+            child.return_value.poll.return_value=0
+            self.assertEqual(zn.launch('opencode',desktop=True),0)
+            env=child.call_args.kwargs['env']
+            self.assertEqual(env['ZN_CLIENT'],'opencode')
+            self.assertEqual(len(env['ZN_SESSION']),64)
+            self.assertEqual(len(env['OPENCODE_PASSWORD']),48)
+            self.assertEqual(env['OPENCODE_PASSWORD'],env['OPENCODE_SERVER_PASSWORD'])
