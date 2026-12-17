@@ -87,9 +87,14 @@
       "s": "ok"
     },
     "P0-10": {
-      "at": "2026-12-17T05:40:54+00:00",
-      "reason": "tool",
-      "s": "block"
+      "at": "2026-12-17T15:17:14+00:00",
+      "hashes": {
+        ".zeenet/reports/CK-P0-10-R01.json": "0b392879dcce5e8d246b0da17b8f57a67d2e0fceee487a4f977f80fdec8fe574",
+        ".zeenet/reports/REVIEW-P0-10-R03.md": "4a3dfae21f118fc9bb046e7f4b72771e8310059a6423a935ea32e6d13e8a95bd",
+        ".zeenet/reports/WORK-P0-10-R03.md": "515e23171cd3fac1ef9454b52c98d719f3e33094f16da311042b33c308f806af"
+      },
+      "receipt": ".zeenet/reports/CK-P0-10-R01.json",
+      "s": "ok"
     },
     "P0-11": {
       "at": "2026-12-17T05:38:40+00:00",
