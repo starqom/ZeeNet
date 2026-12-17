@@ -17,3 +17,14 @@
 ## منشأ و مجوز
 
 [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), [CC BY 4.0](.agents/skills/unslop/LICENSE). The 17 files in the [upstream skill directory](https://github.com/heydamir/unslop/tree/896748a3220f50b16070b065941d9abba9e9b4f3/skills/unslop) are unmodified. The upstream license is included. This project guide is separate.
+
+## قرارداد مشترک ۱۶ نقش
+
+از [ورود نخست](.zeenet/prompts/FIRST.md)، [ادامه](.zeenet/prompts/RESUME.md) و [تحویل](.zeenet/prompts/FINISH.md) استفاده کن. قواعد هماهنگ‌کننده در [.opencode/agents/zn-conductor.md](.opencode/agents/zn-conductor.md) برای هر سه ابزار برقرار است. پیش از هر ویرایش یا واگذاری نویسندگی، نشست همین ابزار را با `python -B tools/zn.py whoami` اثبات کن. با تغییر نویسنده، قطع ارتباط یا نبود تأیید فقط مشاهده مجاز است. فقط راه‌انداز حق ارسال به Git را دارد. هیچ مدلی حق خواندن .env، کلیدها، رسید خصوصی، دادهٔ مشتری، پوشه‌های محلی یا اجرای deploy را ندارد.
+
+۱. zn-token-optimizer بودجه و دامنه را تعیین کند. zn-pre-reporter زیر سه عنوان فازهای تکمیل‌شده، فاز در حال اجرا و فازهای باقی‌مانده، هر کدام یک بند کوتاه بگوید. zn-checklist ردیف‌ها و شواهد را بررسی کند.
+۲. پیش از هر اقدام مستقل، zn-research یک جست‌وجوی محدود انجام دهد و نتیجهٔ معتبر همان نسخه را دوباره استفاده کند. zn-prompt-engineer دستور فنی شامل فایل مجاز، معیار، آزمون و شرط توقف بسازد. zn-analyst وابستگی‌ها و zn-product-manager نتیجهٔ قابل پذیرش را تثبیت کنند.
+۳. zn-backend و zn-frontend فقط در محدودهٔ مجاز کار کنند. zn-monitor هر فایل را ارزیابی کند. zn-frontend-qa تعامل و RTL را بررسی کند. zn-police قواعد را با گزارش مستقل تأیید یا رد کند. رأی ساختگی و تبدیل نتیجهٔ شبیه‌سازی به تأیید واقعی ممنوع است.
+۴. zn-phase-reporter گزارش یکتا را آماده کند. zn-checklist با دو گزارش و رسید نسخه، ردیف فعال را بررسی کند. zn-memory خلاصه و zn-handoff تحویل را کنترل کنند. zn-conductor نتیجه را ثبت کند. در صورت نبود دسترسی به نقش، دقیقاً همان محدودیت ثبت شود.
+
+حد مأموریت P0 و اولین داشبورد P1 است. پیش از P1 و کنترل GF-01 تا GF-05 وارد کد محصول نشو. از [تصمیم‌ها](DECISIONS.md) و [قواعد شواهد](.zeenet/CHECKLIST_RULES.md) پیروی کن.

@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "rows": {
+    "P0-01": {
+      "at": "2026-12-17T05:27:27+00:00",
+      "hashes": {
+        ".zeenet/reports/CK-P0-01-R01.json": "d01636299fb2d8c5974d7e8cf456db6d3490cd5ee0205fe109600ce6ac79a400",
+        ".zeenet/reports/REVIEW-P0-01-R01.md": "252c948cace06b6da9bd7a7d713a19f48bb03ad341319b3ff7d20a161f115a8d",
+        ".zeenet/reports/WORK-P0-01-R01.md": "f95c6d077a0c6aa688c9efa928531873372471ef27600b33e3befa75d849b375"
+      },
+      "receipt": ".zeenet/reports/CK-P0-01-R01.json",
+      "s": "ok"
+    },
+    "P0-02": {
+      "at": "2026-12-16T23:58:03+00:00",
+      "s": "work"
+    },
+    "P0-05": {
+      "at": "2026-12-16T23:58:03+00:00",
+      "s": "work"
+    },
+    "P0-06": {
+      "at": "2026-12-16T23:58:03+00:00",
+      "reason": "access",
+      "s": "block"
+    },
+    "P0-12": {
+      "at": "2026-12-16T23:58:03+00:00",
+      "reason": "host",
+      "s": "block"
+    },
+    "P0-18": {
+      "at": "2026-12-16T23:58:03+00:00",
+      "reason": "access",
+      "s": "block"
+    }
+  }
+}

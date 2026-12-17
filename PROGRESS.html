@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6l9B8PGZqnZuvTSc6HO0GnW0jSOb7uNwhDjihrtuJN8='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زی‌نت | گزارش پیشرفت و تحویل تیم</title><style>
+*{box-sizing:border-box} :root{--ink:#172e35;--muted:#506570;--line:#d6e0e1;--teal:#086654;--paper:#fff}
+body{margin:0;color:var(--ink);background:#f4f7f7;font:15px/1.94 Tahoma,"Noto Sans Arabic",sans-serif;overflow-wrap:anywhere}
+main{width:min(1120px,94%);margin:auto}h1,h2,h3,p,dl,ol,dd{margin:0}
+h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.4px}h2{font-size:20px}h3{font-size:14px;color:var(--teal)}
+button,select,input{font:inherit;color:inherit;border:1px solid #c1d0d1;background:white;border-radius:9px;min-width:0;padding:7px 15px}
+button{cursor:pointer}button:hover{background:#eff8f5}:focus-visible{outline:3px solid #1485bb;outline-offset:3px}
+.line,.brand,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding:19px 0}.brand{font-size:19px;font-weight:bold}
+.brand bdi{background:var(--teal);color:white;border-radius:9px;font:bold 22px/36px Arial;text-align:center;width:36px}
+.brand span,.handoff .line span,.notice,footer,output{font-size:13px;font-weight:400;color:var(--muted)}
+.brand span{padding-inline-start:12px;border-inline-start:1px solid var(--line)}
+#print{background:var(--ink);color:white;border:0}#print:hover{background:var(--teal)}
+.intro{margin:24px 0 12px}.intro span{font-size:14px}.intro bdi{color:var(--teal);font-weight:bold}
+.summary,.handoff,.phase{background:var(--paper);border:1px solid var(--line);border-radius:16px}
+.summary{display:grid;grid-template-columns:2.5fr repeat(4,1fr);align-items:stretch;overflow:hidden}
+.meter{background:#153b3e;color:#effffd;padding:20px 24px}.meter strong{font-size:30px}
+progress{display:block;width:100%;height:7px;border:0;border-radius:8px;overflow:hidden;background:#dfe9e8;accent-color:#07916d}
+progress::-webkit-progress-bar{background:#dfe9e8}progress::-webkit-progress-value{background:#07916d}
+.meter progress{margin-top:8px;background:#486569}.meter progress::-webkit-progress-bar{background:#486569}
+.meter progress::-webkit-progress-value{background:#66dfba}
+.metric{display:grid;align-content:center;justify-items:center;font-size:14px;padding:12px;border-inline-start:1px solid var(--line)}
+.metric strong{font-size:26px;line-height:1.55}.metric.ok,.tag.ok{color:#046047}.metric.block,.tag.block{color:#9e3b27}
+.metric.work,.tag.work{color:#195e94}.metric.todo,.tag.todo{color:var(--muted)}
+.handoff{margin:18px 0 26px;padding:18px 24px}.handoff h2{font-size:17px}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:14px 0}.notes p{white-space:pre-line}
+dl{border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:1fr 1fr 1.6fr 2fr 1.5fr;gap:12px}
+dt{color:var(--muted);font-size:12px}dd{font-size:13px}dd bdi{unicode-bidi:isolate}
+.controls{margin:12px 0 4px;display:grid;grid-template-columns:2fr 1.3fr 1fr auto;gap:10px}
+.controls input{width:100%}.controls select{width:100%;text-overflow:ellipsis}
+.actions button,.controls button{font-size:13px;min-height:42px}
+.notice,output{display:block;padding:4px 0}output:empty{display:none}
+.phase{margin:12px 0;overflow:hidden}.phase.active{border-color:#5a9e90}
+.toggle{width:100%;text-align:right;border:none;padding:17px 22px 10px;display:grid;align-items:center;gap:16px;
+grid-template-columns:54px minmax(0,1fr) auto 124px 20px;font-size:17px}
+.toggle:focus-visible{outline-offset:-4px}.number{font:600 16px/36px monospace;border-radius:8px;background:#edf2f2;text-align:center}
+.active .number{background:var(--teal);color:white}.tag{font-size:12px;line-height:1.8;background:#edf1f3;color:#4b606b;
+border-radius:6px;padding:4px 10px;white-space:nowrap;justify-self:start;font-weight:500}
+.tag.active,.tag.ok{color:var(--teal);background:#def6ec}.tag.work{background:#e2f1ff}.tag.block{background:#ffebe6}
+.tag.done{color:#08634b;background:#def6ec}.progress{font-size:12px;font-weight:400;text-align:center}
+.progress progress{margin-top:4px;height:5px}.toggle::after{content:"";border:solid var(--muted);border-width:0 2px 2px 0;
+width:8px;height:8px;transform:rotate(225deg);justify-self:center}
+.toggle[aria-expanded=false]::after{transform:rotate(45deg)}.goal{color:var(--muted);padding:0 22px 15px;font-size:14px}
+.boundary{background:#f3f8f7;padding:12px 22px;color:#294c4c;font-size:14px}
+.boundary strong,.proof strong{margin-inline-end:7px}.boundary strong{color:var(--teal)}
+ol{list-style:none;padding:0 22px}li{display:grid;grid-template-columns:104px 1fr 106px;gap:14px;align-items:start;padding:17px 0}
+li+li{border-top:1px solid var(--line)}li .tag{justify-self:end}
+.id bdi{display:block;font:600 14px/1.9 monospace}.id span,.proof,.note{font-size:13px;color:var(--muted)}
+.proof{margin-top:5px}.note{margin-top:4px;color:var(--teal)}footer{padding:18px 0 32px;text-align:center}
+@media screen{.collapsed .body,.omit{display:none}}
+@media screen and (max-width:780px){
+.summary{grid-template-columns:repeat(4,1fr)}.metric{padding:8px 0;font-size:12px}.meter{grid-column:1/-1;padding:10px 18px}
+.notes,.controls,dl{grid-template-columns:1fr 1fr;gap:9px}.controls input{grid-column:1/-1}
+.controls button{grid-column:1/-1}.toggle{grid-template-columns:48px 1fr auto;gap:10px;padding:13px 15px;font-size:15px}
+.title{grid-column:2/4}.toggle::after{grid-column:3;grid-row:2}.progress{grid-column:1;grid-row:2;width:84px;white-space:nowrap}
+.toggle .tag{grid-column:2;grid-row:2;margin-inline-start:44px}.goal,.boundary{padding-inline:15px}
+ol{padding:0 15px}li{grid-template-columns:1fr auto;gap:7px}.id bdi{display:inline-block;margin-inline-end:12px}
+.task{grid-row:2;grid-column:1/-1}.handoff{padding:14px}.brand{gap:7px}.actions{gap:6px}}
+@media screen and (max-width:500px){
+body{font-size:14px}.brand span{display:none}.notes{grid-template-columns:1fr}.handoff h2{font-size:16px}
+.controls input,.controls select{font-size:13px;padding:10px 8px}dl div:nth-child(n+3){grid-column:1/-1}
+.actions button{padding:6px 9px}.metric{font-size:11px}.line{gap:6px}.meter strong{font-size:24px}}
+@page{size:A4 portrait;margin:13mm 12mm 15mm;@bottom-center{content:counter(page) " / " counter(pages);font:9pt sans-serif}}
+@media print{
+body{font:9pt/1.55 Tahoma,"Noto Sans Arabic",sans-serif;color:black;background:white}main{width:100%}
+#print,.actions,.controls,output,.toggle::after,progress,footer,.brand bdi{display:none}
+header{padding:0 0 3mm}.intro{margin:3mm 0}h1{font-size:17pt}h2,.brand{font-size:13pt}.handoff h2{font-size:12pt}
+.handoff,.phase,.summary{border-radius:0;overflow:visible}.summary,.notes,dl,li,.toggle{display:block}
+.meter,.metric{display:inline-block;background:white;color:black;padding:1mm 3mm;font-size:9pt}
+.meter strong,.metric strong{font-size:10pt}.meter .line{display:inline}.meter strong{margin-left:3mm}
+.handoff{padding:3mm;margin:4mm 0}.notes{margin:1mm 0}.notes h3,.notes p,dt,dd,dl div{display:inline;font-size:9pt}
+.notes h3::after,dt::after{content:" · "}.notes div{margin:1mm 0}dl{padding:1mm 0}dl div{margin-inline-end:3mm}
+.phase{border:none;margin:5mm 0}.phase h2,.boundary:first-child,.goal,.tools{break-after:avoid}
+.toggle{padding:1mm 0;font-size:12pt;border-block:1pt solid #536c70;border-radius:0}
+.number,.tag,.progress{display:inline-block;font:600 9pt/1.5 sans-serif;padding:0 1.5mm;margin-inline-end:2mm}
+.active .number,.number,.tag{background:white!important;color:black!important}
+.goal,.boundary{padding:1mm 0;font-size:9pt}ol{padding:0}li{break-inside:avoid;padding:2mm 0}
+.id,.id bdi,.task,.task p:first-child{display:inline;font-size:9pt}
+.id span,.proof,.note{font-size:8pt}.id span,.id bdi{margin-inline-end:2mm}
+.proof,.note{margin:0}.tag{border:.5pt solid #999;font-size:8pt}li .tag{margin:0}
+.boundary:last-child{break-before:avoid}.notice{font-size:8pt}}
+</style></head>
+<body><main><header class="line"><div class="brand"><bdi>Z</bdi> زی‌نت <span>گزارش تیم</span></div>
+<button type="button" id="print">چاپ کامل · A4</button></header>
+<div class="line intro"><h1>پیشرفت پروژه</h1><span>فاز جاری · <bdi>P0</bdi></span></div>
+<div class="summary"><div class="meter"><div class="line"><strong>۰٫۸٪</strong>
+<span>۱ از ۱۱۸ مورد</span></div>
+<progress aria-label="پیشرفت کل" value="1" max="118"></progress></div><div class="metric ok"><strong>۱</strong> تأییدشده</div><div class="metric work"><strong>۲</strong> در حال انجام</div><div class="metric block"><strong>۳</strong> مسدود</div><div class="metric todo"><strong>۱۱۲</strong> در انتظار</div></div>
+<section class="handoff">
+<div class="line"><h2>تحویل نوبت</h2><span>زمان تهران · <time dir="ltr" datetime="2026-12-17T05:36:09+00:00" title="2026-12-17T05:36:09+00:00">2026-12-17T05:36:09+00:00</time></span></div>
+<div class="notes"><div><h3>آخرین فعالیت</h3><p>راه‌انداز نوبتی، چک‌لیست ۱۱۸ ردیفی، ۱۶ نقش و ابزار بسته‌بندی P0 آماده شدند.</p></div><div><h3>گام بعدی</h3><p>از ممیزی P0-02 و بررسی محیط P0-03 ادامه دهید. برای P0-06 دو دستگاه و برای P0-12 پنل میزبان لازم است.</p></div></div><dl><div><dt>تحویل‌دهنده</dt><dd><bdi>zn-conductor</bdi></dd></div><div><dt>ابزار</dt><dd><bdi>Codex</bdi></dd></div><div><dt>آخرین نسخهٔ بررسی‌شده</dt><dd><bdi>5a536c19f5ca940d0e2562556b0833b85e95663c</bdi></dd></div><div><dt>آزمون‌ها</dt><dd><bdi>آزمون محلی Git با دو کپی، تطبیق ۲۴۷ فایل مرجع و چاپ ۱۱۸ ردیف در A4 انجام شد.</bdi></dd></div><div><dt>موانع</dt><dd><bdi>ورود امن به میزبان، دو دستگاه واقعی و بررسی مدل در محیط مقصد</bdi></dd></div></dl></section>
+<div class="line tools"><h2>چک‌لیست فازها</h2>
+<div class="actions"><button id="all" type="button">باز کردن همه</button>
+<button id="none" type="button">بستن همه</button></div></div>
+<div class="controls"><input type="search" id="q" placeholder="جست‌وجوی عنوان، شناسه، مسئول یا شاهد" aria-label="جست‌وجو">
+<select id="stage" aria-label="انتخاب فاز"><option value="">همهٔ فازها</option><option value="P0">P0 · زیرساخت، همگام‌سازی و انتشار آزمایشی</option><option value="P1">P1 · آزمایش هاست و اولین داشبورد فارسی</option><option value="P2">P2 · پایهٔ مشترک پنل و همهٔ منوها</option><option value="P3">P3 · هویت، سازمان، مخاطبین و گیرندگان</option><option value="P4">P4 · ارائه‌دهندگان، خطوط، تعرفه و پیش‌فاکتور</option><option value="P5">P5 · کیف پول، دفترکل، پرداخت و برگشتی</option><option value="P6">P6 · کمپین، تأیید، صف ارسال و گزارش تحویل</option><option value="P7">P7 · صندوق ورودی، پترن، API و مدیریت عملیات</option><option value="P8">P8 · تکمیل وب موبایل و PWA</option><option value="P9">P9 · برنامهٔ اندروید و ویندوز</option><option value="P10">P10 · آزمون یکپارچه، ظرفیت، امنیت و بازیابی</option><option value="P11">P11 · انتشار دستی و تحویل عملیاتی</option></select>
+<select id="status" aria-label="وضعیت"><option value="">همهٔ وضعیت‌ها</option><option value="ok">تأییدشده</option><option value="work">در حال انجام</option><option value="block">مسدود</option><option value="todo">در انتظار</option></select>
+<button type="button" id="clear">پاک کردن</button></div>
+<p class="notice">پیشرفت از تعداد تیک‌های تأییدشده محاسبه می‌شود. برای تغییر وضعیت، شواهد را در پروژه ثبت کنید.</p>
+<output id="result" aria-live="polite"></output>
+<section class="phase active" id="P0">
+<h2><button class="toggle" type="button" aria-expanded="true" aria-controls="tasks-P0">
+<bdi class="number">P0</bdi><span class="title">زیرساخت، همگام‌سازی و انتشار آزمایشی</span>
+<span class="tag active">در حال اجرا</span>
+<span class="progress">۱ از ۱۸ · ۵٫۶٪
+<progress value="1" max="18" aria-label="پیشرفت P0"></progress></span>
+</button></h2>
+<p class="goal">صفحهٔ «ZeeNet pipeline OK» با شناسهٔ نسخه روی هاست تست، به‌همراه وضعیت محلی و تحویل بین دو سیستم.</p>
+<div class="body" id="tasks-P0">
+<p class="boundary"><strong>شرط شروع</strong> اجرای نخست در کپی تمیز و بررسی سابقهٔ تیم. این فاز فقط برای ابزار، تست و آزمایش اتصال است.</p>
+<ol><li id="P0-01" data-status="ok">
+<div class="id"><bdi>P0-01</bdi><span>هماهنگ‌کننده</span></div>
+<div class="task"><p>ریشهٔ صحیح، موجودی فایل‌ها، شاخه، HEAD، تغییرات محلی و سابقهٔ تحویل را بررسی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> گزارش وضعیت اولیه بدون دستکاری فایل‌های همکار یا استخراج آرشیو قدیمی روی کار موجود.</p><div class="note"><bdi>.zeenet/reports/CK-P0-01-R01.json</bdi> · <time dir="ltr" datetime="2026-12-17T05:27:27+00:00" title="2026-12-17T05:27:27+00:00">2026-12-17T05:27:27+00:00</time></div></div>
+<span class="tag ok">تأییدشده</span></li>
+<li id="P0-02" data-status="work">
+<div class="id"><bdi>P0-02</bdi><span>تحلیلگر</span></div>
+<div class="task"><p>ایرادهای ممیزی را با کد فعلی تطبیق بده. برای هر ایراد مرتبط، بازتولید، اصلاح و آزمون مجدد را ثبت کن.</p><p class="proof"><strong>شاهد پذیرش</strong> فهرست ایراد، نتیجهٔ قبل و بعد و دلیل موارد نامرتبط. هیچ خطای بحرانی باز نماند.</p><div class="note"><time dir="ltr" datetime="2026-12-16T23:58:03+00:00" title="2026-12-16T23:58:03+00:00">2026-12-16T23:58:03+00:00</time></div></div>
+<span class="tag work">در حال انجام</span></li>
+<li id="P0-03" data-status="todo">
+<div class="id"><bdi>P0-03</bdi><span>بک‌اند</span></div>
+<div class="task"><p>Python، محیط مجازی، Git، Node، pnpm، قفل وابستگی‌ها، OpenCode و مدل در دسترس DeepSeek Flash را بررسی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> خروجی بررسی محلی و آزمون‌ها، فهرست شانزده نقش بارگذاری‌شده و فرمان‌های قابل اجرا بدون افشای کلید.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P0-04" data-status="todo">
+<div class="id"><bdi>P0-04</bdi><span>بک‌اند</span></div>
+<div class="task"><p>خواندن تنظیمات را برای مسیر ویندوز، نقل‌قول، #، مقدار خالی، عدد نامعتبر و نشانی نمونه آزمایش کن.</p><p class="proof"><strong>شاهد پذیرش</strong> تنظیم نامعتبر با خطای روشن رد شود. بررسی آفلاین از اتصال FTPS مستقل باشد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P0-05" data-status="work">
+<div class="id"><bdi>P0-05</bdi><span>هماهنگ‌کننده</span></div>
+<div class="task"><p>در گام اتصال P0 هویت و وضعیت نمایش starqom/ZeeNet، دسترسی عضو، مقصد یکسان دریافت و ارسال و شاخهٔ main را تأیید کن.</p><p class="proof"><strong>شاهد پذیرش</strong> مخزن 1499613882 تا پایان P3 می‌تواند عمومی باشد. پیش از آغاز P4 مالک باید آن را خصوصی کند. آدرس دریافت و ارسال و نسخهٔ مشاهده‌شده را تأیید کنید.</p><div class="note"><time dir="ltr" datetime="2026-12-16T23:58:03+00:00" title="2026-12-16T23:58:03+00:00">2026-12-16T23:58:03+00:00</time></div></div>
+<span class="tag work">در حال انجام</span></li>
+<li id="P0-06" data-status="block">
+<div class="id"><bdi>P0-06</bdi><span>بک‌اند</span></div>
+<div class="task"><p>دریافت اول را از مرجع معتبر و شروع روزهای بعد را با کنترل تمیزی، شاخه، نسخه و دریافت fast-forward خودکار کن.</p><p class="proof"><strong>شاهد پذیرش</strong> آزمون دو کپی مستقل برای دریافت اولیه، تغییر رفت‌وبرگشت، بازگشت روز بعد و تحویل روی روش واقعی تیم.</p><div class="note">مانع · دسترسی · <time dir="ltr" datetime="2026-12-16T23:58:03+00:00" title="2026-12-16T23:58:03+00:00">2026-12-16T23:58:03+00:00</time></div></div>
+<span class="tag block">مسدود</span></li>
+<li id="P0-07" data-status="todo">
+<div class="id"><bdi>P0-07</bdi><span>بک‌اند</span></div>
+<div class="task"><p>تعارض، فایل ثبت‌نشده، نسخهٔ کهنه، شاخهٔ نادرست، قطع ارتباط و ازسرگیری را آزمایش کن.</p><p class="proof"><strong>شاهد پذیرش</strong> هیچ فایل محلی از دست نرود. در تعارض، دریافت و انتشار خودکار متوقف شوند. بازنویسی اجباری ممنوع باشد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P0-08" data-status="todo">
+<div class="id"><bdi>P0-08</bdi><span>ناظر</span></div>
+<div class="task"><p>ایجاد، حذف، ویرایش، تغییر نام، مسیر فارسی و تغییر حین بیلد را ردیابی کن. فقط یک پایشگر پس از دریافت موفق فعال باشد.</p><p class="proof"><strong>شاهد پذیرش</strong> گزارش تک‌تک فایل‌ها با دلیل، آزمون و امتیاز پیش‌فرض حداقل ۷۰ یا علت امتیازناپذیری. تغییر بعدی در صف بماند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P0-09" data-status="todo">
+<div class="id"><bdi>P0-09</bdi><span>پلیس</span></div>
+<div class="task"><p>ورود کلید، دادهٔ مشتری، لاگ و فایل محیطی به Git و بسته را مسدود کن. نصب ناقص و تغییر مستقل migration را آزمایش کن.</p><p class="proof"><strong>شاهد پذیرش</strong> کنترل منفی روی نمونهٔ ساختگی برای اسرار، نسخهٔ مسدود، نبود آزمون الزامی و خطای بررسی نوع یا نصب.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P0-10" data-status="todo">
+<div class="id"><bdi>P0-10</bdi><span>فرانت</span></div>
+<div class="task"><p>داشبورد توسعه و رویدادهای OpenCode را روی دستگاه محلی راه‌اندازی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> فاز، رویداد، نمره، آخرین ثبت Git، بیلد و نسخهٔ زنده جدا دیده شوند. این داشبورد عمومی نشود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P0-11" data-status="todo">
+<div class="id"><bdi>P0-11</bdi><span>بک‌اند</span></div>
+<div class="task"><p>ثبت خودکار تغییرات معتبر در main را از انتشار نسخهٔ نهایی مرحله جدا کن. بیلد را از نسخهٔ ثابت و تمیز بگیر.</p><p class="proof"><strong>شاهد پذیرش</strong> ذخیرهٔ نیمه‌کاره به هاست نرود. شکست با کد خطا برگردد و همان نسخه بدون ثبت صوری قابل تکرار باشد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P0-12" data-status="block">
+<div class="id"><bdi>P0-12</bdi><span>بک‌اند</span></div>
+<div class="task"><p>مقصد آزمایشی، cPanel، Terminal، Setup Python App، Passenger، PostgreSQL، HTTPS، FTPS و Cron دقیقه‌ای را بدون SSH بررسی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> راهنمای راه‌اندازی یک‌باره، آزمون اتصال محدود به inbox خصوصی و ثبت مسیرها و مجوزهای لازم بدون رمز.</p><div class="note">مانع · هاست آزمایشی · <time dir="ltr" datetime="2026-12-16T23:58:03+00:00" title="2026-12-16T23:58:03+00:00">2026-12-16T23:58:03+00:00</time></div></div>
+<span class="tag block">مسدود</span></li>
+<li id="P0-13" data-status="todo">
+<div class="id"><bdi>P0-13</bdi><span>بک‌اند</span></div>
+<div class="task"><p>توان بیلد خصوصی روی هاست را بسنج. اگر منابع یا ابزار کافی نیست، بیلد را محلی انجام بده. بستهٔ مجاز را با شناسه و هش از طریق FTPS منتقل کن.</p><p class="proof"><strong>شاهد پذیرش</strong> محل واقعی بیلد ثبت شود. در مسیر فعال سایت فقط خروجی نهایی و فایل‌های لازم اجرای Python باشند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P0-14" data-status="todo">
+<div class="id"><bdi>P0-14</bdi><span>بک‌اند</span></div>
+<div class="task"><p>کنترل هش، قفل اجرا، پشتیبان معتبر، نصب، migration لازم، فایل‌های ثابت، تعویض اتمیک و راه‌اندازی مجدد را آزمایش کن.</p><p class="proof"><strong>شاهد پذیرش</strong> خرابی هر گام الزامی، به‌خصوص پشتیبان‌گیری، جلوی انتشار را بگیرد. نسخهٔ قبلی محفوظ بماند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P0-15" data-status="todo">
+<div class="id"><bdi>P0-15</bdi><span>بازبین رابط</span></div>
+<div class="task"><p>صفحه و سلامت را از بیرون هاست بعد از استقرار اول و یک تغییر کوچک تأییدشده بررسی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> HTTP موفق، JSON معتبر، ok=true و نسخهٔ دقیق مورد انتظار، به همراه زمان شروع و پایان تغییر حداکثر ۳ دقیقه.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P0-16" data-status="todo">
+<div class="id"><bdi>P0-16</bdi><span>بک‌اند</span></div>
+<div class="task"><p>شکست سلامت، نسخهٔ اشتباه، پاسخ نامعتبر، خرابی اولین نصب و بازگشت به نسخهٔ قبلی را آزمایش کن.</p><p class="proof"><strong>شاهد پذیرش</strong> سلامت نسخهٔ قبلی تأیید شود. بدون نسخهٔ قبلی بازگشت موفق گزارش نشود. پایگاه داده خودکار به عقب برنگردد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P0-17" data-status="todo">
+<div class="id"><bdi>P0-17</bdi><span>فرانت</span></div>
+<div class="task"><p>منبع Git معتبر قالب را بیرون پروژه پیدا کن و با inspect و آزمون‌های ابزار، شناسه و درخت فایل‌ها را بسنج.</p><p class="proof"><strong>شاهد پذیرش</strong> گزارش دسترسی و منشأ با شناسهٔ مقرر ثبت شود. در P0 پوشهٔ محصول web/ ساخته نشود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P0-18" data-status="block">
+<div class="id"><bdi>P0-18</bdi><span>هماهنگ‌کننده</span></div>
+<div class="task"><p>ترتیب فازها، منع پرش، الزام شواهد و دستورهای راه‌اندازی نفر اول، همکار جدید و ادامهٔ روزانه را امتحان کن.</p><p class="proof"><strong>شاهد پذیرش</strong> نتیجهٔ رد پرش از P0 به P11، یک فاز فعال و گزارش تحویل واقعی روی دو دستگاه. قبولی صرفاً محلی کافی نیست.</p><div class="note">مانع · دسترسی · <time dir="ltr" datetime="2026-12-16T23:58:03+00:00" title="2026-12-16T23:58:03+00:00">2026-12-16T23:58:03+00:00</time></div></div>
+<span class="tag block">مسدود</span></li></ol>
+<p class="boundary"><strong>شرط پایان P0</strong> نفر دوم همان نسخه را دریافت کند. یک تغییر کوچکِ تأییدشده حداکثر در ۳ دقیقه روی هاست دیده شود و بازگشت به نسخهٔ سالم عملاً اثبات شود. همهٔ موانع مرتبط ممیزی تعیین تکلیف شده باشند.</p>
+</div></section><section class="phase pending" id="P1">
+<h2><button class="toggle" type="button" aria-expanded="true" aria-controls="tasks-P1">
+<bdi class="number">P1</bdi><span class="title">آزمایش هاست و اولین داشبورد فارسی</span>
+<span class="tag pending">در انتظار</span>
+<span class="progress">۰ از ۱۴ · ۰٪
+<progress value="0" max="14" aria-label="پیشرفت P1"></progress></span>
+</button></h2>
+<p class="goal">داشبورد زی‌نت در همان برنامهٔ اصلی Shadcn Admin با منوی کناری، سربرگ، نسخه و وضعیت زندهٔ API.</p>
+<div class="body" id="tasks-P1">
+<p class="boundary"><strong>شرط شروع</strong> پذیرش مستند P0 و فعال شدن P1. پیش از کد محصول، شرایط طراحی همین بخش و Graphify باید روشن باشند.</p>
+<ol><li id="P1-01" data-status="todo">
+<div class="id"><bdi>P1-01</bdi><span>بک‌اند</span></div>
+<div class="task"><p>نسخه‌ها و محدودیت‌های واقعی Python، PostgreSQL، اتصال، دیسک، حافظه، Cron، زمان اجرا، SSL و راه‌اندازی مجدد را اندازه بگیر.</p><p class="proof"><strong>شاهد پذیرش</strong> گزارش آزمایش هاست با تفاوت ظرفیت اعلامی و اندازه‌گیری. امکان بازیابی نقطه‌ای یا روش جایگزین بررسی شود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P1-02" data-status="todo">
+<div class="id"><bdi>P1-02</bdi><span>تحلیلگر</span></div>
+<div class="task"><p>GF-01 را برای نسخه، مجوز، هش، نصب ایزوله و اجرای واقعی Graphify بررسی کن. وضعیت D7 را مستند کن.</p><p class="proof"><strong>شاهد پذیرش</strong> خروجی ابزار واقعی و منشأ نسخه و تأیید GF-01 تا GF-05 طبق تصمیم الزام‌آور مالک. نبود تصمیم به معنی معافیت نیست.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P1-03" data-status="todo">
+<div class="id"><bdi>P1-03</bdi><span>تحلیلگر</span></div>
+<div class="task"><p>GF-02 تا GF-04 را برای تحلیل اثر تغییر، حذف دادهٔ حساس، به‌روزرسانی گراف و رد گراف کهنه اجرا کن.</p><p class="proof"><strong>شاهد پذیرش</strong> نمونهٔ پرس‌وجو، اثر روی داده، رابط و دسترسی، شناسهٔ ورودی و آزمون اعتبار گراف. گراف ایستای فایل‌ها کافی نیست.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P1-04" data-status="todo">
+<div class="id"><bdi>P1-04</bdi><span>تحلیلگر</span></div>
+<div class="task"><p>GF-05 و تحویل مستقل را با شش تمرین H01 تا H06 و مرور ۱۷ مهارت طراحی بسنج.</p><p class="proof"><strong>شاهد پذیرش</strong> مقایسهٔ با گراف و بدون گراف با مدل و کار ثابت، صحت پاسخ و هزینهٔ نمایه‌سازی و پرس‌وجو جداگانه ثبت شوند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P1-05" data-status="todo">
+<div class="id"><bdi>P1-05</bdi><span>بک‌اند</span></div>
+<div class="task"><p>Django و DRF را با PostgreSQL آزمایشی و مسیر مستقل /api/health/ راه‌اندازی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> آزمون سلامت، خطای اتصال و بازگشت سرویس، پاسخ بدون دادهٔ حساس و شناسهٔ نسخهٔ درست.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P1-06" data-status="todo">
+<div class="id"><bdi>P1-06</bdi><span>فرانت</span></div>
+<div class="task"><p>پس از رفع پیش‌نیازها، سورس تثبیت‌شده را با seed در web/ خالی وارد کن. در پروژهٔ موجود ابتدا منشأ و تغییرات را حفظ و بررسی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> رسید base.json، مجوز و نتیجهٔ diff اولیهٔ خالی برای ورود تازه. هیچ پوستهٔ دوم یا پروژهٔ مستقل ایجاد نشود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P1-07" data-status="todo">
+<div class="id"><bdi>P1-07</bdi><span>پلیس</span></div>
+<div class="task"><p>پیش از نصب، اسکریپت‌ها و قفل را بازبینی کن. نسخه‌های ممنوع مستقیم و غیرمستقیم را جایگزین و اسکن کن.</p><p class="proof"><strong>شاهد پذیرش</strong> نبود vite 7.1.11 و 7.3.7 و axios 1.12.2 و سایر موارد مسدود در قفل نهایی. سرویس نمونهٔ Clerk غیرفعال باشد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P1-08" data-status="todo">
+<div class="id"><bdi>P1-08</bdi><span>فرانت</span></div>
+<div class="task"><p>ابتدا قالب بی‌تغییر از نظر طراحی را محلی اجرا و ثبت کن. سپس فارسی و راست‌به‌چپ را روی همان صفحه و با همان داده پیاده کن.</p><p class="proof"><strong>شاهد پذیرش</strong> تصاویر پایه و فارسی، فهرست مسیرها و دلایل تغییر. چیدمان، تم، فاصله، رفتار منو و نقاط شکست اصلی حفظ شوند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P1-09" data-status="todo">
+<div class="id"><bdi>P1-09</bdi><span>فرانت</span></div>
+<div class="task"><p>در Dashboard اصلی دادهٔ آزمایشی مشخص، وضعیت API، شناسهٔ بیلد، بارگذاری، حالت خالی، خطا و تلاش مجدد را فعال کن.</p><p class="proof"><strong>شاهد پذیرش</strong> ویدئو یا گزارش آزمون قطع و وصل API، تم روشن و تیره، منو، مسیر مستقیم، تازه‌سازی و پیش‌نمایش زندهٔ محلی.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P1-10" data-status="todo">
+<div class="id"><bdi>P1-10</bdi><span>بازبین رابط</span></div>
+<div class="task"><p>مسیر index.html تا React، مسیریاب، چیدمان و برنامهٔ فعال را با واردکردن فایل‌ها و DOM مرورگر تطبیق بده.</p><p class="proof"><strong>شاهد پذیرش</strong> منشأ هفت جزء layout، header، sidebar، dashboard، table، theme و ui ثبت شود. جدول را می‌توان روی مرجع محلی سنجید.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P1-11" data-status="todo">
+<div class="id"><bdi>P1-11</bdi><span>بازبین رابط</span></div>
+<div class="task"><p>از سه حالت مرجع اصلی، فارسی و نتیجهٔ متصل، روی دسکتاپ ۱۴۴۰×۹۰۰ و موبایل ۳۹۰×۸۴۴ با ضریب پیکسل ۱ تصویر بگیر.</p><p class="proof"><strong>شاهد پذیرش</strong> شش PNG مستقل و واقعی در .zeenet/local/ui/ بمانند. اختلاف‌ها مستند شوند و عکس خام در Git یا بسته نرود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P1-12" data-status="todo">
+<div class="id"><bdi>P1-12</bdi><span>بازبین رابط</span></div>
+<div class="task"><p>آزمون Django و PostgreSQL، TypeScript، بیلد، مرورگر دسکتاپ و عرض‌های ۳۲۰، ۳۶۰، ۳۷۵، ۳۹۰ و ۴۰۰ را بررسی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> نتیجهٔ واقعی لمس، صفحه‌کلید، جهت، پیام خطا و فرم‌ها. دموهای نمونه روی سایت تست قابل دسترسی نباشند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P1-13" data-status="todo">
+<div class="id"><bdi>P1-13</bdi><span>پلیس</span></div>
+<div class="task"><p>پس از بیلد، diff و draft را اجرا و پروندهٔ بررسی و گزارش شواهد را با رأی مستقل دو بازبین کامل کن.</p><p class="proof"><strong>شاهد پذیرش</strong> review.json و نتیجهٔ موفق verify و verify --local برای همین محتوا. هر تغییر جدید نیازمند بررسی مجدد است.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P1-14" data-status="todo">
+<div class="id"><bdi>P1-14</bdi><span>هماهنگ‌کننده</span></div>
+<div class="task"><p>فقط خروجی پذیرفته‌شده را روی هاست تست تحویل بده. شمارهٔ نسخهٔ سرور، پنل و بیلد را از بیرون تطبیق بده.</p><p class="proof"><strong>شاهد پذیرش</strong> نشانی آزمایشی پاک‌سازی‌شده، زمان و گزارش مشاهدهٔ داشبورد. پایان مأموریت فرمان شروع در همین نقطه است.</p></div>
+<span class="tag todo">در انتظار</span></li></ol>
+<p class="boundary"><strong>شرط پایان P1</strong> نسخهٔ پنل و /api/health/ روی هاست تست با بیلد یکی باشند. گزارش منابع، رسید مبدأ، مسیر فعال، شش تصویر و نتیجهٔ verify --local همگی معتبر باشند.</p>
+</div></section><section class="phase pending" id="P2">
+<h2><button class="toggle" type="button" aria-expanded="true" aria-controls="tasks-P2">
+<bdi class="number">P2</bdi><span class="title">پایهٔ مشترک پنل و همهٔ منوها</span>
+<span class="tag pending">در انتظار</span>
+<span class="progress">۰ از ۱۰ · ۰٪
+<progress value="0" max="10" aria-label="پیشرفت P2"></progress></span>
+</button></h2>
+<p class="goal">صفحات پایهٔ پنل کاربر و مدیر، منوهای نقش‌محور و نمونهٔ واقعی فیلد، جدول، فیلتر و پنجرهٔ جزئیات.</p>
+<div class="body" id="tasks-P2">
+<p class="boundary"><strong>شرط شروع</strong> پذیرش P1، مجوز ادامهٔ توسعه و تأیید قراردادهای بخش پایه. صفحات تجاری تکمیل‌نشده با وضعیت روشن نمایش داده شوند.</p>
+<ol><li id="P2-01" data-status="todo">
+<div class="id"><bdi>P2-01</bdi><span>تحلیلگر</span></div>
+<div class="task"><p>برای هر صفحه، مسیر، نقش، جزء مرجع، حالت‌ها، داده و وابستگی‌های API را ثبت کن.</p><p class="proof"><strong>شاهد پذیرش</strong> ماتریس منوهای کاربر و مدیر با صفحهٔ مرجع و فهرست عملیات مسدود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P2-02" data-status="todo">
+<div class="id"><bdi>P2-02</bdi><span>بک‌اند</span></div>
+<div class="task"><p>مرز ماژول‌های Django، سرویس‌ها، قرارداد خطا، مستندسازی API، ثبت رخداد و مهاجرت ایمن را آماده کن.</p><p class="proof"><strong>شاهد پذیرش</strong> آزمون پایگاه تازه و ارتقا، خطای استاندارد و ثبت رخداد بدون دادهٔ حساس.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P2-03" data-status="todo">
+<div class="id"><bdi>P2-03</bdi><span>بک‌اند</span></div>
+<div class="task"><p>زیرساخت احراز، کنترل سازمان و مجوز پیش‌فرض بسته را در سطح عملیات، ردیف و فیلد قرار بده.</p><p class="proof"><strong>شاهد پذیرش</strong> تست مثبت و منفی مسیر مستقیم و دادهٔ سازمان دیگر. ورود نمونهٔ قالب مجوز ایجاد نکند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P2-04" data-status="todo">
+<div class="id"><bdi>P2-04</bdi><span>بک‌اند</span></div>
+<div class="task"><p>صف ماندگار PostgreSQL و کارهای کوتاه Cron را با قفل، مهلت مالکیت، ثبت تلاش و نظارت بساز.</p><p class="proof"><strong>شاهد پذیرش</strong> آزمون اجرای همزمان، توقف و ازسرگیری بدون اجرای تکراری. به فرایند دائمی وابسته نباشد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P2-05" data-status="todo">
+<div class="id"><bdi>P2-05</bdi><span>فرانت</span></div>
+<div class="task"><p>همهٔ منوها، مسیرهای پایه و صفحات تنظیمات و پروفایل را در چیدمان اصلی قالب متصل کن.</p><p class="proof"><strong>شاهد پذیرش</strong> فهرست صفحات قابل مشاهده روی هاست و حالت شفاف «در دست ساخت» برای قابلیت‌های ناتمام.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P2-06" data-status="todo">
+<div class="id"><bdi>P2-06</bdi><span>فرانت</span></div>
+<div class="task"><p>MoneyInput و MoneyDisplay را با ریال صحیح، هزارگان، اعتبارسنجی زنده و رشتهٔ صحیح در API پیاده کن.</p><p class="proof"><strong>شاهد پذیرش</strong> آزمون عدد بزرگ، حذف، چسباندن و ورودی نامعتبر. شماره و شناسه صفر ابتدایی را حفظ کنند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P2-07" data-status="todo">
+<div class="id"><bdi>P2-07</bdi><span>فرانت</span></div>
+<div class="task"><p>سه انتخابگر تاریخ، تاریخ و ساعت و بازهٔ شمسی را برای ساعت تهران و ذخیرهٔ زمان UTC یکپارچه کن.</p><p class="proof"><strong>شاهد پذیرش</strong> آزمون کبیسه، نیمه‌شب، بازهٔ وارونه، تاریخ بدون ساعت و ارقام فارسی، عربی و لاتین.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P2-08" data-status="todo">
+<div class="id"><bdi>P2-08</bdi><span>فرانت</span></div>
+<div class="task"><p>DataTable، فیلتر پیشرفتهٔ ثابت، شمارندهٔ وضعیت، جست‌وجوی زنده، مرتب‌سازی و صفحه‌بندی سمت سرور را بساز.</p><p class="proof"><strong>شاهد پذیرش</strong> آزمون جست‌وجوی تاریخ، حذف تکی، بازنشانی، حفظ فیلتر مجاز و جلوگیری از نمایش نتیجهٔ کهنه.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P2-09" data-status="todo">
+<div class="id"><bdi>P2-09</bdi><span>فرانت</span></div>
+<div class="task"><p>در فهرست‌های مشمول پنج کارت آماری در یک ردیف افقی، ردیف تک‌خطی و اسکرول مستقل جدول را اجرا کن.</p><p class="proof"><strong>شاهد پذیرش</strong> در عرض ۳۲۰ ستون ضروری حذف نشود و کل صفحه اسکرول افقی نگیرد. شمارنده با همان دامنهٔ مجاز سازگار باشد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P2-10" data-status="todo">
+<div class="id"><bdi>P2-10</bdi><span>بازبین رابط</span></div>
+<div class="task"><p>پنجرهٔ جزئیات و دکمهٔ چشم مستقل در آخرین ستون منطقی سمت چپ را بررسی کن. استثنای جدول سه‌ستونهٔ گیرندگان را حفظ کن.</p><p class="proof"><strong>شاهد پذیرش</strong> آزمون لمس، تمرکز، Escape، خوانایی، خطا، دسترسی، آفلاین، حالت خالی و بارگذاری برای اجزای پایه.</p></div>
+<span class="tag todo">در انتظار</span></li></ol>
+<p class="boundary"><strong>شرط پایان P2</strong> همهٔ مسیرهای مجاز از منو و نشانی مستقیم باز شوند. اجزای مشترک در پنج عرض موبایل و دسکتاپ قبول شوند و دسترسی ممنوع از سرور رد شود.</p>
+</div></section><section class="phase pending" id="P3">
+<h2><button class="toggle" type="button" aria-expanded="true" aria-controls="tasks-P3">
+<bdi class="number">P3</bdi><span class="title">هویت، سازمان، مخاطبین و گیرندگان</span>
+<span class="tag pending">در انتظار</span>
+<span class="progress">۰ از ۹ · ۰٪
+<progress value="0" max="9" aria-label="پیشرفت P3"></progress></span>
+</button></h2>
+<p class="goal">ثبت‌نام آزمایشی، ورود، احراز هویت، مدیریت اعضا و دفترچهٔ مخاطبین با دادهٔ مصنوعی.</p>
+<div class="body" id="tasks-P3">
+<p class="boundary"><strong>شرط شروع</strong> پذیرش P2 و رفع مانع D6 در محدودهٔ عملیات موردنیاز، با قرارداد معتبر و اجازهٔ صریح تست برای هر عملیات.</p>
+<ol><li id="P3-01" data-status="todo">
+<div class="id"><bdi>P3-01</bdi><span>تحلیلگر</span></div>
+<div class="task"><p>برای هر عملیات مجاز این حوزه، درخواست، پاسخ، خطا، دسترسی ردیف و فیلد، اثر داده و آزمون منفی را تعیین کن.</p><p class="proof"><strong>شاهد پذیرش</strong> ماتریس عملیات مصوب و مسدود با شناسه و مدرک اجازهٔ تست. فهرست ۱۵۹تایی به تنهایی مجوز اجرا نیست.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P3-02" data-status="todo">
+<div class="id"><bdi>P3-02</bdi><span>بک‌اند</span></div>
+<div class="task"><p>ایجاد حساب، تأیید موبایل با رمز یک‌بارمصرف شبیه‌سازی‌شده، ورود، خروج و بازیابی را بساز.</p><p class="proof"><strong>شاهد پذیرش</strong> آزمون رمز منقضی، مصرف مجدد، سقف تلاش، خروج و ابطال نشست. هیچ پیامک واقعی ارسال نشود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P3-03" data-status="todo">
+<div class="id"><bdi>P3-03</bdi><span>بک‌اند</span></div>
+<div class="task"><p>وضعیت‌های احراز هویت، مدارک خصوصی، اصلاح و بازبینی مدیریتی را از تأیید موبایل جدا کن.</p><p class="proof"><strong>شاهد پذیرش</strong> حساب دارای موبایل تأییدشده با هویت ناقص به عملیات نیازمند احراز کامل دسترسی نگیرد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P3-04" data-status="todo">
+<div class="id"><bdi>P3-04</bdi><span>بک‌اند</span></div>
+<div class="task"><p>سازمان، زیرکاربر، نقش، حدود دسترسی و ابطال نقش را به سمت سرور متصل کن.</p><p class="proof"><strong>شاهد پذیرش</strong> تست دو سازمان، دو نقش، تغییر مجوز حین نشست و ممنوعیت دسترسی مستقیم به شناسهٔ دیگران.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P3-05" data-status="todo">
+<div class="id"><bdi>P3-05</bdi><span>پلیس</span></div>
+<div class="task"><p>ورود مدیر به نمای کاربر یا Act-As را طبق مجوز محدود و قابل حسابرسی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> عامل واقعی، کاربر هدف و عمل ثبت شوند. دسترسی به اطلاعات خصوصی یا دورزدن محدودیت کاربر ممکن نباشد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P3-06" data-status="todo">
+<div class="id"><bdi>P3-06</bdi><span>فرانت</span></div>
+<div class="task"><p>صفحهٔ کاربران و جدول اصلی قالب را برای مخاطبین، دفترچه‌ها، گروه‌ها، جست‌وجو و فرم ویرایش تطبیق بده.</p><p class="proof"><strong>شاهد پذیرش</strong> ساخت، ویرایش و حذف مجاز، جست‌وجوی شماره با صفر ابتدایی و جلوگیری از نشت ردیف و ستون در مرورگر.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P3-07" data-status="todo">
+<div class="id"><bdi>P3-07</bdi><span>بک‌اند</span></div>
+<div class="task"><p>ورود فایل، کنترل نوع و حجم، پیش‌نمایش، تشخیص شمارهٔ نامعتبر و تکرار را پیاده کن.</p><p class="proof"><strong>شاهد پذیرش</strong> گزارش پذیرش و رد سطرها، حفظ اولین ردیف در حذف تکراری و پرهیز از اجرای فرمول فایل.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P3-08" data-status="todo">
+<div class="id"><bdi>P3-08</bdi><span>بازبین رابط</span></div>
+<div class="task"><p>ترکیب گیرندگان دفترچه، فایل و ورودی دستی، تکرار عمدی و ثبت نسخهٔ ثابت گیرندگان را کنترل کن.</p><p class="proof"><strong>شاهد پذیرش</strong> تغییر بعدی مخاطب، فهرست ثبت‌شده را عوض نکند. تعداد رخدادها و شماره‌های یکتا قابل توضیح باشند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P3-09" data-status="todo">
+<div class="id"><bdi>P3-09</bdi><span>مدیر محصول</span></div>
+<div class="task"><p>مرز حساب و کیف پول را با P5 ثبت کن. ایجاد حساب و شرایط هدیه را در این مرحله با قرارداد آزمایشی کنترل کن.</p><p class="proof"><strong>شاهد پذیرش</strong> وابستگی مالی و آزمون اتصال نهایی مشخص باشد. هدیهٔ واقعی و اعتبار خودکار قبل از احراز کامل ایجاد نشود.</p></div>
+<span class="tag todo">در انتظار</span></li></ol>
+<p class="boundary"><strong>شرط پایان P3</strong> دو سازمان آزمایشی نتوانند دادهٔ یکدیگر را ببینند. لغو دسترسی فوری، واردکردن فایل و ثبات فهرست نهایی گیرندگان اثبات شود.</p>
+</div></section><section class="phase pending" id="P4">
+<h2><button class="toggle" type="button" aria-expanded="true" aria-controls="tasks-P4">
+<bdi class="number">P4</bdi><span class="title">ارائه‌دهندگان، خطوط، تعرفه و پیش‌فاکتور</span>
+<span class="tag pending">در انتظار</span>
+<span class="progress">۰ از ۷ · ۰٪
+<progress value="0" max="7" aria-label="پیشرفت P4"></progress></span>
+</button></h2>
+<p class="goal">مدیر خط و تعرفه را تنظیم کند و مشتری هزینهٔ پیام آزمایشی را با خط مجاز ببیند.</p>
+<div class="body" id="tasks-P4">
+<p class="boundary"><strong>شرط شروع</strong> پذیرش P3، مجوز هر عملیات و نرخ‌ها و قواعد آزمون مصوب. ارتباط بیرونی فقط طبق مجوز جداگانه.</p>
+<ol><li id="P4-01" data-status="todo">
+<div class="id"><bdi>P4-01</bdi><span>بک‌اند</span></div>
+<div class="task"><p>حساب ارائه‌دهنده، قابلیت‌ها، وضعیت سلامت و رابط اتصال شبیه‌سازی‌شده را بساز.</p><p class="proof"><strong>شاهد پذیرش</strong> آزمون پاسخ صحیح، تأخیر، خطا و نبود قابلیت با دادهٔ ساختگی. کلید و اطلاعات اتصال در خروجی ثبت نشوند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P4-02" data-status="todo">
+<div class="id"><bdi>P4-02</bdi><span>فرانت</span></div>
+<div class="task"><p>صفحات مدیریت خط، مالکیت، واگذاری، انقضا و مجوز مجزای ارسال و دریافت را بساز.</p><p class="proof"><strong>شاهد پذیرش</strong> تغییر یا لغو واگذاری در رابط و سرور اعمال شود و تاریخچهٔ قبلی محفوظ بماند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P4-03" data-status="todo">
+<div class="id"><bdi>P4-03</bdi><span>بک‌اند</span></div>
+<div class="task"><p>نسخه‌های خرید، فروش، طرح تعرفه، ضریب و عوارض قانونی را با زمان اثر ثبت کن.</p><p class="proof"><strong>شاهد پذیرش</strong> قبل و بعد از مرز زمانی، نسخهٔ درست اعمال شود. سابقهٔ قیمت قبلی تغییر نکند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P4-04" data-status="todo">
+<div class="id"><bdi>P4-04</bdi><span>بک‌اند</span></div>
+<div class="task"><p>بخش‌بندی پیام فارسی و لاتین، متن شخصی‌شده، تعداد مقصد و مبلغ نهایی را محاسبه کن.</p><p class="proof"><strong>شاهد پذیرش</strong> آزمون یک نویسه قبل و بعد از مرز بخش، متن خالی و دادهٔ چندگیرنده‌ای با محاسبهٔ مرجع ریالی.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P4-05" data-status="todo">
+<div class="id"><bdi>P4-05</bdi><span>بک‌اند</span></div>
+<div class="task"><p>کف قیمت و اعتبار مسیر را در سرور کنترل کن و تغییر مؤثر خط، نرخ و واگذاری را ثبت کن.</p><p class="proof"><strong>شاهد پذیرش</strong> نرخ ناقص، خط منقضی و قیمت زیر حد مجاز رد شوند. تغییر مسیر سابقه را بازنویسی نکند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P4-06" data-status="todo">
+<div class="id"><bdi>P4-06</bdi><span>فرانت</span></div>
+<div class="task"><p>پیش‌فاکتور شامل تعداد مقصد و بخش، هزینه، عوارض و مبلغ نهایی را با نسخهٔ نرخ نمایش بده.</p><p class="proof"><strong>شاهد پذیرش</strong> تغییر متن، خط یا گیرنده محاسبهٔ معتبر تازه بخواهد. صرف مشاهدهٔ پیش‌فاکتور برداشت مالی نداشته باشد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P4-07" data-status="todo">
+<div class="id"><bdi>P4-07</bdi><span>پلیس</span></div>
+<div class="task"><p>اطلاعات ارائه‌دهنده، حساب، خرید، حاشیهٔ سود و دادهٔ مشتق حساس را در تمام مسیرهای مشتری بررسی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> آزمون پاسخ API، خطا، جدول، فیلتر و خروجی مشتری. پنهان‌سازی صرفاً ظاهری رد شود.</p></div>
+<span class="tag todo">در انتظار</span></li></ol>
+<p class="boundary"><strong>شرط پایان P4</strong> قیمت نمونه‌های مرزی با محاسبهٔ مستقل یکسان باشد. خط غیرمجاز رد شود و اطلاعات خرید یا تأمین‌کننده به مشتری نرسد.</p>
+</div></section><section class="phase pending" id="P5">
+<h2><button class="toggle" type="button" aria-expanded="true" aria-controls="tasks-P5">
+<bdi class="number">P5</bdi><span class="title">کیف پول، دفترکل، پرداخت و برگشتی</span>
+<span class="tag pending">در انتظار</span>
+<span class="progress">۰ از ۹ · ۰٪
+<progress value="0" max="9" aria-label="پیشرفت P5"></progress></span>
+</button></h2>
+<p class="goal">صفحهٔ واحد کیف پول و گردش مالی، شارژ آزمایشی، رسید، فاکتور و جزئیات برگشتی.</p>
+<div class="body" id="tasks-P5">
+<p class="boundary"><strong>شرط شروع</strong> پذیرش P4 و تعیین تکلیف قواعد مالی مورد استفاده، قرارداد هویت، تعرفه و سیاست برگشتی. بانک و پول واقعی خارج از آزمون‌اند.</p>
+<ol><li id="P5-01" data-status="todo">
+<div class="id"><bdi>P5-01</bdi><span>بک‌اند</span></div>
+<div class="task"><p>ایجاد کیف پول هم‌زمان با حساب و استفادهٔ مجاز سازمان و زیرکاربر از کیف پول مشترک را یکپارچه کن.</p><p class="proof"><strong>شاهد پذیرش</strong> آزمون ایجاد همزمان و مجدد حساب، هویت مالک و جداسازی سازمان‌ها بدون کیف پول تکراری.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P5-02" data-status="todo">
+<div class="id"><bdi>P5-02</bdi><span>بک‌اند</span></div>
+<div class="task"><p>دفترکل تغییرناپذیر، ماندهٔ ریالی، شناسهٔ یکتای اثر اقتصادی و قیود PostgreSQL را اجرا کن.</p><p class="proof"><strong>شاهد پذیرش</strong> درخواست تکراری یا همزمان دوبار اثر نگذارد. هر اصلاح، سند مستقل قابل پیگیری داشته باشد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P5-03" data-status="todo">
+<div class="id"><bdi>P5-03</bdi><span>بک‌اند</span></div>
+<div class="task"><p>هدیهٔ ریالی اولیه را پس از احراز کامل و فقط یک بار برای هویت واجد شرایط اعمال کن.</p><p class="proof"><strong>شاهد پذیرش</strong> آزمون احراز ناقص، تأیید مجدد و رقابت بین دو نشست. هدیه به سهمیهٔ تعداد پیامک تبدیل نشود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P5-04" data-status="todo">
+<div class="id"><bdi>P5-04</bdi><span>بک‌اند</span></div>
+<div class="task"><p>برداشت، کسری موجودی، محدودیت مصرف، اصلاح دستی و وصول مطالبه را طبق تصمیم مالی تفکیک کن.</p><p class="proof"><strong>شاهد پذیرش</strong> آزمون دو برداشت رقیب، ماندهٔ ناکافی، اصلاح دارای مجوز و سند مستقل وصول.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P5-05" data-status="todo">
+<div class="id"><bdi>P5-05</bdi><span>فرانت</span></div>
+<div class="task"><p>کارت‌به‌کارت آزمایشی، بارگذاری رسید خصوصی و روند ثبت، رد، اصلاح و تأیید مدیر را متصل کن.</p><p class="proof"><strong>شاهد پذیرش</strong> رسید تکراری یا تأیید دوباره شارژ مضاعف ندهد. مشاهدهٔ فایل کاربر دیگر رد شود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P5-06" data-status="todo">
+<div class="id"><bdi>P5-06</bdi><span>بک‌اند</span></div>
+<div class="task"><p>مالیات، کارمزد و فاکتور را با تنظیمات نسخه‌دار و سند اصلاحی پیاده کن.</p><p class="proof"><strong>شاهد پذیرش</strong> بازسازی مبلغ از اجزای مالی برای نمونهٔ تأییدشده. ابهام حسابداری یا مالیاتی به‌عنوان مانع ثبت شود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P5-07" data-status="todo">
+<div class="id"><bdi>P5-07</bdi><span>بک‌اند</span></div>
+<div class="task"><p>اجرای برگشتی را به استحقاق نسخه‌دار متصل کن. نتیجهٔ نامعلوم را در انتظار تطبیق نگه دار.</p><p class="proof"><strong>شاهد پذیرش</strong> با ورودی آزمایشی رویدادهای تکراری و دیررس فقط یک بار اثر معتبر ایجاد کنند. اتصال نهایی به تحویل در P6 بازآزمایی شود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P5-08" data-status="todo">
+<div class="id"><bdi>P5-08</bdi><span>فرانت</span></div>
+<div class="task"><p>کیف پول و گردش مالی را در یک صفحه، با پنج کارت مشمول، جزئیات و یک ردیف تجمیعی برگشتی برای هر کمپین نمایش بده.</p><p class="proof"><strong>شاهد پذیرش</strong> مجموع جزئیات با مانده و دفترکل برابر باشد. ادغام نمایشی رکوردهای مالی را تغییر ندهد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P5-09" data-status="todo">
+<div class="id"><bdi>P5-09</bdi><span>پلیس</span></div>
+<div class="task"><p>توقف وسط تراکنش، اجرای دوباره، گزارش مغایرت و کنترل دسترسی مالی را بررسی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> تست واقعی روی PostgreSQL آزمایشی بدون اثر ناقص یا تکراری و بدون افشای جزئیات غیرمجاز.</p></div>
+<span class="tag todo">در انتظار</span></li></ol>
+<p class="boundary"><strong>شرط پایان P5</strong> تطبیق مانده با دفترکل و آزمون درخواست تکراری، رقابت، شکست و برگشتی انجام شود. هر رویداد فقط یک اثر مالی داشته باشد.</p>
+</div></section><section class="phase pending" id="P6">
+<h2><button class="toggle" type="button" aria-expanded="true" aria-controls="tasks-P6">
+<bdi class="number">P6</bdi><span class="title">کمپین، تأیید، صف ارسال و گزارش تحویل</span>
+<span class="tag pending">در انتظار</span>
+<span class="progress">۰ از ۱۲ · ۰٪
+<progress value="0" max="12" aria-label="پیشرفت P6"></progress></span>
+</button></h2>
+<p class="goal">کمپین‌ساز، صف مدیریت، گزارش تحویل هر گیرنده و اثر مالی منطبق با ارائه‌دهندهٔ شبیه‌سازی‌شده.</p>
+<div class="body" id="tasks-P6">
+<p class="boundary"><strong>شرط شروع</strong> پذیرش P5، قرارداد گیرندگان، پیش‌فاکتور، برداشت، سیاست برگشتی و وضعیت‌های مجاز شبیه‌ساز.</p>
+<ol><li id="P6-01" data-status="todo">
+<div class="id"><bdi>P6-01</bdi><span>فرانت</span></div>
+<div class="task"><p>کمپین‌ساز با یک خط، یک روش، متن و پیش‌نمایش، گیرندگان ترکیبی، زمان و پیش‌فاکتور را بساز.</p><p class="proof"><strong>شاهد پذیرش</strong> تعداد مقصد و هزینه تا تأیید نهایی سازگار باشند. ویرایش مؤثر نسخهٔ تازه بسازد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P6-02" data-status="todo">
+<div class="id"><bdi>P6-02</bdi><span>بک‌اند</span></div>
+<div class="task"><p>حد اولیهٔ ۳۰٬۰۰۰ رخداد گیرنده را در رابط، API و فهرست نهایی اعمال کن.</p><p class="proof"><strong>شاهد پذیرش</strong> در سایر شرایط معتبر ۳۰٬۰۰۰ مجاز و ۳۰٬۰۰۱ مردود باشد. تکرار عمدی نیز شمرده شود و تقسیم خودسرانه رخ ندهد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P6-03" data-status="todo">
+<div class="id"><bdi>P6-03</bdi><span>فرانت</span></div>
+<div class="task"><p>صف تأیید مدیر، نسخهٔ مورد بررسی، دلیل رد، اصلاح، لغو و تغییر مجاز فرستنده را اجرا کن.</p><p class="proof"><strong>شاهد پذیرش</strong> تصمیم روی نسخهٔ قدیمی رد شود. سابقهٔ تصمیم و ارزیابی مجدد خط و قیمت قابل پیگیری باشد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P6-04" data-status="todo">
+<div class="id"><bdi>P6-04</bdi><span>بک‌اند</span></div>
+<div class="task"><p>زمان هدف مشتری، زمان تحویل به درگاه و تقویم تأیید را با ساعت تهران و فاصلهٔ نسخه‌دار حساب تفکیک کن.</p><p class="proof"><strong>شاهد پذیرش</strong> آزمون مرز ۰۸:۰۰ و ۲۱:۴۰، فاصلهٔ پیش‌فرض ۷ دقیقه، تأخیر تأیید و انتقال روز. ارسال عادی پیش از تأیید انجام نشود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P6-05" data-status="todo">
+<div class="id"><bdi>P6-05</bdi><span>بک‌اند</span></div>
+<div class="task"><p>کنترل ظرفیت، فهرست ثابت، تعرفه، برداشت و ثبت کار ماندگار را به صورت اتمیک انجام بده.</p><p class="proof"><strong>شاهد پذیرش</strong> شکست تزریق‌شده در آزمایش، بدهی بدون کار ماندگار یا کار بدون برداشت مجاز ایجاد نکند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P6-06" data-status="todo">
+<div class="id"><bdi>P6-06</bdi><span>بک‌اند</span></div>
+<div class="task"><p>صف PostgreSQL، Cron دقیقه‌ای، دسته‌بندی ثابت، ترتیب FIFO و مسیرهای فوری مجاز را پیاده کن.</p><p class="proof"><strong>شاهد پذیرش</strong> اجرای مجدد، همزمانی دو اجرا و توقف میان دسته‌ها ترتیب و یکتایی اجرای هر رخداد را حفظ کنند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P6-07" data-status="todo">
+<div class="id"><bdi>P6-07</bdi><span>بک‌اند</span></div>
+<div class="task"><p>شناسهٔ تلاش و نتیجهٔ شبیه‌ساز را ذخیره کن. در پاسخ مبهم، تطبیق را پیش از هر تلاش بعدی انجام بده.</p><p class="proof"><strong>شاهد پذیرش</strong> قطع ارتباط پس از پذیرش احتمالی، تکرار خودکار، تعویض خودسرانهٔ مسیر یا برگشت فوری پول ایجاد نکند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P6-08" data-status="todo">
+<div class="id"><bdi>P6-08</bdi><span>بک‌اند</span></div>
+<div class="task"><p>گزارش تحویل را به همان رخداد گیرنده متصل کن. وضعیت پردازش، تحویل و مالی را جدا نگه دار.</p><p class="proof"><strong>شاهد پذیرش</strong> پاسخ تکراری، دیررس، ناقص و متناقض پوشش داده شود. گزارش نامعتبر، وضعیت معتبر را به عقب برنگرداند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P6-09" data-status="todo">
+<div class="id"><bdi>P6-09</bdi><span>فرانت</span></div>
+<div class="task"><p>پنجرهٔ کمپین را با خلاصه، گیرندگان، مالی، تاریخچه و شش شمارندهٔ وضعیت بساز.</p><p class="proof"><strong>شاهد پذیرش</strong> شمارنده‌ها با کل رخدادها و فیلتر مطابق باشند. گزارش مجاز مشتری در مقاطع ۱۵ دقیقه، ۵ ساعت و ۲۴ ساعت از آمار داخلی جدا باشد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P6-10" data-status="todo">
+<div class="id"><bdi>P6-10</bdi><span>بازبین رابط</span></div>
+<div class="task"><p>جدول گیرندگان را دقیقاً با سه ستون شمارهٔ گیرنده، وضعیت تحویل و آخرین گزارش کنترل کن.</p><p class="proof"><strong>شاهد پذیرش</strong> شماره فقط برای فرد مجاز، ردیف تک‌خطی، زمان معتبر تا ثانیه و حالت «بدون گزارش» نمایش یابد. ستون چشم اضافه نشود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P6-11" data-status="todo">
+<div class="id"><bdi>P6-11</bdi><span>بک‌اند</span></div>
+<div class="task"><p>استحقاق نسخه‌دار برگشتی، توقف، لغو و تسویه را با P5 یکپارچه کن.</p><p class="proof"><strong>شاهد پذیرش</strong> جمع برگشتی هر کمپین با اسناد مالی برابر شود. وضعیت نامعلوم شکست قطعی محسوب نشود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P6-12" data-status="todo">
+<div class="id"><bdi>P6-12</bdi><span>مدیر محصول</span></div>
+<div class="task"><p>ارسال مجدد انتخابی و مسیر انتها به انتهای کمپین را روی شبیه‌ساز کنترل کن.</p><p class="proof"><strong>شاهد پذیرش</strong> فقط موارد واجد شرایط به پیش‌نویس جدید با قیمت و تأیید تازه بروند. هیچ ارسال واقعی انجام نشود.</p></div>
+<span class="tag todo">در انتظار</span></li></ol>
+<p class="boundary"><strong>شرط پایان P6</strong> از پیش‌نویس تا گزارش و تسویه در یک آزمایش سرتاسری طی شود. تکرار، timeout و توقف صف باعث ارسال یا برداشت تکراری نشوند.</p>
+</div></section><section class="phase pending" id="P7">
+<h2><button class="toggle" type="button" aria-expanded="true" aria-controls="tasks-P7">
+<bdi class="number">P7</bdi><span class="title">صندوق ورودی، پترن، API و مدیریت عملیات</span>
+<span class="tag pending">در انتظار</span>
+<span class="progress">۰ از ۱۱ · ۰٪
+<progress value="0" max="11" aria-label="پیشرفت P7"></progress></span>
+</button></h2>
+<p class="goal">پنل کاربر و مدیر با پیام‌های دریافتی، پترن، دسترسی API، گزارش، خروجی، پایش، اعلان و تنظیمات.</p>
+<div class="body" id="tasks-P7">
+<p class="boundary"><strong>شرط شروع</strong> پذیرش P6، تأیید قراردادهای این حوزه، نقش‌ها و رجیستری فیلدهای قابل نمایش و خروجی.</p>
+<ol><li id="P7-01" data-status="todo">
+<div class="id"><bdi>P7-01</bdi><span>بک‌اند</span></div>
+<div class="task"><p>ورودی شبیه‌سازی‌شده را با دریافت دوره‌ای قابل تنظیم، پیش‌فرض یک دقیقه، یا callback معتبر در PostgreSQL ذخیره کن.</p><p class="proof"><strong>شاهد پذیرش</strong> پیام تکراری دوباره ثبت نشود. مالک تاریخی خط و مجوز فعلی همزمان لازم باشند و مالک نامعلوم تعیین تکلیف شود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P7-02" data-status="todo">
+<div class="id"><bdi>P7-02</bdi><span>فرانت</span></div>
+<div class="task"><p>فهرست ورودی، خوانده‌نشده‌ها، مسدودشده‌ها، افزودن مخاطب، حذف نرم و پاسخ را پیاده کن.</p><p class="proof"><strong>شاهد پذیرش</strong> پیام مسدود بدون اعلان بماند. پاسخ از مسیر عادی قیمت‌گذاری و تأیید بگذرد و بازیابی فقط با نقش مجاز باشد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P7-03" data-status="todo">
+<div class="id"><bdi>P7-03</bdi><span>فرانت</span></div>
+<div class="task"><p>پترن اختصاصی، نسخه‌ها، متغیرها، درخواست و تأیید مدیریت را بساز.</p><p class="proof"><strong>شاهد پذیرش</strong> مشتری دیگری به پترن دسترسی نگیرد. درخواست با نسخهٔ مشخص و اتصال معتبر شبیه‌ساز ثبت شود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P7-04" data-status="todo">
+<div class="id"><bdi>P7-04</bdi><span>بک‌اند</span></div>
+<div class="task"><p>درخواست فعال‌سازی API و تأیید مدیر را متصل کن. صدور، چرخش، انقضا و ابطال کلید را کنترل کن.</p><p class="proof"><strong>شاهد پذیرش</strong> فقط یک کلید فعال با اعتبار حداکثر یک سال باشد. کلید خام در گزارش و ذخیرهٔ دائمی نماند و کلید قبلی رد شود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P7-05" data-status="todo">
+<div class="id"><bdi>P7-05</bdi><span>پلیس</span></div>
+<div class="task"><p>مستندات عمومی و امکانات اختصاصی API را تفکیک و حدود متن آزاد را کنترل کن.</p><p class="proof"><strong>شاهد پذیرش</strong> مسیر پیش‌فرض پترنی باشد. مجوز متن آزاد به‌تنهایی قواعد ارسال، سقف و قیمت را دور نزند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P7-06" data-status="todo">
+<div class="id"><bdi>P7-06</bdi><span>فرانت</span></div>
+<div class="task"><p>پایش صف، ارائه‌دهنده، سلامت، مغایرت و رخداد را با ثبت مسئول، علت، توقف اضطراری و رفع اختلال بساز.</p><p class="proof"><strong>شاهد پذیرش</strong> در شبیه‌سازی اختلال، اعلان آغاز و رفع ثبت شود. توقف ارسال مانع استعلام و تسویهٔ مجاز نشود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P7-07" data-status="todo">
+<div class="id"><bdi>P7-07</bdi><span>بک‌اند</span></div>
+<div class="task"><p>پایش داخلی و بیرونی را مستقل کن و تنظیمات کانال‌های هشدار و اعلان‌های ضروری و اختیاری را متصل کن.</p><p class="proof"><strong>شاهد پذیرش</strong> مسیرهای پیش‌فرض بله و ایتا و انتخاب‌های مجاز با مقصد شبیه‌سازی‌شده آزموده شوند. پیام خارجی واقعی ارسال نشود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P7-08" data-status="todo">
+<div class="id"><bdi>P7-08</bdi><span>فرانت</span></div>
+<div class="task"><p>گزارش عملکرد، نمودارها، فیلترهای ذخیره‌شده و گزارش زمان‌بندی‌شده را طبق نقش بساز.</p><p class="proof"><strong>شاهد پذیرش</strong> آمار، تعداد نتایج و خروجی از یک فیلتر و یک محدودهٔ مجاز به دست بیایند. مدیر غیرمجاز دادهٔ حساس نبیند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P7-09" data-status="todo">
+<div class="id"><bdi>P7-09</bdi><span>بک‌اند</span></div>
+<div class="task"><p>خروجی خصوصی Excel و PDF و کارهای حجیم را با بازبینی مجوز در تولید، انتشار و هر دانلود پیاده کن.</p><p class="proof"><strong>شاهد پذیرش</strong> برای صندوق ورودی فقط Excel مجاز باشد. لغو نقش، لینک قبلی را بی‌اثر کند و خروجی اکسل فرمول ناخواسته اجرا نکند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P7-10" data-status="todo">
+<div class="id"><bdi>P7-10</bdi><span>فرانت</span></div>
+<div class="task"><p>تنظیمات نسخه‌دار، برند، پیام‌های سیستمی، اطلاعیهٔ هدفمند، پذیرش قوانین و حالت تعمیرات را متصل کن.</p><p class="proof"><strong>شاهد پذیرش</strong> تاریخچه و سطح دسترسی ثبت شوند. تعمیرات انتخابی کارهای ضروری مالی و استعلام را مختل نکند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P7-11" data-status="todo">
+<div class="id"><bdi>P7-11</bdi><span>بک‌اند</span></div>
+<div class="task"><p>آرشیو شش‌ماههٔ اقلام مشمول را با نسخهٔ محلی رمزگذاری‌شده و رسید دریافت آزمایش کن.</p><p class="proof"><strong>شاهد پذیرش</strong> بدون تأیید نسخهٔ آرشیو پاک‌سازی انجام نشود. سوابق مالی دائمی و پرونده‌های باز محفوظ بمانند.</p></div>
+<span class="tag todo">در انتظار</span></li></ol>
+<p class="boundary"><strong>شرط پایان P7</strong> یک سناریوی دریافت تا گزارش و یک سناریوی اختلال تا رفع آن اجرا شوند. لغو دسترسی در تمام مراحل تولید و دانلود اثر داشته باشد.</p>
+</div></section><section class="phase pending" id="P8">
+<h2><button class="toggle" type="button" aria-expanded="true" aria-controls="tasks-P8">
+<bdi class="number">P8</bdi><span class="title">تکمیل وب موبایل و PWA</span>
+<span class="tag pending">در انتظار</span>
+<span class="progress">۰ از ۶ · ۰٪
+<progress value="0" max="6" aria-label="پیشرفت P8"></progress></span>
+</button></h2>
+<p class="goal">نسخهٔ نصب‌پذیر وب با همان صفحات و مجوزهای پنل اصلی روی موبایل.</p>
+<div class="body" id="tasks-P8">
+<p class="boundary"><strong>شرط شروع</strong> پذیرش P7 و فهرست کامل قابلیت‌های مجاز وب برای هر نقش. پشتیبانی موبایل از P1 آغاز می‌شود.</p>
+<ol><li id="P8-01" data-status="todo">
+<div class="id"><bdi>P8-01</bdi><span>فرانت</span></div>
+<div class="task"><p>نسخهٔ نصب‌شونده، آیکون‌ها، نشانی شروع، دامنهٔ فعالیت و راهبرد به‌روزرسانی را روی HTTPS تکمیل کن.</p><p class="proof"><strong>شاهد پذیرش</strong> نصب و اجرای مستقل از صفحهٔ اصلی دستگاه و دریافت نسخهٔ جدید بدون ترکیب فایل‌های دو بیلد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P8-02" data-status="todo">
+<div class="id"><bdi>P8-02</bdi><span>بازبین رابط</span></div>
+<div class="task"><p>همهٔ مسیرهای اصلی کاربر و مدیر را روی پنج عرض مصوب و یک دستگاه واقعی بررسی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> گزارش مسیر، دستگاه، مرورگر، نسخه، تم، جهت و قابلیت‌های قابل استفاده برای هر نقش.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P8-03" data-status="todo">
+<div class="id"><bdi>P8-03</bdi><span>بازبین رابط</span></div>
+<div class="task"><p>کیبورد مجازی، برگشت، پنجره‌ها، لمس، بزرگ‌نمایی، خوانش صفحه، تاریخ شمسی و ریال را بسنج.</p><p class="proof"><strong>شاهد پذیرش</strong> دکمهٔ اصلی زیر صفحه‌کلید پنهان نشود و اسکرول جدول مستقل از صفحه بماند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P8-04" data-status="todo">
+<div class="id"><bdi>P8-04</bdi><span>فرانت</span></div>
+<div class="task"><p>حالت آفلاین، شبکهٔ کند و بازیابی اتصال را برای کارهای خواندنی و نوشتنی تفکیک کن.</p><p class="proof"><strong>شاهد پذیرش</strong> بازگشت شبکه پرداخت یا ارسال نامعلوم را خودکار تکرار نکند و نتیجهٔ قبلی با وضعیت روشن نمایش یابد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P8-05" data-status="todo">
+<div class="id"><bdi>P8-05</bdi><span>پلیس</span></div>
+<div class="task"><p>حافظهٔ موقت، خروج کاربر، تعویض حساب، تغییر نقش و دادهٔ خصوصی را بررسی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> پس از خروج یا لغو نقش، صفحه، گزارش و مدرک خصوصی از حافظهٔ نسخهٔ نصب‌شده قابل بازیابی نباشد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P8-06" data-status="todo">
+<div class="id"><bdi>P8-06</bdi><span>مدیر محصول</span></div>
+<div class="task"><p>مسیرهای مهم را با وب دسکتاپ مقایسه کن و اختلاف‌های پلتفرم را ثبت کن.</p><p class="proof"><strong>شاهد پذیرش</strong> ماتریس برابری امکانات مجاز و نتیجهٔ نصب، حذف و ارتقای واقعی.</p></div>
+<span class="tag todo">در انتظار</span></li></ol>
+<p class="boundary"><strong>شرط پایان P8</strong> نصب، اجرا، ارتقا، قطع و وصل شبکه و کارهای کلیدی روی دستگاه واقعی تأیید شوند و دادهٔ حساس بین حساب‌ها باقی نماند.</p>
+</div></section><section class="phase pending" id="P9">
+<h2><button class="toggle" type="button" aria-expanded="true" aria-controls="tasks-P9">
+<bdi class="number">P9</bdi><span class="title">برنامهٔ اندروید و ویندوز</span>
+<span class="tag pending">در انتظار</span>
+<span class="progress">۰ از ۶ · ۰٪
+<progress value="0" max="6" aria-label="پیشرفت P9"></progress></span>
+</button></h2>
+<p class="goal">بستهٔ آزمایشی قابل نصب Android و Windows با دارایی‌های محلی همان برنامهٔ وب.</p>
+<div class="body" id="tasks-P9">
+<p class="boundary"><strong>شرط شروع</strong> پذیرش P8، انتخاب مستند فناوری ویندوز، محیط ساخت و مجوز امضای آزمایشی.</p>
+<ol><li id="P9-01" data-status="todo">
+<div class="id"><bdi>P9-01</bdi><span>فرانت</span></div>
+<div class="task"><p>بیلد همان web/ را با دارایی محلی داخل Capacitor بسته‌بندی کن و حداقل نیازمندی دستگاه را مشخص کن.</p><p class="proof"><strong>شاهد پذیرش</strong> APK آزمایشی از بیلد مشخص تولید شود. پوسته صرفاً نشانی آنلاین را باز نکند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P9-02" data-status="todo">
+<div class="id"><bdi>P9-02</bdi><span>فرانت</span></div>
+<div class="task"><p>گزینهٔ پوستهٔ مستقل ویندوز را با آزمایش انتخاب کن. امکان Tauri و WebView2 را به‌عنوان گزینه بررسی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> تصمیم فنی مستند و بستهٔ نصب آزمایشی ویندوز با دارایی‌های محلی. انتخاب فناوری از قبل قطعی فرض نشود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P9-03" data-status="todo">
+<div class="id"><bdi>P9-03</bdi><span>بک‌اند</span></div>
+<div class="task"><p>ورود، تمدید و ابطال نشست، خروج و حداقل نسخهٔ قابل پشتیبانی کلاینت را برای هر دو محیط بررسی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> کلاینت فقط از API مجاز HTTPS استفاده کند و به پایگاه داده یا کلید ارائه‌دهنده دسترسی مستقیم نداشته باشد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P9-04" data-status="todo">
+<div class="id"><bdi>P9-04</bdi><span>پلیس</span></div>
+<div class="task"><p>امنیت نگهداری توکن، مجوزهای دستگاه، بازکردن لینک و فایل، گزارش خطا و جداسازی کلید امضا را بررسی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> عدم افشای نشست در لاگ، کد و بسته. قطع دسترسی و خروج روی هر دو سیستم آزمایش شود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P9-05" data-status="todo">
+<div class="id"><bdi>P9-05</bdi><span>بازبین رابط</span></div>
+<div class="task"><p>نصب تازه، ارتقا، برگشت، چرخهٔ پس‌زمینه، شبکهٔ ضعیف و قابلیت‌های بومی مجاز مانند اعلان را آزمایش کن.</p><p class="proof"><strong>شاهد پذیرش</strong> جدول دستگاه و نسخهٔ سیستم‌عامل، پشتیبانی واقعی امکانات، رفتار پس از قطع برنامه و برابری با وب.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P9-06" data-status="todo">
+<div class="id"><bdi>P9-06</bdi><span>هماهنگ‌کننده</span></div>
+<div class="task"><p>نسخه، هش، منشأ بیلد و امضای آزمایشی هر دو خروجی را ثبت و تحویل مستقل را تکرار کن.</p><p class="proof"><strong>شاهد پذیرش</strong> نصب آزمایشی موفق هر دو فایل با شناسهٔ قابل تطبیق. انتشار عمومی یا فروشگاهی انجام نشود.</p></div>
+<span class="tag todo">در انتظار</span></li></ol>
+<p class="boundary"><strong>شرط پایان P9</strong> هر دو خروجی روی دستگاه مستقل نصب، اجرا و ارتقا داده شوند. یکسانی قابلیت‌ها، امنیت نشست و منشأ بیلد تأیید شود.</p>
+</div></section><section class="phase pending" id="P10">
+<h2><button class="toggle" type="button" aria-expanded="true" aria-controls="tasks-P10">
+<bdi class="number">P10</bdi><span class="title">آزمون یکپارچه، ظرفیت، امنیت و بازیابی</span>
+<span class="tag pending">در انتظار</span>
+<span class="progress">۰ از ۹ · ۰٪
+<progress value="0" max="9" aria-label="پیشرفت P10"></progress></span>
+</button></h2>
+<p class="goal">گزارش قابل بررسی از کارکرد همهٔ نسخه‌ها، محدودیت واقعی هاست، بازیابی و موانع انتشار.</p>
+<div class="body" id="tasks-P10">
+<p class="boundary"><strong>شرط شروع</strong> پذیرش P9 و محیط مجاز ایزوله برای آزمون بار و بازیابی، همراه با دادهٔ مصنوعی و معیار اندازه‌گیری.</p>
+<ol><li id="P10-01" data-status="todo">
+<div class="id"><bdi>P10-01</bdi><span>تحلیلگر</span></div>
+<div class="task"><p>۱۱۰ مصوبه، عملیات در دامنه، قراردادهای API، داده، صفحه، مجوز و سناریوهای پذیرش را با پیاده‌سازی تطبیق بده.</p><p class="proof"><strong>شاهد پذیرش</strong> ماتریس ردیابی و اعتبارسنجی کامل قراردادهای مجاز. وضعیت عملیات بازسازی‌شده و مسدود جدا بماند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P10-02" data-status="todo">
+<div class="id"><bdi>P10-02</bdi><span>بازبین رابط</span></div>
+<div class="task"><p>ورود، احراز، مخاطبین، قیمت، شارژ، کمپین، گزارش، برگشتی و ورودی را در یک سناریوی آزمایشی اجرا کن.</p><p class="proof"><strong>شاهد پذیرش</strong> نتیجهٔ سرتاسری با شناسهٔ رکوردها و تطبیق رابط، API، صف و دفترکل در وب، PWA و کلاینت‌های بومی.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P10-03" data-status="todo">
+<div class="id"><bdi>P10-03</bdi><span>پلیس</span></div>
+<div class="task"><p>رد دسترسی بین سازمان‌ها، تغییر نقش، سطح فیلد، نشست، فایل خصوصی، پشتیبان و اطلاعات حساس را بازبینی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> گزارش آزمون‌های منفی، رفع نقص‌ها و آزمون مجدد. هیچ نقص بحرانی با نمرهٔ میانگین جبران نشود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P10-04" data-status="todo">
+<div class="id"><bdi>P10-04</bdi><span>بک‌اند</span></div>
+<div class="task"><p>توقف وسط پردازش، رقابت، تکرار رویداد و قطع ارتباط با شبیه‌ساز را در زیرساخت واقعی تست بررسی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> هیچ کار قطعی گم نشود و هیچ ارسال، برداشت یا برگشتی دوبار اثر نگذارد. موارد مبهم قرنطینه شوند.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P10-05" data-status="todo">
+<div class="id"><bdi>P10-05</bdi><span>بک‌اند</span></div>
+<div class="task"><p>بارهای ۲۰۰، ۱٬۰۰۰، ۱۰٬۰۰۰ و ۳۰٬۰۰۰ گیرنده و جداگانه ۱۰۰٬۰۰۰ رخداد مصنوعی را در محیط مجاز بسنج.</p><p class="proof"><strong>شاهد پذیرش</strong> زمان پاسخ صدک ۹۵ و ۹۹، حافظه، CPU، ورودی و خروجی، اتصال DB، عمر صف و اثر پشتیبان‌گیری. ۱۰۰ هزار سقف کمپین نیست.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P10-06" data-status="todo">
+<div class="id"><bdi>P10-06</bdi><span>بک‌اند</span></div>
+<div class="task"><p>پشتیبان روزانه، کامل هفتگی، جامع فصلی و پیش از انتشار را با نسخهٔ رمزگذاری‌شدهٔ خارج از هاست و کلید مستقل بررسی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> بازخوانی و کنترل هش، بازیابی عملی و امکان بازگردانی به نقطهٔ زمانی یا معادل اثبات‌شده. داشتن فایل dump کافی نیست.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P10-07" data-status="todo">
+<div class="id"><bdi>P10-07</bdi><span>بک‌اند</span></div>
+<div class="task"><p>بازیابی را با توقف پردازش خروجی، جلوگیری از اجرای مجدد، تطبیق مالی و صف و تعیین تکلیف موارد مبهم تمرین کن.</p><p class="proof"><strong>شاهد پذیرش</strong> مقدار دادهٔ از دست‌رفته و زمان واقعی بازگشت ثبت شوند. هدف پیشنهادی برای مالی و ارسال حداکثر ۵ دقیقه داده و ۲ ساعت بازیابی فنی است.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P10-08" data-status="todo">
+<div class="id"><bdi>P10-08</bdi><span>مدیر محصول</span></div>
+<div class="task"><p>نیازهای محیط مجاز بیرونی، شواهد تأمین‌کننده، بانک، مالیات، هویت و حریم خصوصی را با دامنهٔ انتشار تطبیق بده.</p><p class="proof"><strong>شاهد پذیرش</strong> تا زمان اخذ مجوز مستقل، سرویس زنده فراخوانی نشود. نتیجهٔ شبیه‌ساز جای آزمون واقعی لازم را نگیرد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P10-09" data-status="todo">
+<div class="id"><bdi>P10-09</bdi><span>هماهنگ‌کننده</span></div>
+<div class="task"><p>نتیجهٔ G01 تا G17، چهار دیدگاه محصول، فرایند، معماری و امنیت و تحویل مستقل تیم را جمع‌بندی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> گزارش تصمیم آمادگی یا توقف با مسئول هر مانع، شواهد، ظرفیت و اهداف خدمت سنجیده‌شده. انتشار خودکار انجام نشود.</p></div>
+<span class="tag todo">در انتظار</span></li></ol>
+<p class="boundary"><strong>شرط پایان P10</strong> موانع بحرانی صفر، شواهد هر کنترل لازم کامل و حدود تأییدشدهٔ عملکرد و بازیابی مستند باشند. مورد آزموده‌نشده باز بماند.</p>
+</div></section><section class="phase pending" id="P11">
+<h2><button class="toggle" type="button" aria-expanded="true" aria-controls="tasks-P11">
+<bdi class="number">P11</bdi><span class="title">انتشار دستی و تحویل عملیاتی</span>
+<span class="tag pending">در انتظار</span>
+<span class="progress">۰ از ۷ · ۰٪
+<progress value="0" max="7" aria-label="پیشرفت P11"></progress></span>
+</button></h2>
+<p class="goal">نسخهٔ امضاشده، گزارش سلامت، راهنمای عملیات و تحویل رسمی به مالک.</p>
+<div class="body" id="tasks-P11">
+<p class="boundary"><strong>شرط شروع</strong> پذیرش P10، محیط عملیاتی مجزا، رفع موانع مرتبط و مجوز صریح مالک برای نسخه، مقصد و بازهٔ انتشار. این بخش برنامهٔ آینده است.</p>
+<ol><li id="P11-01" data-status="todo">
+<div class="id"><bdi>P11-01</bdi><span>مدیر محصول</span></div>
+<div class="task"><p>دامنهٔ نسخه، موارد خارج از تعهد، تاریخ، مسئول انتشار، پنجرهٔ تغییر و معیار توقف را قطعی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> مجوز صریح مالک برای همین نسخه و همین مقصد ثبت شود. اجازهٔ تست برای این مرحله کافی نیست.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P11-02" data-status="todo">
+<div class="id"><bdi>P11-02</bdi><span>پلیس</span></div>
+<div class="task"><p>تفکیک محیط‌ها، اسرار، دسترسی حداقلی، تنظیمات واقعی و بسته بودن اتصال خودکار ابزارهای تست به محیط عملیاتی را بازبینی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> صورت‌جلسهٔ کنترل مقصد و مجوزها بدون درج اعتبارنامه. انتشار عملیاتی از مسیر خودکار zn ممکن نباشد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P11-03" data-status="todo">
+<div class="id"><bdi>P11-03</bdi><span>هماهنگ‌کننده</span></div>
+<div class="task"><p>نسخهٔ نهایی تأییدشده را با هش، فهرست محتویات، امضا، تغییرات و نسخهٔ قبلی سالم تثبیت کن.</p><p class="proof"><strong>شاهد پذیرش</strong> تطابق بسته با نسخهٔ آزمودهٔ P10 و تأیید امضا و راهنمای بازگشت همان انتشار.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P11-04" data-status="todo">
+<div class="id"><bdi>P11-04</bdi><span>بک‌اند</span></div>
+<div class="task"><p>پشتیبان پیش از انتشار، امکان بازیابی، سازگاری migration با نسخهٔ قبلی و روش توقف را کنترل کن.</p><p class="proof"><strong>شاهد پذیرش</strong> شاهد معتبر پشتیبان و تمرین بازگشت. شکست هر پیش‌نیاز موجب توقف پیش از تغییر شود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P11-05" data-status="todo">
+<div class="id"><bdi>P11-05</bdi><span>هماهنگ‌کننده</span></div>
+<div class="task"><p>در زمان و مقصد مصوب، انتشار را دستی اجرا و سلامت و صفحات حیاتی را از بیرون بررسی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> تطبیق نسخهٔ وب، API و بسته، آزمون اولیهٔ کم‌خطر و ثبت زمان. هیچ ارسال یا پرداخت واقعی با مجوز فرضی انجام نشود.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P11-06" data-status="todo">
+<div class="id"><bdi>P11-06</bdi><span>بک‌اند</span></div>
+<div class="task"><p>پس از راه‌اندازی، خطاها، صف، Cron، مانده‌ها، رخدادهای مبهم و هشدارها را پایش کن.</p><p class="proof"><strong>شاهد پذیرش</strong> در صورت عبور از حد توقف، برنامهٔ بازگشت اجرا و سلامت نسخهٔ قبلی مجدداً اثبات شود. پایگاه داده خودکار برنگردد.</p></div>
+<span class="tag todo">در انتظار</span></li>
+<li id="P11-07" data-status="todo">
+<div class="id"><bdi>P11-07</bdi><span>گزارشگر</span></div>
+<div class="task"><p>راهنمای عملیات، برنامهٔ پشتیبان و تمرین بازیابی، مسئول پاسخ‌گویی، هشدارها و موارد باقی‌مانده را تحویل بده.</p><p class="proof"><strong>شاهد پذیرش</strong> گزارش پایانی نسخه و تأیید مالک همراه با مسیر پیگیری رخداد و تغییرات بعدی.</p></div>
+<span class="tag todo">در انتظار</span></li></ol>
+<p class="boundary"><strong>شرط پایان P11</strong> راه‌اندازی دستی تأییدشده، سلامت و شناسهٔ نسخهٔ درست، امکان بازگشت آزموده و پذیرش نهایی مالک ثبت شوند.</p>
+</div></section>
+<footer>زی‌نت · گزارش فقط‌خواندنی · ۱۲ فاز · ۱۱۸ مورد</footer>
+</main><script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const phases=Array.from(document.querySelectorAll('.phase'));
+const number=new Intl.NumberFormat('fa-IR');
+try {
+  const format=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{
+    timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit',
+    hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  document.querySelectorAll('time').forEach(t=>{t.textContent=format.format(new Date(t.dateTime))});
+} catch { /* ISO dates remain visible if the Persian calendar is unavailable. */ }
+const normal=s=>s.toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک')
+  .replace(/[۰-۹٠-٩]/g,d=>String(d.charCodeAt(0)&15)).replace(/[\s\u200c\u064b-\u065f]/g,'');
+const expand=(phase,open)=>{
+  phase.classList.toggle('collapsed',!open);
+  phase.querySelector('button').setAttribute('aria-expanded',String(open));
+};
+phases.forEach(phase=>{
+  expand(phase,phase.classList.contains('active'));
+  phase.querySelector('button').addEventListener('click',()=>expand(phase,phase.classList.contains('collapsed')));
+});
+const search=()=>{
+  const q=normal(byId('q').value),status=byId('status').value,stage=byId('stage').value;
+  const filtering=q||status||stage;
+  let found=0;
+  phases.forEach(phase=>{
+    const same=!stage||stage===phase.id;
+    const match=normal(phase.querySelector('.title').textContent+' '+phase.id).includes(q);
+    let count=0;
+    phase.querySelectorAll('li').forEach(row=>{
+      const show=same&&(!status||row.dataset.status===status)&&(match||normal(row.textContent).includes(q));
+      row.classList.toggle('omit',!show);
+      if (show) count++;
+    });
+    found+=count;
+    phase.classList.toggle('omit',count===0);
+    expand(phase,filtering?count>0:phase.classList.contains('active'));
+  });
+  byId('result').textContent=filtering?(found?number.format(found)+' مورد مطابق فیلترها':'موردی پیدا نشد'):'';
+};
+byId('q').addEventListener('input',search);
+['stage','status'].forEach(id=>byId(id).addEventListener('change',search));
+byId('clear').addEventListener('click',()=>{
+  ['q','stage','status'].forEach(id=>{byId(id).value=''});
+  search();byId('q').focus();
+});
+['all','none'].forEach(id=>byId(id).addEventListener('click',()=>phases.forEach(p=>expand(p,id==='all'))));
+byId('print').addEventListener('click',()=>window.print());
+</script></body></html>

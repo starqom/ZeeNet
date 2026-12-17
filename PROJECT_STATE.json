@@ -1,0 +1,101 @@
+{
+  "active": "P0",
+  "blocked": {
+    "P0-06": "access",
+    "P0-12": "host",
+    "P0-18": "access"
+  },
+  "last_handoff": {
+    "actor": "zn-conductor",
+    "at": "2026-12-17T05:36:09+00:00",
+    "blockers": "ورود امن به میزبان، دو دستگاه واقعی و بررسی مدل در محیط مقصد",
+    "next": "از ممیزی P0-02 و بررسی محیط P0-03 ادامه دهید. برای P0-06 دو دستگاه و برای P0-12 پنل میزبان لازم است.",
+    "revision": "5a536c19f5ca940d0e2562556b0833b85e95663c",
+    "summary": "راه‌انداز نوبتی، چک‌لیست ۱۱۸ ردیفی، ۱۶ نقش و ابزار بسته‌بندی P0 آماده شدند.",
+    "tests": "آزمون محلی Git با دو کپی، تطبیق ۲۴۷ فایل مرجع و چاپ ۱۱۸ ردیف در A4 انجام شد.",
+    "tool": "Codex"
+  },
+  "open": [
+    "P0-02",
+    "P0-05",
+    "P0-03",
+    "P0-04",
+    "P0-07",
+    "P0-08",
+    "P0-09",
+    "P0-10",
+    "P0-11",
+    "P0-13",
+    "P0-14",
+    "P0-15",
+    "P0-16",
+    "P0-17"
+  ],
+  "phases": {
+    "P0": {
+      "accepted": 1,
+      "percent": 5.56,
+      "total": 18
+    },
+    "P1": {
+      "accepted": 0,
+      "percent": 0.0,
+      "total": 14
+    },
+    "P10": {
+      "accepted": 0,
+      "percent": 0.0,
+      "total": 9
+    },
+    "P11": {
+      "accepted": 0,
+      "percent": 0.0,
+      "total": 7
+    },
+    "P2": {
+      "accepted": 0,
+      "percent": 0.0,
+      "total": 10
+    },
+    "P3": {
+      "accepted": 0,
+      "percent": 0.0,
+      "total": 9
+    },
+    "P4": {
+      "accepted": 0,
+      "percent": 0.0,
+      "total": 7
+    },
+    "P5": {
+      "accepted": 0,
+      "percent": 0.0,
+      "total": 9
+    },
+    "P6": {
+      "accepted": 0,
+      "percent": 0.0,
+      "total": 12
+    },
+    "P7": {
+      "accepted": 0,
+      "percent": 0.0,
+      "total": 11
+    },
+    "P8": {
+      "accepted": 0,
+      "percent": 0.0,
+      "total": 6
+    },
+    "P9": {
+      "accepted": 0,
+      "percent": 0.0,
+      "total": 6
+    }
+  },
+  "progress": {
+    "accepted": 1,
+    "percent": 0.85,
+    "total": 118
+  }
+}

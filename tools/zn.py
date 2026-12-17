@@ -1,0 +1,247 @@
+"""One entry point for ZeeNet shifts. Python >= 3.10, full Git clone."""
+import argparse
+import hashlib
+import hmac
+import json
+import os
+from pathlib import Path
+import secrets
+import shutil
+import subprocess
+import sys
+import time
+import webbrowser
+if not __package__:
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from tools import guard, memory, phase_control, publish, release, team, zn_checklist as ck
+
+ROOT=ck.ROOT
+LOCAL='.zeenet/local/'
+CLIENTS=('opencode','claude','codex','terminal')
+PROMPT='Read AGENTS.md and .zeenet/prompts/RESUME.md. Verify the writer session before editing. Report in Persian.'
+APPROVAL=LOCAL+'approval.json'
+
+
+def sha():
+    return publish.git(ROOT,'rev-parse','HEAD')
+
+
+def identity():
+    nonce=os.getenv('ZN_SESSION','')
+    ck.require(len(nonce)==64 and hmac.compare_digest(
+        hashlib.sha256(nonce.encode()).hexdigest(),ck.read(LOCAL+'session')),
+        'Viewer only. Start a verified shift.')
+    team.assert_writer(ROOT)
+    return 'writer-'+hashlib.sha256(nonce.encode()).hexdigest()[:10]
+
+
+def show():
+    s=memory.refresh()
+    p=s['progress']
+    print(s['active'],p['accepted'],'/',p['total'],p['percent'],'%',flush=True)
+    print(ck.read('NEXT_TASK.md'),flush=True)
+
+
+def view():
+    show()
+    print('READ ONLY',flush=True)
+    webbrowser.open(ck.rel('PROGRESS.html').as_uri())
+
+
+def command(tool):
+    if tool=='terminal':
+        return ['cmd.exe','/d'] if os.name=='nt' else ['/bin/sh','-i']
+    binary=shutil.which(tool)
+    ck.require(binary,'Client missing from PATH.')
+    if tool=='opencode':
+        return [binary,'--agent','zn-conductor','--prompt',PROMPT]
+    return [binary,PROMPT]
+
+
+def approval(path,revision,package):
+    ck.require(Path(path).absolute()==ck.rel(APPROVAL),'Use a local approval file.')
+    item=guard.strict_json(ck.read(APPROVAL))
+    ck.require(item==dict(environment='test',revision=revision,
+              sha256=hashlib.sha256(package.read_bytes()).hexdigest(),
+              reviews=['zn-product-manager','zn-police','zn-frontend-qa']),
+              'Release approval does not match this build.')
+
+
+def deploy(package,receipt):
+    identity()
+    rev=sha()
+    ck.require(ck.phase()=='P0' and os.getenv('ZN_CLIENT')=='terminal',
+               'Use a terminal writer session for P0 deployment.')
+    ck.require(team.tip(ROOT)==rev,'Remote differs.')
+    memory.refresh()
+    guard.audit(ROOT,rev)
+    original=release.build(ROOT,rev)
+    ck.require(Path(package).absolute()==original,'Package path mismatch.')
+    approval(receipt,rev,original)
+    identity()
+    done=ck.rel(LOCAL+'used-'+secrets.token_hex(8)+'.json')
+    os.replace(ck.rel(APPROVAL),done)
+    print(release.deploy(ROOT,rev,original))
+
+
+def handle(child):
+    watcher=publish.Watch(ROOT)
+    last=time.monotonic()
+    flush=ck.rel(LOCAL+'flush')
+    start=sha()
+    previous=ck.digest(memory.HANDOFF)
+    while child.poll() is None:
+        try:
+            if time.monotonic()-last>=45:
+                team.renew(ROOT)
+                last=time.monotonic()
+            if flush.exists():
+                flush.unlink()
+                watcher.flush()
+            else:
+                watcher.poll()
+            time.sleep(1)
+        except KeyboardInterrupt:
+            if child.poll() is None:
+                child.terminate()
+            break
+        except (ValueError,OSError,subprocess.SubprocessError) as exc:
+            if time.monotonic()-last>=45:
+                child.terminate()
+                child.wait(timeout=10)
+                raise ValueError('Heartbeat lost. Preserve work and recover.') from None
+            if watcher.error!=str(exc):
+                print('Publish pending. Run check and inspect local changes.',flush=True)
+            watcher.error=str(exc)
+            time.sleep(3)
+    result=child.wait(timeout=20)
+    team.renew(ROOT)
+    missing=(sha()!=start or bool(guard.changes(ROOT))) and ck.digest(memory.HANDOFF)==previous
+    if missing:
+        with ck.lock():
+            memory.note('zn-handoff','launcher',sha(),'نشست با تغییر و بدون گزارش صریح پایان یافت.',
+                        'اختلاف این نسخه و آخرین تحویل معتبر را پیش از ادامه بررسی کنید.',
+                        'نتیجهٔ تست مرحله ثبت نشده است.','گزارش تکمیلی نویسنده لازم است.')
+    end=watcher.flush()
+    ck.require(not guard.changes(ROOT) and sha()==end==team.tip(ROOT),'Final synchronization incomplete.')
+    flush.unlink(missing_ok=True)
+    ck.require(not missing,'Changes saved. Explicit handoff missing.')
+    return result
+
+
+def start(tool,recover):
+    restart=os.environ.pop('ZN_RESTART','')
+    if restart:
+        ck.require(hmac.compare_digest(ck.read(LOCAL+'restart'),hashlib.sha256(restart.encode()).hexdigest()),
+                   'Restart mismatch.')
+        ck.rel(LOCAL+'restart').unlink()
+        return launch(tool)
+    before=sha()
+    if not team.acquire(ROOT,recover=recover):
+        team.sync(ROOT)
+        view()
+        return 0
+    session=ck.rel(LOCAL+'session')
+    try:
+        if before!=sha():
+            # Re-import updated launch code after fast-forward, under this same lease.
+            nonce=secrets.token_hex(32)
+            ck.write(LOCAL+'restart',hashlib.sha256(nonce.encode()).hexdigest())
+            return subprocess.call([sys.executable,'-B','tools/zn.py','start','--tool',tool],cwd=ROOT,
+                 env={**os.environ,'ZN_RESTART':nonce})
+        return launch(tool)
+    finally:
+        session.unlink(missing_ok=True)
+        team.release(ROOT)
+        print('Writer lease released.',flush=True)
+
+
+def launch(tool):
+    team.assert_writer(ROOT)
+    publish.retry(ROOT)
+    show()
+    nonce=secrets.token_hex(32)
+    ck.write(LOCAL+'session',hashlib.sha256(nonce.encode()).hexdigest())
+    child=subprocess.Popen(command(tool),cwd=ROOT,
+         env={**os.environ,'ZN_SESSION':nonce,'ZN_CLIENT':tool,'PYTHONUTF8':'1'})
+    try:
+        return handle(child)
+    finally:
+        if child.poll() is None:
+            child.terminate()
+
+
+def main(args):
+    os.chdir(ROOT)
+    if args[:1]==['checklist']:
+        ck.require(len(args)>1,'Checklist operation missing.')
+        if args[1] not in ('status','check','gate','export'):
+            identity()
+            ck.run(args[1:])
+            with ck.lock():memory.refresh(True)
+            ck.write(LOCAL+'flush','1')
+        else:ck.run(args[1:])
+        return
+    p=argparse.ArgumentParser()
+    sub=p.add_subparsers(dest='cmd',required=True)
+    for name in ('status','check','view','sync','whoami','release','doctor'):
+        sub.add_parser(name)
+    st=sub.add_parser('start')
+    st.add_argument('--tool',choices=CLIENTS,default='opencode')
+    st.add_argument('--recover',action='store_true')
+    n=sub.add_parser('note')
+    for key in ('summary','next','tests','blockers'):
+        n.add_argument('--'+key,required=True)
+    ph=sub.add_parser('phase')
+    ph.add_argument('action',choices=['done'])
+    ph.add_argument('phase_id')
+    ph.add_argument('--evidence',required=True)
+    dp=sub.add_parser('deploy')
+    dp.add_argument('--package',required=True)
+    dp.add_argument('--approval',required=True)
+    a=p.parse_args(args)
+    if a.cmd=='status':show()
+    elif a.cmd=='view':view()
+    elif a.cmd=='check':
+        show()
+        scores=guard.audit(ROOT,'HEAD')
+        guard.score_changes(ROOT,guard.changes(ROOT))
+        print('Checked HEAD files',len(scores),'minimum score',min(scores.values()))
+    elif a.cmd=='doctor':
+        for name in ('git','gh','node','pnpm','opencode','graphify'):
+            print(name,'found' if shutil.which(name) else 'missing')
+        print('Python',sys.version.split()[0], 'venv',sys.prefix!=sys.base_prefix,flush=True)
+        show()
+        print('Remote',team.tip(ROOT))
+    elif a.cmd=='sync':
+        print(team.sync(ROOT))
+        show()
+    elif a.cmd=='whoami':print(identity())
+    elif a.cmd=='start':return start(a.tool,a.recover)
+    elif a.cmd=='note':
+        actor=identity()
+        with ck.lock():
+            memory.note(actor,os.environ.get('ZN_CLIENT','terminal'),sha(),a.summary,a.next,a.tests,a.blockers)
+        ck.write(LOCAL+'flush','1')
+    elif a.cmd=='phase':
+        identity()
+        print(phase_control.change(a.action,a.phase_id,a.evidence))
+        with ck.lock():memory.refresh(True)
+        ck.write(LOCAL+'flush','1')
+    elif a.cmd=='release':
+        memory.refresh()
+        rev=sha()
+        guard.audit(ROOT,rev)
+        path=release.build(ROOT,rev)
+        print(path,hashlib.sha256(path.read_bytes()).hexdigest())
+    elif a.cmd=='deploy':deploy(a.package,a.approval)
+
+
+if __name__=='__main__':
+    try:
+        if sys.stdout.isatty() is False:sys.stdout.reconfigure(encoding='utf-8')
+        sys.exit(main(sys.argv[1:]))
+    except (OSError,ValueError,TypeError,KeyError,AttributeError,RuntimeError,subprocess.SubprocessError) as exc:
+        message=str(exc) if type(exc) in (ValueError,release.ProfileError) and len(str(exc))<115 else type(exc).__name__
+        print('BLOCKED',message,file=sys.stderr)
+        sys.exit(1)

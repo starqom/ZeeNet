@@ -1,0 +1,297 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "zn-conductor",
+  "model": "deepseek/deepseek-v4-flash",
+  "permissions": [
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "AGENTS.md",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "CLAUDE.md",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "README*.md",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "NEXT_TASK.md",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "HANDOFF.md",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "CHANGELOG.md",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "BLOCKERS.md",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "DECISIONS.md",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "ZeeNet*.md",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "PROJECT_STATE.json",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": ".zeenet/state/*",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": ".zeenet/checklist/*",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": ".zeenet/template/*",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": ".zeenet/reports/*",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": ".zeenet/prompts/*",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": ".zeenet/*.md",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "tools/*.py",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "tools/*.sh",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "tools/*.md",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "tests/*.py",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "docs_addendum/*.md",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": ".opencode/agents/*.md",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": ".opencode/commands/*.md",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "opencode.json",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "web/src/*",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "web/package.json",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "web/index.html",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "web/components.json",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "web/pnpm-lock.yaml",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "backend/*.py",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "backend/requirements.txt",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "infra/*.md",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "*/.git/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": ".git/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.env",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*/.env*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.pem",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.key",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.p12",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.pfx",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.log",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.dump",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.zip",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.bundle",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.sqlite*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.sql*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.csv",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.jsonl",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*/secrets/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*credentials*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": ".zeenet/local/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*/.zeenet/local/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*/node_modules/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*/.venv/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*/private/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*/media/*",
+      "effect": "deny"
+    }
+  ]
+}
