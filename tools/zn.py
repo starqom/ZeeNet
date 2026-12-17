@@ -166,18 +166,23 @@ def handle(child,tool,desktop=False):
             time.sleep(3)
     result=child.wait(timeout=20)
     if desktop and stopped:result=0
-    team.renew(ROOT)
-    missing=(sha()!=start or bool(guard.changes(ROOT))) and ck.digest(memory.HANDOFF)==previous
-    if missing:
-        with ck.lock():
-            memory.note('launcher','launcher',sha(),'نشست با تغییر و بدون گزارش صریح پایان یافت.',
-                        'اختلاف این نسخه و آخرین تحویل معتبر را پیش از ادامه بررسی کنید.',
-                        'نتیجهٔ تست مرحله ثبت نشده است.','گزارش تکمیلی نویسنده لازم است.')
-    end=watcher.flush()
-    ck.require(not guard.changes(ROOT) and sha()==end==team.tip(ROOT),'Final synchronization incomplete.')
-    event('blocked' if missing or result else 'finish')
-    flush.unlink(missing_ok=True)
-    ck.require(not missing,'Changes saved. Explicit handoff missing.')
+    try:
+        team.renew(ROOT)
+        missing=(sha()!=start or bool(guard.changes(ROOT))) and ck.digest(memory.HANDOFF)==previous
+        if missing:
+            with ck.lock():
+                memory.note('launcher','launcher',sha(),'نشست با تغییر و بدون گزارش صریح پایان یافت.',
+                            'اختلاف این نسخه و آخرین تحویل معتبر را پیش از ادامه بررسی کنید.',
+                            'نتیجهٔ تست مرحله ثبت نشده است.','گزارش تکمیلی نویسنده لازم است.')
+        end=watcher.flush()
+        ck.require(not guard.changes(ROOT) and sha()==end==team.tip(ROOT),'Final synchronization incomplete.')
+        ck.require(not missing,'Changes saved. Explicit handoff missing.')
+        event('blocked' if result else 'finish')
+    except Exception:
+        event('blocked')
+        raise
+    finally:
+        flush.unlink(missing_ok=True)
     return result
 
 

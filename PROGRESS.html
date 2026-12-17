@@ -87,9 +87,9 @@ header{padding:0 0 3mm}.intro{margin:3mm 0}h1{font-size:17pt}h2,.brand{font-size
 <body><main><header class="line"><div class="brand"><bdi>Z</bdi> زی‌نت <span>گزارش تیم</span></div>
 <button type="button" id="print">چاپ کامل · A4</button></header>
 <div class="line intro"><h1>پیشرفت پروژه</h1><span>فاز جاری · <bdi>P0</bdi></span></div>
-<div class="summary"><div class="meter"><div class="line"><strong>۷٫۶٪</strong>
-<span>۹ از ۱۱۸ مورد</span></div>
-<progress aria-label="پیشرفت کل" value="9" max="118"></progress></div><div class="metric ok"><strong>۹</strong> تأییدشده</div><div class="metric work"><strong>۰</strong> در حال انجام</div><div class="metric block"><strong>۹</strong> مسدود</div><div class="metric todo"><strong>۱۰۰</strong> در انتظار</div></div>
+<div class="summary"><div class="meter"><div class="line"><strong>۸٫۵٪</strong>
+<span>۱۰ از ۱۱۸ مورد</span></div>
+<progress aria-label="پیشرفت کل" value="10" max="118"></progress></div><div class="metric ok"><strong>۱۰</strong> تأییدشده</div><div class="metric work"><strong>۰</strong> در حال انجام</div><div class="metric block"><strong>۸</strong> مسدود</div><div class="metric todo"><strong>۱۰۰</strong> در انتظار</div></div>
 <section class="handoff">
 <div class="line"><h2>تحویل نوبت</h2><span>زمان تهران · <time dir="ltr" datetime="2026-12-17T14:56:56+00:00" title="2026-12-17T14:56:56+00:00">2026-12-17T14:56:56+00:00</time></span></div>
 <div class="notes"><div><h3>آخرین فعالیت</h3><p>P0-02 با تطبیق ده ایراد ممیزی، شواهد قبل/بعد و رأی مستقل zn-governance پذیرفته شد.</p></div><div><h3>گام بعدی</h3><p>بررسی P0-03 و P0-10 ادامه یابد؛ P0-12 تا P0-16 در مانع host و P0-06/P0-18 در مانع access باقی‌اند.</p></div></div><dl><div><dt>تحویل‌دهنده</dt><dd><bdi>writer-70b3636ad2</bdi></dd></div><div><dt>ابزار</dt><dd><bdi>opencode</bdi></dd></div><div><dt>آخرین نسخهٔ بررسی‌شده</dt><dd><bdi>d392c0cebe12c47907be00a2ded1f34929f43619</bdi></dd></div><div><dt>آزمون‌ها</dt><dd><bdi>اجرای کامل روی 5576ae0: ۱۱۴ آزمون موفق و ۱۳ skip شامل ۱۲ آزمون Linux در test_host و ۱ آزمون POSIX.</bdi></dd></div><div><dt>موانع</dt><dd><bdi>P0-12 تا P0-16 منتظر دسترسی هاست؛ P0-06 و P0-18 منتظر دستگاه دوم.</bdi></dd></div></dl></section>
@@ -106,8 +106,8 @@ header{padding:0 0 3mm}.intro{margin:3mm 0}h1{font-size:17pt}h2,.brand{font-size
 <h2><button class="toggle" type="button" aria-expanded="true" aria-controls="tasks-P0">
 <bdi class="number">P0</bdi><span class="title">زیرساخت، همگام‌سازی و انتشار آزمایشی</span>
 <span class="tag active">در حال اجرا</span>
-<span class="progress">۹ از ۱۸ · ۵۰٪
-<progress value="9" max="18" aria-label="پیشرفت P0"></progress></span>
+<span class="progress">۱۰ از ۱۸ · ۵۵٫۶٪
+<progress value="10" max="18" aria-label="پیشرفت P0"></progress></span>
 </button></h2>
 <p class="goal">صفحهٔ «ZeeNet pipeline OK» با شناسهٔ نسخه روی هاست تست، به‌همراه وضعیت محلی و تحویل بین دو سیستم.</p>
 <div class="body" id="tasks-P0">
@@ -120,10 +120,10 @@ header{padding:0 0 3mm}.intro{margin:3mm 0}h1{font-size:17pt}h2,.brand{font-size
 <div class="id"><bdi>P0-02</bdi><span>تحلیلگر</span></div>
 <div class="task"><p>ایرادهای ممیزی را با کد فعلی تطبیق بده. برای هر ایراد مرتبط، بازتولید، اصلاح و آزمون مجدد را ثبت کن.</p><p class="proof"><strong>شاهد پذیرش</strong> فهرست ایراد، نتیجهٔ قبل و بعد و دلیل موارد نامرتبط. هیچ خطای بحرانی باز نماند.</p><div class="note"><bdi>.zeenet/reports/CK-P0-02-R01.json</bdi> · <time dir="ltr" datetime="2026-12-17T14:56:42+00:00" title="2026-12-17T14:56:42+00:00">2026-12-17T14:56:42+00:00</time></div></div>
 <span class="tag ok">تأییدشده</span></li>
-<li id="P0-03" data-status="block">
+<li id="P0-03" data-status="ok">
 <div class="id"><bdi>P0-03</bdi><span>بک‌اند</span></div>
-<div class="task"><p>Python، محیط مجازی، Git، Node، pnpm، قفل وابستگی‌ها، OpenCode و مدل در دسترس DeepSeek Flash را بررسی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> خروجی بررسی محلی و آزمون‌ها، فهرست ده نقش بارگذاری‌شده و فرمان‌های قابل اجرا بدون افشای کلید.</p><div class="note">مانع · ابزار · <time dir="ltr" datetime="2026-12-17T05:40:54+00:00" title="2026-12-17T05:40:54+00:00">2026-12-17T05:40:54+00:00</time></div></div>
-<span class="tag block">مسدود</span></li>
+<div class="task"><p>Python، محیط مجازی، Git، Node، pnpm، قفل وابستگی‌ها، OpenCode و مدل در دسترس DeepSeek Flash را بررسی کن.</p><p class="proof"><strong>شاهد پذیرش</strong> خروجی بررسی محلی و آزمون‌ها، فهرست ده نقش بارگذاری‌شده و فرمان‌های قابل اجرا بدون افشای کلید.</p><div class="note"><bdi>.zeenet/reports/CK-P0-03-R01.json</bdi> · <time dir="ltr" datetime="2026-12-17T15:03:02+00:00" title="2026-12-17T15:03:02+00:00">2026-12-17T15:03:02+00:00</time></div></div>
+<span class="tag ok">تأییدشده</span></li>
 <li id="P0-04" data-status="ok">
 <div class="id"><bdi>P0-04</bdi><span>بک‌اند</span></div>
 <div class="task"><p>خواندن تنظیمات را برای مسیر ویندوز، نقل‌قول، #، مقدار خالی، عدد نامعتبر و نشانی نمونه آزمایش کن.</p><p class="proof"><strong>شاهد پذیرش</strong> تنظیم نامعتبر با خطای روشن رد شود. بررسی آفلاین از اتصال FTPS مستقل باشد.</p><div class="note"><bdi>.zeenet/reports/CK-P0-04-R01.json</bdi> · <time dir="ltr" datetime="2026-12-17T05:38:40+00:00" title="2026-12-17T05:38:40+00:00">2026-12-17T05:38:40+00:00</time></div></div>

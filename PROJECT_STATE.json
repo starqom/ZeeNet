@@ -1,7 +1,6 @@
 {
   "active": "P0",
   "blocked": {
-    "P0-03": "tool",
     "P0-06": "access",
     "P0-10": "tool",
     "P0-12": "host",
@@ -24,8 +23,8 @@
   "open": [],
   "phases": {
     "P0": {
-      "accepted": 9,
-      "percent": 50.0,
+      "accepted": 10,
+      "percent": 55.56,
       "total": 18
     },
     "P1": {
@@ -85,8 +84,8 @@
     }
   },
   "progress": {
-    "accepted": 9,
-    "percent": 7.63,
+    "accepted": 10,
+    "percent": 8.47,
     "total": 118
   }
 }

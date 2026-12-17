@@ -1,0 +1,15 @@
+{
+  "items": {
+    "P0-03": {
+      "actor": "zn-backend",
+      "facts": {},
+      "review": ".zeenet/reports/REVIEW-P0-03-R01.md",
+      "review_trace": "env-review-p0-03",
+      "reviewer": "zn-api-qa",
+      "revision": "dbd31adad21114630dccd6ba51675abe6362d3ae",
+      "scope": "project",
+      "trace": "env-check-p0-03",
+      "work": ".zeenet/reports/WORK-P0-03-R01.md"
+    }
+  }
+}
