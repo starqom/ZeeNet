@@ -15,19 +15,109 @@
       "at": "2026-12-16T23:58:03+00:00",
       "s": "work"
     },
+    "P0-03": {
+      "at": "2026-12-17T05:40:54+00:00",
+      "reason": "tool",
+      "s": "block"
+    },
+    "P0-04": {
+      "at": "2026-12-17T05:38:40+00:00",
+      "hashes": {
+        ".zeenet/reports/CK-P0-04-R01.json": "e91d9da97a48d3ade29719a3a10d00a12a4cfa3e1bbb07c2d1b4dfd1c2b24228",
+        ".zeenet/reports/REVIEW-P0-04-R01.md": "47adbc57285e957c2002d103b21a481c0ff529dbdadce20359f394b979c20eef",
+        ".zeenet/reports/WORK-P0-04-R01.md": "fd421a46429bb5c69b98821f1b3cc905e7e85654e0d634c196a02209ff167d52"
+      },
+      "receipt": ".zeenet/reports/CK-P0-04-R01.json",
+      "s": "ok"
+    },
     "P0-05": {
-      "at": "2026-12-16T23:58:03+00:00",
-      "s": "work"
+      "at": "2026-12-17T05:38:40+00:00",
+      "hashes": {
+        ".zeenet/reports/CK-P0-05-R01.json": "13eb444e9d4c06e0da7101da404f17ddac3fee501ee6ffe8db40bda8e04c74e2",
+        ".zeenet/reports/REVIEW-P0-05-R01.md": "352a4471f12eda908d6ed57416b704da8b2e1ffefd7197465b72c80208e52553",
+        ".zeenet/reports/WORK-P0-05-R01.md": "7d8cec2e6747016c6d56f0e7214158b2c905fc16042f7272aa71cf01fff954e0"
+      },
+      "receipt": ".zeenet/reports/CK-P0-05-R01.json",
+      "s": "ok"
     },
     "P0-06": {
       "at": "2026-12-16T23:58:03+00:00",
       "reason": "access",
       "s": "block"
     },
+    "P0-07": {
+      "at": "2026-12-17T05:38:40+00:00",
+      "hashes": {
+        ".zeenet/reports/CK-P0-07-R01.json": "ac6bb914df19aaf737d066d95691e71813172c7a267159b35206f07d84639c66",
+        ".zeenet/reports/REVIEW-P0-07-R01.md": "11d1844dfecdaea3726aec1535beb4131ae739cfe1fc8b26a8b0bae4f3c8a336",
+        ".zeenet/reports/WORK-P0-07-R01.md": "e3546f1e40898567c832f59d742ea02afbc50a3091cf4c6129dd261eae865412"
+      },
+      "receipt": ".zeenet/reports/CK-P0-07-R01.json",
+      "s": "ok"
+    },
+    "P0-08": {
+      "at": "2026-12-17T05:38:40+00:00",
+      "hashes": {
+        ".zeenet/reports/CK-P0-08-R01.json": "7086b3072a1c0f9b24221dae7b98ed6753d15afdb19b7b958ab734e277dc89d9",
+        ".zeenet/reports/REVIEW-P0-08-R01.md": "be9f452e718e0028bd9c219cd2421c7c6b6fd274f3c52e725af5e189bf6cb7d5",
+        ".zeenet/reports/WORK-P0-08-R01.md": "61502b61309262c690f26242ec251ce03a8b630e7cb4149d4c2a3e7748550d34"
+      },
+      "receipt": ".zeenet/reports/CK-P0-08-R01.json",
+      "s": "ok"
+    },
+    "P0-09": {
+      "at": "2026-12-17T05:40:54+00:00",
+      "s": "work"
+    },
+    "P0-10": {
+      "at": "2026-12-17T05:40:54+00:00",
+      "reason": "tool",
+      "s": "block"
+    },
+    "P0-11": {
+      "at": "2026-12-17T05:38:40+00:00",
+      "hashes": {
+        ".zeenet/reports/CK-P0-11-R01.json": "c22bd95f88ca44518647c756bbc0c5a639b2fa8f6354987da34056229f5ef547",
+        ".zeenet/reports/REVIEW-P0-11-R01.md": "f405294c98ef54a44e53bc55156668960531d882cfabf0d65e75d18f08fd96b5",
+        ".zeenet/reports/WORK-P0-11-R01.md": "b7b51048c1968dbd437ed0619c12d6b72eb166cda0ffc38d56184d8a64d4f863"
+      },
+      "receipt": ".zeenet/reports/CK-P0-11-R01.json",
+      "s": "ok"
+    },
     "P0-12": {
       "at": "2026-12-16T23:58:03+00:00",
       "reason": "host",
       "s": "block"
+    },
+    "P0-13": {
+      "at": "2026-12-17T05:40:54+00:00",
+      "reason": "host",
+      "s": "block"
+    },
+    "P0-14": {
+      "at": "2026-12-17T05:40:54+00:00",
+      "reason": "host",
+      "s": "block"
+    },
+    "P0-15": {
+      "at": "2026-12-17T05:40:54+00:00",
+      "reason": "host",
+      "s": "block"
+    },
+    "P0-16": {
+      "at": "2026-12-17T05:40:54+00:00",
+      "reason": "host",
+      "s": "block"
+    },
+    "P0-17": {
+      "at": "2026-12-17T05:38:40+00:00",
+      "hashes": {
+        ".zeenet/reports/CK-P0-17-R01.json": "38a45e1d8ae37e79438f58e0342dafff49a969b8565b78a65df321b2b4685e80",
+        ".zeenet/reports/REVIEW-P0-17-R01.md": "a4735f8a7b9239784086d6829be814d55eb9de1b51c372968b52d95f339931bf",
+        ".zeenet/reports/WORK-P0-17-R01.md": "49b947022cf6e59a8e7205a270edf1c72ea2a748c8e162abd73a2373bb8a3dc9"
+      },
+      "receipt": ".zeenet/reports/CK-P0-17-R01.json",
+      "s": "ok"
     },
     "P0-18": {
       "at": "2026-12-16T23:58:03+00:00",

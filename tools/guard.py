@@ -129,6 +129,9 @@ def allowed(name):
 
 
 def no_secrets(text):
+    text=text.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩","01234567890123456789"))
+    phone=r"(?<![\w])(?:\+98|0098|0)[ \t\u00a0\u200c-]*9(?:[ \t\u00a0\u200c-]*\d){9}(?![\w])"
+    require(not re.search(phone,text),"P01 possible private value")
     require(not any(rx.search(text) for rx in SECRETS), "P01 possible private value")
 
 

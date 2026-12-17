@@ -8,9 +8,9 @@ import sys
 import tempfile
 import time
 if __package__:
-    from . import team, guard, memory, zn_checklist as ck, zn_template as template
+    from . import team, guard, memory, product_check, zn_checklist as ck, zn_template as template
 else:
-    import team, guard, memory, zn_checklist as ck, zn_template as template
+    import team, guard, memory, product_check, zn_checklist as ck, zn_template as template
 
 DELAY=15
 
@@ -38,9 +38,24 @@ def verify_tests(root):
         env={k:v for k,v in os.environ.items() if k.upper() in keep}
         env.update(HOME=home,USERPROFILE=home,PYTHONUTF8='1',GIT_ALLOW_PROTOCOL='file',
                    GIT_CONFIG_GLOBAL=os.devnull,GIT_CONFIG_NOSYSTEM='1')
-        ck.require((root/'tests').is_dir() and len(list((root/'tests').glob('test_*.py')))>=8,
-                   'Test suite missing.')
-        result=subprocess.run([sys.executable,'-B','-m','unittest','discover','-s','tests','-q'],
+        required='cockpit graph_check guard host phase_control profile progress release roles session team template preflight'.split()
+        ck.require(all((root/'tests'/('test_'+n+'.py')).is_file() for n in required),'Test suite missing.')
+        runner="""
+import sys,unittest
+class Results(unittest.TestResult):
+    passed=set()
+    def addSuccess(self,test):
+        self.passed.add(test.__class__.__module__)
+        super().addSuccess(test)
+result=Results()
+suite=unittest.defaultTestLoader.discover('tests')
+suite.run(result)
+required={'test_'+s for s in sys.argv[1:]}
+if not sys.platform.startswith('linux'):
+    required.discard('test_host')
+sys.exit(0 if result.wasSuccessful() and required<=result.passed else 1)
+"""
+        result=subprocess.run([sys.executable,'-B','-c',runner,*required],
                               cwd=root,env=env,timeout=180,capture_output=True)
         ck.require(result.returncode==0 and b'Ran 0 tests' not in result.stderr,
                    'Unit tests failed. Run the suite in a disposable copy.')
@@ -65,6 +80,7 @@ def frozen_checks(root, tree, index, folder):
     removed=git(root,'diff','--name-only','--diff-filter=D','HEAD',tree,'--','.zeenet/reports')
     ck.require(not removed,'Historical reports removed.')
     verify_tests(folder)
+    product_check.verify(folder)
 
 
 def work_fingerprint(root,names):

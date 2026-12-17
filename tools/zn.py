@@ -13,7 +13,7 @@ import time
 import webbrowser
 if not __package__:
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from tools import guard, memory, phase_control, publish, release, team, zn_checklist as ck
+from tools import cockpit, guard, memory, phase_control, publish, release, team, zn_checklist as ck
 
 ROOT=ck.ROOT
 LOCAL='.zeenet/local/'
@@ -54,7 +54,14 @@ def command(tool):
     binary=shutil.which(tool)
     ck.require(binary,'Client missing from PATH.')
     if tool=='opencode':
-        return [binary,'--agent','zn-conductor','--prompt',PROMPT]
+        helptext=subprocess.run([binary,'--help'],capture_output=True,timeout=20,check=True)
+        flags=helptext.stdout+helptext.stderr
+        ck.require(b'--standalone' in flags,'Standalone OpenCode required to inherit this shift.')
+        cmd=[binary,'--standalone']
+        if b'--agent' in flags:cmd+=['--agent','zn-conductor']
+        if b'--prompt' in flags:cmd+=['--prompt',PROMPT]
+        else:print('OpenCode: /zn-resume',flush=True)
+        return cmd
     return [binary,PROMPT]
 
 
@@ -81,10 +88,15 @@ def deploy(package,receipt):
     identity()
     done=ck.rel(LOCAL+'used-'+secrets.token_hex(8)+'.json')
     os.replace(ck.rel(APPROVAL),done)
-    print(release.deploy(ROOT,rev,original))
+    version=release.deploy(ROOT,rev,original)
+    ck.write(LOCAL+'live.json',json.dumps(dict(verified=True,version=version)))
+    print(version)
 
 
-def handle(child):
+def handle(child,tool):
+    def event(kind):
+        cockpit.render_local(ROOT,tool,kind)
+    event('start')
     watcher=publish.Watch(ROOT)
     last=time.monotonic()
     flush=ck.rel(LOCAL+'flush')
@@ -95,11 +107,14 @@ def handle(child):
             if time.monotonic()-last>=45:
                 team.renew(ROOT)
                 last=time.monotonic()
+            old=watcher.last
             if flush.exists():
                 flush.unlink()
                 watcher.flush()
+                event('note' if ck.digest(memory.HANDOFF)!=previous else 'change')
             else:
                 watcher.poll()
+                if watcher.last!=old:event('change')
             time.sleep(1)
         except KeyboardInterrupt:
             if child.poll() is None:
@@ -111,6 +126,7 @@ def handle(child):
                 child.wait(timeout=10)
                 raise ValueError('Heartbeat lost. Preserve work and recover.') from None
             if watcher.error!=str(exc):
+                event('blocked')
                 print('Publish pending. Run check and inspect local changes.',flush=True)
             watcher.error=str(exc)
             time.sleep(3)
@@ -124,6 +140,7 @@ def handle(child):
                         'نتیجهٔ تست مرحله ثبت نشده است.','گزارش تکمیلی نویسنده لازم است.')
     end=watcher.flush()
     ck.require(not guard.changes(ROOT) and sha()==end==team.tip(ROOT),'Final synchronization incomplete.')
+    event('blocked' if missing or result else 'finish')
     flush.unlink(missing_ok=True)
     ck.require(not missing,'Changes saved. Explicit handoff missing.')
     return result
@@ -165,7 +182,7 @@ def launch(tool):
     child=subprocess.Popen(command(tool),cwd=ROOT,
          env={**os.environ,'ZN_SESSION':nonce,'ZN_CLIENT':tool,'PYTHONUTF8':'1'})
     try:
-        return handle(child)
+        return handle(child,tool)
     finally:
         if child.poll() is None:
             child.terminate()
