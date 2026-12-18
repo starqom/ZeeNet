@@ -16,6 +16,8 @@ This updates the V5 working privacy status from **private** to **public** withou
 
 **Primary sources:** `owner-decisions/DECISIONS.md` (owner decision register), `owner-decisions/EXEC-02.md`, `owner-decisions/docs_addendum/09_Template_First_FA.md`, and `v5-kit/REBUILD_FA.md` (V5 rebuild contract).
 
+The repository access rules for the five-developer team, MFA/personal credentials, `main` reference, writer lease, and view-only outside-shift rule are in the [repository access policy](repository-access-policy.md); P0-05 remains pending (see the [P0-05 report](../07-plan/p0-05-execution-report.md)).
+
 ## Why this is consistent, not a cancellation of the guardrail
 
 - `owner-decisions/EXEC-02.md` states that the owner makes the repository private before P4.
@@ -45,7 +47,7 @@ Before any P4 work or P4-dependent preparation:
 
 1. The owner explicitly confirms the visibility change and records the effective date.
 2. GitHub repository visibility is changed to **private** and confirmed by an authorized maintainer.
-3. Collaborator access, deploy keys, tokens, CI secrets, and runner permissions are reviewed at least privilege.
+3. Collaborator access, deploy keys, tokens, CI secrets, and runner permissions are reviewed at least privilege under the [repository access policy](repository-access-policy.md) (temporary writer-only grants, personal MFA/credentials, no shared accounts).
 4. The full history and open branches/tags are checked for accidental sensitive material; making a repository private does not retract already cloned or cached public history.
 5. A fresh public-safety scan is run on the would-be P4 branch before it is pushed or deployed.
 6. The P0-05 access/lease task and P4 gate evidence reflect the private state.
@@ -60,5 +62,5 @@ Until that transition is evidenced, the repository remains public and only publi
 
 ## Open follow-up
 
-- V5 plan row `P0-05` is reconciled in the refined plan snapshot to the public-now/private-before-P4 sequence; archived `PLAN.json` is unchanged. Access tests remain pending.
+- V5 plan row `P0-05` is reconciled in the refined plan snapshot to the public-now/private-before-P4 sequence; archived `PLAN.json` is unchanged. The [access policy](repository-access-policy.md), shared writer-lease tooling, local deterministic lease verification, and read-only GitHub capability snapshot are recorded in the [P0-05 report](../07-plan/p0-05-execution-report.md); real second-member viewer evidence, unauthorized-push rejection, and five-developer onboarding/MFA remain pending.
 - The private transition itself is not yet executed or evidenced; this document records the guardrail, not completion.
