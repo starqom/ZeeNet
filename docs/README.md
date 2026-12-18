@@ -22,6 +22,7 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
     │   ├── security-and-access-requirements.md
     │   └── non-functional-requirements.md
     ├── 02-architecture/
+    │   ├── adr-0001-v5-platform-architecture.md
     │   ├── v5-architecture.md
     │   ├── data-and-integration.md
     │   └── security-and-privacy.md
@@ -61,6 +62,7 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 | `01-requirements/business-requirements.md` | Current product model, roles, journeys, contacts, recipients, providers, campaigns |
 | `01-requirements/security-and-access-requirements.md` | Identity, OTP/2FA, authorization, sensitive data, files/exports, threat controls |
 | `01-requirements/non-functional-requirements.md` | Reliability, performance, recoverability, observability, localization, engineering quality |
+| `02-architecture/adr-0001-v5-platform-architecture.md` | Accepted V5 platform architecture ADR (P0-02): Laravel/Docker/VPS, PostgreSQL, Redis, SMS-engine boundary, template-first UI, gates and consequences |
 | `02-architecture/v5-architecture.md` | Active target architecture vs historical runtime, deployment and environment boundaries |
 | `02-architecture/data-and-integration.md` | Module/entity ownership, data rules, durable messaging, API/report/export boundaries |
 | `02-architecture/security-and-privacy.md` | Trust boundaries, data classification, secret/PII handling, privacy architecture |
@@ -73,8 +75,8 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 | `06-operations/capacity-and-performance.md` | Capacity target, experiments, metrics, stop conditions, host constraints |
 | `06-operations/delivery-gates-and-evidence.md` | D6/D7/UI-BASE-01 gates, host blocks, acceptance and four-line reporting rules |
 | `07-plan/v5-rebuild-plan.md` | Refined V5 plan summary, phase counts, P0 queue, privacy status |
-| `07-plan/plan-status.json` | Machine-readable sanitized plan snapshot: 118 pending, 0 accepted, public with guardrail |
-| `07-plan/p0-01-execution-report.md` | Scope, evidence, non-claims, four-line report for this documentation baseline |
+| `07-plan/plan-status.json` | Machine-readable sanitized plan snapshot: 118 rows, 2 accepted (P0-01, P0-02), 116 pending, public with guardrail |
+| `07-plan/p0-01-execution-report.md` | P0-01 scope, accepted evidence, independent review result, non-claims, four-line report |
 | `08-analysis/requirements-extraction-matrix.md` | Traceability from source documents to refined requirement topics |
 | `08-analysis/historical-and-superseded-material.md` | What is historical only and must not guide active implementation |
 
@@ -91,4 +93,4 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 - **One topic, one canonical doc.** Requirements state the obligation; architecture/domain docs explain boundaries and constraints; analysis docs trace provenance.
 - **Current vs historical is explicit.** Superseded RC11 material is not mixed silently into active rules; conflicts are resolved in the register.
 - **Public-safe by construction.** Raw private sources, exact commercial values, gift amounts, secrets, and personal data stay out of Git. Reader-facing values are symbolic or rule-based, not copies of archive rate tables.
-- **Plan status is read-only here.** This tree records the baseline; it does not claim acceptance or mutate `PLAN.json` statuses.
+- **Plan status is evidence-driven.** This tree summarizes the refined snapshot; the archived source plan is not mutated, and acceptance is recorded only with required evidence and independent review.

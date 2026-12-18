@@ -61,7 +61,7 @@ This document states cross-cutting quality attributes for ZeeNet V5: reliability
 
 ## Operational and documentation constraints
 
-- **P0-01 only:** this baseline does not install Laravel, create Docker services, build agents, seed the UI template, write product code, call providers, or process payments.
+- **P0 scope:** P0-01/P0-02 documentation does not install Laravel, create Docker services, build agents, seed the UI template, write product code, call providers, or process payments. P1 starts only after the full P0 gate is accepted.
 - **Host-dependent work:** VPS, second-device handoff, restore/rollback, and real staging proof are blocked until a real host is available (P0-12..P0-16, P0-18; G-04). They must be recorded as blocked, not skipped or simulated.
 - **D6/D7/UI-BASE-01 gates:** D6 remains `release-ready=false`; D7 Graphify must be installed/run with real GF-01..GF-05 evidence before product code; UI-BASE-01 template provenance must be verified before seeding. See [delivery gates and evidence](../06-operations/delivery-gates-and-evidence.md).
 - **Private-before-P4:** public visibility is limited to P0-P3 refined/synthetic material; the repository must become private before P4 with access/history checks evidenced (C-02, G-15).

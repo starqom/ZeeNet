@@ -2,7 +2,7 @@
 
 ## Plan identity and status
 
-This document is a refined, public-safe summary of the V5 rebuild plan. The authoritative plan remains the archive-only `v5-kit/PLAN.json`; this page and the sanitized machine-readable snapshot [`plan-status.json`](plan-status.json) do not replace it, do not alter any row status, and do not grant acceptance.
+This document is a refined, public-safe summary of the V5 rebuild plan. The authoritative source plan remains the archive-only `v5-kit/PLAN.json` and is not mutated; this page and the sanitized machine-readable snapshot [`plan-status.json`](plan-status.json) mirror its structure and record only evidence-backed acceptance under governance.
 
 **Primary sources:** `v5-kit/PLAN.json` (plan), `v5-kit/OpenCode_Rebuild_FA.txt` (P0-only execution brief), `v5-kit/REBUILD_FA.md` (rebuild contract).
 
@@ -14,36 +14,36 @@ This document is a refined, public-safe summary of the V5 rebuild plan. The auth
 | Snapshot date | 2026-12-18 |
 | Active phase | `P0` |
 | Total rows | **118** |
-| Accepted rows | **0** |
-| Pending rows | **118** |
+| Accepted rows | **2** (P0-01, P0-02) |
+| Pending rows | **116** |
 | Working / blocked rows in source plan | 0 / 0 (blockers below are execution findings, not plan-status mutations) |
 | Completion basis | Accepted rows only; the machine gate is authoritative |
 | Repository visibility | **Public** by owner decision, refined public-safe material only; **must become private before P4** (`EXEC-02`) |
 
-All legacy evidence, checkmarks, scores, receipts, operation approvals, and tests remain historical only. The V5 generation starts from 118 pending rows and zero accepted; none of the older material carries forward as acceptance evidence.
+All legacy evidence, checkmarks, scores, receipts, operation approvals, and tests remain historical only. The V5 generation started from 118 pending rows and zero accepted; none of the older material carries forward as acceptance evidence. Current statuses and receipts live in [`plan-status.json`](plan-status.json).
 
 ## Phase overview
 
-Phase titles and objectives are English refinements of the source plan. Row counts and IDs are exact. Status is uniformly `pending` with no receipt in this baseline.
+Phase titles and objectives are English refinements of the source plan. Row counts and IDs are exact. Only P0-01 and P0-02 are accepted with receipts; all other rows are pending with no receipt.
 
 | Phase | Refined title | Objective | Rows | Accepted | Gate / status note |
 |---|---|---|---:|---:|---|
-| `P0` | New infrastructure, Docker, collaboration, and VPS publication | Reproducible Docker environment and real deployment of the versioned health page on a test VPS; successful handoff across two devices. | 18 | 0 | Host-dependent rows P0-12..P0-16 blocked until a real VPS exists; P0-18 needs a second device/member; P0-01 remains pending. |
+| `P0` | New infrastructure, Docker, collaboration, and VPS publication | Reproducible Docker environment and real deployment of the versioned health page on a test VPS; successful handoff across two devices. | 18 | 2 | P0-01 and P0-02 accepted after independent review; host-dependent rows P0-12..P0-16 blocked until a real VPS exists; P0-18 needs a second device/member. |
 | `P1` | Laravel, Graphify, and the main Persian dashboard | Real Laravel API with PostgreSQL and Redis, the pinned `shadcn-admin` dashboard as the genuine base, and staging deployment. | 14 | 0 | Requires accepted P0 gate; D7 Graphify GF-01..GF-05 before product code; UI-BASE-01 provenance in P0-17 and seeding in P1-06. |
 | `P2` | Shared panel foundation and all menus | Base customer and admin panel pages, role-based menus, and real examples of fields, tables, filters, and details modal. | 10 | 0 | Depends on P1; D6 operation contracts unresolved; `tenant_id`/scope semantics open. |
-| `P3` | Identity, roles, contacts, and recipients | Registration, login, identity verification, permissions, and contact notebooks with synthetic data. | 9 | 0 | **Repository must be private before P4, so the privacy transition is required before starting P4 after P3.** D6 commercial operations required from P3 onward. Rows P3-04, P3-05, P3-06, P3-08, P3-09 need amendment. |
+| `P3` | Identity, roles, contacts, and recipients | Registration, login, identity verification, permissions, and contact notebooks with synthetic data. | 9 | 0 | **Repository must be private before P4, so the privacy transition is required before starting P4 after P3.** D6 commercial operations required from P3 onward. Rows P3-04, P3-05, P3-06, P3-08, P3-09 are reconciled in the refined snapshot; P3-03 reviewed as a dependency. |
 | `P4` | Providers, lines, tariffs, and pre-invoice | Admin configures line and tariff; customer sees a test message cost with an authorized line. | 7 | 0 | Private-before-P4 guardrail; D6 provider catalog/contracts; provider/line/tariff rules and negative privacy tests. |
-| `P5` | Wallet, ledger, payment, and refunds | Single wallet and financial ledger page, test top-up, receipt, invoice, and refund details. | 9 | 0 | D6 commercial contract; G-10 tax/accounting confirmation; owner reserve/settlement and same-source refund rules. Rows P5-01, P5-03 need amendment. |
-| `P6` | Campaigns, approvals, send queue, and delivery report | Campaign builder, admin queue, per-recipient delivery report, and financial effect matching the simulated provider. | 12 | 0 | D6 provider numeric mapping; engine contract and simulated-provider tests; owner dedupe/window rules. Rows P6-02, P6-04 need amendment. |
+| `P5` | Wallet, ledger, payment, and refunds | Single wallet and financial ledger page, test top-up, receipt, invoice, and refund details. | 9 | 0 | D6 commercial contract; G-10 tax/accounting confirmation; owner reserve/settlement and same-source refund rules. Rows P5-01, P5-03 are reconciled in the refined snapshot. |
+| `P6` | Campaigns, approvals, send queue, and delivery report | Campaign builder, admin queue, per-recipient delivery report, and financial effect matching the simulated provider. | 12 | 0 | D6 provider numeric mapping; engine contract and simulated-provider tests; owner dedupe/window rules. Rows P6-02, P6-04 are reconciled in the refined snapshot; dependency rows reviewed. |
 | `P7` | Inbox, patterns, API, and operations management | Customer and admin panels for inbound messages, patterns, API access, reports, exports, monitoring, notifications, and settings. | 11 | 0 | Depends on P6 and resolved D6/scope contracts. |
 | `P8` | Mobile web completion and PWA | Installable web version with the same pages and permissions as the main panel on mobile. | 6 | 0 | Depends on P7 and UI/template acceptance. |
 | `P9` | Android and Windows apps | Test-installable Android and Windows packages with local assets from the same web app. | 6 | 0 | Android follows web approval; Windows shell technology remains an experiment, not assumed final. |
 | `P10` | Integrated test, capacity, security, and recovery | Reviewable report of all versions' behavior, real host limits, recovery, and release blockers. | 9 | 0 | Host/VPS required for LB-A01..A06 and recovery tests; real external services only under separate authorization. |
 | `P11` | Manual release and operational handoff | Signed version, health report, operations guide, and formal handoff to the owner. | 7 | 0 | Separate written owner authorization for production; no automatic deployment; tests never connect to production. |
 
-**Total: 118 rows, 0 accepted, 118 pending.** Per-phase counts P0..P11 = 18 / 14 / 10 / 9 / 7 / 9 / 12 / 11 / 6 / 6 / 9 / 7.
+**Total: 118 rows, 2 accepted, 116 pending.** Per-phase counts P0..P11 = 18 / 14 / 10 / 9 / 7 / 9 / 12 / 11 / 6 / 6 / 9 / 7.
 
-`blocked` and `working` are valid plan-row statuses but the source plan currently contains only `pending`; blockers recorded in these docs are execution observations until the governance process updates statuses with evidence.
+`blocked` and `working` are valid plan-row statuses but the source plan contains only `pending`; blockers recorded in these docs are execution observations. The refined snapshot records acceptance only with a receipt and does not mutate the source plan.
 
 ## P0 execution queue
 
@@ -51,11 +51,11 @@ P0 is the only active phase. The queue is ordered by plan ID; dependencies are d
 
 | Row | Role | Refined task summary | Status / current note |
 |---|---|---|---|
-| `P0-01` | `zn-analyst` | Archive previous version; extract owner requirements and contracts without copying the previous architecture. | **Pending** — this documentation baseline is draft evidence only; independent review/acceptance absent. |
-| `P0-02` | `zn-conductor` | Finalize architecture ADR and new plan generation with zero baseline. | Pending — this baseline records architecture and generation metadata; formal acceptance absent. |
+| `P0-01` | `zn-analyst` | Archive previous version; extract owner requirements and contracts without copying the previous architecture. | **Accepted** 2026-12-18 — independent review PASS after fixes; receipt and baseline evidence in [`plan-status.json`](plan-status.json) and [P0-01 execution report](p0-01-execution-report.md). |
+| `P0-02` | `zn-conductor` | Finalize architecture ADR and new plan generation with zero baseline. | **Accepted** 2026-12-18 — independent review PASS with no defects; [ADR-0001](../02-architecture/adr-0001-v5-platform-architecture.md) records architecture, plan version, P0/P1 scope, D6/D7/UI-BASE-01, and legacy-receipt separation; receipt in [`plan-status.json`](plan-status.json). |
 | `P0-03` | `zn-devops` | Verify Docker/WSL2, Compose, Git/GitHub CLI, Node/pnpm, containerized PHP/Composer, Python tooling, and approved OpenCode models/roles. | Pending — not executed in this baseline. |
 | `P0-04` | `zn-devops` | Build minimal Docker Compose/private network/profile design, pinned versions, health checks, persistent volumes. | Pending — no Compose services created. The separately authorized Docker purge is not product evidence. |
-| `P0-05` | `zn-governance` | Repository access policy, MFA/personal keys, `main` reference, writer lease, view-only second member. | Pending — **needs amendment** for public-now/private-before-P4 sequence; access tests not executed. |
+| `P0-05` | `zn-governance` | Repository access policy, MFA/personal keys, `main` reference, writer lease, view-only second member. | Pending — **reconciled** in refined snapshot for public-now/refined-only and mandatory private-before-P4; access tests not executed. |
 | `P0-06` | `zn-devops` | Team bootstrap and shift start from latest `main`; clean/fast-forward state and Docker sync. | Pending — needs a second member/device. |
 | `P0-07` | `zn-devops` | Failure/recovery tests for network loss, conflict, stale version, local changes, crash, stop, shift recovery. | Pending — not executed. |
 | `P0-08` | `zn-devops` | File-change watcher with debounce, deterministic gate, receipt/tests/push behavior. | Pending — not built. |
@@ -70,22 +70,34 @@ P0 is the only active phase. The queue is ordered by plan ID; dependencies are d
 | `P0-17` | `zn-frontend` | Verify upstream `satnaing/shadcn-admin` v2.2.1 commit `0217f8cb73af66f3cbf4141d5e0d00e1c5c30434` and license; no seeding yet. | Pending — upstream source not present/verified in this repository (G-05); no seeding allowed in P0. |
 | `P0-18` | `zn-conductor` | Real two-device handoff, synthetic data continuity, shared staging, end shift, P0 gate. | **Blocked (execution finding)** — depends on host and second device/member. |
 
-## V5 plan rows flagged for amendment
+## V5 plan rows reconciled in the refined snapshot
 
-These rows are not edited in the archived source plan; the flag is carried in `plan-status.json` as `compliance_note` and listed in the [conflicts register](../00-governance/conflicts-register.md). Dependent work must not start against the unamended wording.
+The archived `v5-kit/PLAN.json` is not edited. The refined [`plan-status.json`](plan-status.json) applies the ten row amendments below (`amendment_status: applied-in-refined-snapshot`) and records the dependency review; dependent work must use the reconciled wording after owner/architect confirmation.
 
-| Row | Conflict | Required reconciliation |
+| Row | Conflict | Applied reconciliation |
 |---|---|---|
-| `P0-05` | C-02 | Public now with refined public-safe material only; must become private before P4; adjust access-policy evidence accordingly. |
-| `P3-04` | C-03 | Customer and admin roles only; independent admin permissions; remove organization/subuser scope. |
-| `P3-05` | C-03 | Act-As layer removed; replace with audited admin access model or mark obsolete. |
-| `P3-06` | C-05 | Remove "groups"; align contacts/notebooks with shared-profile semantics (G-09). |
-| `P3-08` | C-04 | Duplicate recipient in a campaign is counted once; update snapshot/count tests. |
-| `P3-09` | C-06 | Separate free-plan gift (after identity approval) from panel-purchase gift (after confirmed purchase, once per panel); values archive-only. |
-| `P5-01` | C-03 | One customer wallet; remove shared organization/subuser wallet wording. |
-| `P5-03` | C-06 | Update gift eligibility/timing as above; exact values archive-only. |
+| `P0-05` | C-02 | Public now with refined public-safe material only; must become private before P4; access-policy evidence covers the transition. |
+| `P3-04` | C-03 | Customer and admin roles only; independent admin permissions; organization/subuser scope removed. |
+| `P3-05` | C-03 | Act-As removed; no replacement support-access mechanism unless separately authorized and audited. |
+| `P3-06` | C-05 | "Groups" removed; contacts/notebooks align with shared-profile semantics (G-09). |
+| `P3-08` | C-04 | Duplicate recipient in a campaign is counted once; snapshot/count tests updated. |
+| `P3-09` | C-06 | Free-plan gift after identity approval separated from panel-purchase gift after confirmed purchase, once per same panel; values archive-only. |
+| `P5-01` | C-03 | One customer wallet; shared organization/subuser wallet wording removed. |
+| `P5-03` | C-06 | Gift eligibility/timing updated as above; exact values archive-only. |
 | `P6-02` | C-04 | 30,000-recipient cap counts unique canonical recipients; duplicates counted once. |
-| `P6-04` | C-10 | Use 08:00-22:00 Tehran boundaries; confirm 22:00 inclusivity and shifted-time warning text. |
+| `P6-04` | C-10 | 08:00-22:00 Tehran boundaries; 22:00 inclusivity and shifted-time warning copy remain open (G-11). |
+
+### Dependency review (no new amendment rows)
+
+| Row | Review result |
+|---|---|
+| `P3-03` | Task/evidence already separate mobile verification from identity status; tests must include all C-11 mandatory fields, national ID card + birth certificate, admin approval, and private-document access. |
+| `P5-07` | Duplicate/late events have one valid effect; unknown outcomes remain pending reconciliation (C-07/C-13). |
+| `P6-01` | Composer recipient count means unique canonical recipients under C-04. |
+| `P6-03` | Sender-line change reprices/checks credit and audits without renewed consent; stale revision rejected. |
+| `P6-05` | Atomic capacity, frozen unique list, tariff, debit, and durable job record; no negative balance. |
+| `P6-11` | Refund entitlement/settlement preserves unknown status and original-source refund. |
+| `P10-05` | 100,000 synthetic occurrence inputs are a load-generator volume; report unique-recipient capacity and event throughput separately. |
 
 ## Mandatory gates and sequencing
 
@@ -95,9 +107,9 @@ These rows are not edited in the archived source plan; the flag is carried in `p
 - **UI-BASE-01:** exact upstream template pin and license must be verified first; seeding is a P1 action with its own base receipt, dependency review, banned-version exclusion, screenshot/review evidence, and independent two-role approval.
 - **Private-before-P4:** current public state ends before P4. Execute and evidence the transition checklist in [repository visibility](../00-governance/repository-visibility.md).
 - **Host and second device:** unavailable now (G-04). Blocked P0 rows continue to be reported as blocked; they are not skipped, simulated, or waived.
-- **Independent acceptance:** no acceptance without real evidence, matched revision/hash/log, and independent reviewer/supervisor approval recorded in the V5 machine gate. Four-line reporting (`Result / Evidence / Blocker / Next step`) applies to every status update.
+- **Independent acceptance:** no acceptance without real evidence, matched revision/hash/log, and independent reviewer/supervisor approval recorded in the V5 machine gate. P0-01 and P0-02 have met this and are accepted; all other rows remain pending. Four-line reporting (`Result / Evidence / Blocker / Next step`) applies to every status update.
 - **Governance changes by the owner:** future amendments to plan text, status, or gates follow [authority and change control](../00-governance/authority-and-change-control.md) and require new evidence; this snapshot does not change the archived `PLAN.json`.
 
 ## Sanitized status snapshot
 
-[`plan-status.json`](plan-status.json) contains the machine-readable refined snapshot: schema metadata, 118 rows with exact IDs/roles, English task/evidence refinements, `status: "pending"`, `receipt: null`, `compliance_note` only on the ten amendment rows, and total/accepted/pending counts. Raw Persian plan text is not copied into this repository.
+[`plan-status.json`](plan-status.json) contains the machine-readable refined snapshot: schema metadata, 118 rows with exact IDs/roles, English task/evidence refinements, `status: "pending"` for 116 rows, `status: "accepted"` with receipts for P0-01 and P0-02, `compliance_note` only on the ten amendment rows, and current total/accepted/pending counts. Raw Persian plan text is not copied into this repository.

@@ -57,7 +57,8 @@
         "docs/06-operations/delivery-gates-and-evidence.md",
         "docs/02-architecture/v5-architecture.md",
         "docs/05-ui/ui-and-ux-standards.md",
-        "docs/00-governance/authority-and-change-control.md"
+        "docs/00-governance/authority-and-change-control.md",
+        "docs/02-architecture/adr-0001-v5-platform-architecture.md"
       ]
     },
     {
@@ -79,7 +80,8 @@
         "docs/01-requirements/security-and-access-requirements.md",
         "docs/05-ui/ui-and-ux-standards.md",
         "docs/00-governance/conflicts-register.md",
-        "docs/08-analysis/requirements-extraction-matrix.md"
+        "docs/08-analysis/requirements-extraction-matrix.md",
+        "docs/02-architecture/adr-0001-v5-platform-architecture.md"
       ]
     },
     {
@@ -97,7 +99,8 @@
       "used_in": [
         "docs/00-governance/repository-visibility.md",
         "docs/00-governance/authority-and-change-control.md",
-        "docs/06-operations/delivery-gates-and-evidence.md"
+        "docs/06-operations/delivery-gates-and-evidence.md",
+        "docs/02-architecture/adr-0001-v5-platform-architecture.md"
       ]
     },
     {
@@ -116,7 +119,8 @@
         "docs/05-ui/ui-and-ux-standards.md",
         "docs/06-operations/delivery-gates-and-evidence.md",
         "docs/02-architecture/v5-architecture.md",
-        "docs/00-governance/repository-visibility.md"
+        "docs/00-governance/repository-visibility.md",
+        "docs/02-architecture/adr-0001-v5-platform-architecture.md"
       ]
     },
     {
@@ -135,7 +139,8 @@
         "docs/06-operations/capacity-and-performance.md",
         "docs/01-requirements/non-functional-requirements.md",
         "docs/02-architecture/security-and-privacy.md",
-        "docs/08-analysis/requirements-extraction-matrix.md"
+        "docs/08-analysis/requirements-extraction-matrix.md",
+        "docs/02-architecture/adr-0001-v5-platform-architecture.md"
       ]
     },
     {
@@ -154,7 +159,8 @@
         "docs/06-operations/delivery-gates-and-evidence.md",
         "docs/00-governance/gaps-and-missing-items.md",
         "docs/08-analysis/historical-and-superseded-material.md",
-        "docs/00-governance/authority-and-change-control.md"
+        "docs/00-governance/authority-and-change-control.md",
+        "docs/02-architecture/adr-0001-v5-platform-architecture.md"
       ]
     },
     {
@@ -173,7 +179,8 @@
         "docs/00-governance/authority-and-change-control.md",
         "docs/07-plan/v5-rebuild-plan.md",
         "docs/06-operations/delivery-gates-and-evidence.md",
-        "docs/07-plan/p0-01-execution-report.md"
+        "docs/07-plan/p0-01-execution-report.md",
+        "docs/02-architecture/adr-0001-v5-platform-architecture.md"
       ]
     },
     {
@@ -187,13 +194,14 @@
       "authority": "v5-governing",
       "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
       "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
-      "summary": "Authoritative V5 plan: 12 phases, 118 rows all pending, 0 accepted, generation laravel-docker-vps-01, active phase P0.",
+      "summary": "Authoritative V5 plan source: raw source baseline has 12 phases, 118 rows pending, 0 accepted, generation laravel-docker-vps-01, active phase P0; the refined snapshot tracks evidence-backed acceptance and reconciled amendment rows separately, and the raw plan is unchanged.",
       "used_in": [
         "docs/07-plan/v5-rebuild-plan.md",
         "docs/07-plan/plan-status.json",
         "docs/07-plan/p0-01-execution-report.md",
         "docs/06-operations/delivery-gates-and-evidence.md",
-        "docs/00-governance/authority-and-change-control.md"
+        "docs/00-governance/authority-and-change-control.md",
+        "docs/02-architecture/adr-0001-v5-platform-architecture.md"
       ]
     },
     {
@@ -215,7 +223,8 @@
         "docs/06-operations/capacity-and-performance.md",
         "docs/06-operations/delivery-gates-and-evidence.md",
         "docs/07-plan/v5-rebuild-plan.md",
-        "docs/00-governance/repository-visibility.md"
+        "docs/00-governance/repository-visibility.md",
+        "docs/02-architecture/adr-0001-v5-platform-architecture.md"
       ]
     },
     {

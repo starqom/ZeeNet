@@ -60,5 +60,5 @@ Until that transition is evidenced, the repository remains public and only publi
 
 ## Open follow-up
 
-- V5 plan row `P0-05` still describes a private repository; its acceptance text should be reconciled with the public-now/private-before-P4 sequence before that row is worked.
+- V5 plan row `P0-05` is reconciled in the refined plan snapshot to the public-now/private-before-P4 sequence; archived `PLAN.json` is unchanged. Access tests remain pending.
 - The private transition itself is not yet executed or evidenced; this document records the guardrail, not completion.

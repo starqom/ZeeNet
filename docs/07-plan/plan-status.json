@@ -6,11 +6,11 @@
   "snapshot_date": "2026-12-18",
   "active_phase": "P0",
   "total": 118,
-  "pending": 118,
+  "pending": 116,
   "working": 0,
   "blocked": 0,
-  "accepted": 0,
-  "accepted_percent": 0.0,
+  "accepted": 2,
+  "accepted_percent": 1.69,
   "completion_basis": "accepted rows only; machine gate is authoritative",
   "repository_visibility": {
     "current": "public",
@@ -44,9 +44,9 @@
     "P6-04"
   ],
   "notes": [
-    "Refined English snapshot of archive-only v5-kit/PLAN.json; raw source is not copied into this repository.",
-    "All 118 rows remain pending with receipt null; no legacy receipt or acceptance is reused.",
-    "Rows with a compliance_note are flagged for plan reconciliation/amendment before dependent work; the flag does not change status.",
+    "Refined English snapshot of archive-only v5-kit/PLAN.json; raw source is not copied into this repository and the archived source plan is not modified.",
+    "Ten amendment rows have been reconciled in this refined snapshot; dependency rows reviewed separately.",
+    "P0-01 and P0-02 are accepted after independent review PASS (P0-01 required two rounds after fixes; P0-02 passed round 1 with no defects); all other rows remain pending until their gates and acceptance evidence are recorded.",
     "Open gates and blockers are tracked in docs/00-governance/gaps-and-missing-items.md and docs/06-operations/delivery-gates-and-evidence.md."
   ],
   "phases": [
@@ -55,25 +55,70 @@
       "title": "New infrastructure, Docker, collaboration, and VPS publication",
       "objective": "Reproducible Docker environment and real deployment of the versioned health page on a test VPS; successful handoff across two devices.",
       "row_count": 18,
-      "accepted": 0,
-      "pending": 18,
+      "accepted": 2,
+      "pending": 16,
       "rows": [
         {
           "id": "P0-01",
           "role": "zn-analyst",
           "task": "Archive the previous version and extract owner requirements; identify business rules and contracts without copying the previous architecture.",
-          "status": "pending",
+          "status": "accepted",
           "evidence_required": "Baseline SHA and recoverable archive reference; requirements list and per-document mapping; no deletion of private data.",
-          "receipt": null,
+          "receipt": {
+            "date": "2026-12-18",
+            "verdict": "accepted",
+            "basis": "owner instruction to complete P0-01 after independent review; independent reviewer PASS after defect fixes",
+            "evidence": [
+              "docs/07-plan/p0-01-execution-report.md",
+              "docs/00-governance/source-register.json",
+              "docs/08-analysis/requirements-extraction-matrix.md",
+              "docs/07-plan/plan-status.json"
+            ],
+            "review": {
+              "independent": true,
+              "rounds": 2,
+              "initial_verdict": "FAIL",
+              "final_verdict": "PASS",
+              "fixes": [
+                "Corrected baseline commit SHA to 91b0b0d611809fd5fcb605e2150984a799510610",
+                "Corrected manifest/archive inventory wording",
+                "Extended .gitignore for nested .env variants and generic .gz archives",
+                "Replaced basename-only provenance citations with full archive-relative paths"
+              ]
+            }
+          },
           "compliance_note": null
         },
         {
           "id": "P0-02",
           "role": "zn-conductor",
           "task": "Finalize the Laravel/Docker/VPS architecture ADR; define the new plan generation and zero progress baseline.",
-          "status": "pending",
+          "status": "accepted",
           "evidence_required": "Plan version, owner decision, P0/P1 scope, D6, D7, and UI-BASE-01 recorded and separated from legacy receipts.",
-          "receipt": null,
+          "receipt": {
+            "date": "2026-12-18",
+            "verdict": "accepted",
+            "basis": "owner instruction to complete P0-02 after independent review; independent reviewer PASS with no defects",
+            "evidence": [
+              "docs/02-architecture/adr-0001-v5-platform-architecture.md",
+              "docs/02-architecture/v5-architecture.md",
+              "docs/07-plan/plan-status.json",
+              "docs/06-operations/delivery-gates-and-evidence.md",
+              "docs/00-governance/conflicts-register.md"
+            ],
+            "review": {
+              "independent": true,
+              "rounds": 1,
+              "initial_verdict": "PASS",
+              "final_verdict": "PASS",
+              "defects": [],
+              "checks": [
+                "validator ok: 29 repo files, 67 archive/source entries, 118 plan rows, 342 links, 92 ignore/32 keep cases, 0 errors/warnings",
+                "ADR-0001 covers Laravel/PostgreSQL/Redis/Docker/VPS, modular monolith, SMS-engine and future Rust boundary, complete upstream shadcn-admin source, P0/P1 scope, D6/D7/UI-BASE-01 gates and legacy-receipt separation",
+                "source register/matrix ADR citations consistent for SRC-001..SRC-009; public-safety scans and git diff checks clean"
+              ]
+            }
+          },
           "compliance_note": null
         },
         {
@@ -97,11 +142,11 @@
         {
           "id": "P0-05",
           "role": "zn-governance",
-          "task": "Repository access policy for the five members, MFA/personal keys, main as reference, writer lease, and view-only access during an active shift.",
+          "task": "Define repository access policy for the current public/refined-only state and the required private-before-P4 transition: MFA/personal keys, `main` as reference, writer lease, and view-only access for other members during an active shift.",
           "status": "pending",
-          "evidence_required": "Owner/repo access policy; viewer test for the second member, lease expiry, and unauthorized-push rejection.",
+          "evidence_required": "Owner/repo access policy covering public-now refined-only publication, mandatory private-before-P4 checklist, viewer test for the second member, lease expiry, and unauthorized-push rejection.",
           "receipt": null,
-          "compliance_note": "Source plan assumes a private repository now. Current guardrail: public now with refined public-safe material only; must become private before P4. Reconcile row wording/evidence before acceptance (C-02, G-15)."
+          "compliance_note": "Applied in refined snapshot (C-02): replaces private-now wording with public-now/refined-only and mandatory private-before-P4 guardrail. Access tests remain pending."
         },
         {
           "id": "P0-06",
@@ -496,29 +541,29 @@
         {
           "id": "P3-04",
           "role": "zn-backend",
-          "task": "Connect roles, permission scopes, and permission revocation to the server.",
+          "task": "Connect customer/admin roles, independent admin permissions, permission scopes, and permission revocation to the server; no collaborator/branch or organization/subuser layer.",
           "status": "pending",
-          "evidence_required": "Tests for two accounts, two roles, permission change during a session, and denial of direct access to another's IDs.",
+          "evidence_required": "Tests for two customer/admin accounts, two role/permission sets, permission change during a live session, direct-ID access denial across accounts, and denial of removed legacy organization/subuser paths.",
           "receipt": null,
-          "compliance_note": "Source row refers to organizations/subusers. Active model is customer + admin only with independent admin permissions. Re-scope before P3 (C-03, G-08)."
+          "compliance_note": "Applied in refined snapshot (C-03): organization/subuser model replaced by customer + admin with independent admin permissions. Tenant/account scope semantics remain open (G-08)."
         },
         {
           "id": "P3-05",
           "role": "zn-governance",
-          "task": "Restrict and audit admin login as another user / Act-As where authorized.",
+          "task": "Remove Act-As impersonation from the active model; ensure admin actions are attributable and audited, and any future support-access mechanism requires explicit owner authorization, least privilege, and full actor/target/action logging.",
           "status": "pending",
-          "evidence_required": "Real actor, target user, and action recorded. Access to private information or bypassing user restrictions must be impossible.",
+          "evidence_required": "Tests prove no Act-As/login-as-customer path exists, admin actions record the real actor, private data cannot be accessed by bypassing user restrictions, and any authorized support access is audited and time-bounded.",
           "receipt": null,
-          "compliance_note": "Act-As layer is removed in current owner model. Remove/replace with audited admin access before P3 (C-03)."
+          "compliance_note": "Applied in refined snapshot (C-03): Act-As layer removed. Do not build or assume a replacement support-access mechanism without an explicit owner decision."
         },
         {
           "id": "P3-06",
           "role": "zn-frontend",
-          "task": "Adapt the template users page and main table for contacts, notebooks, and search/filter/edit forms.",
+          "task": "Adapt the template users page and main table for contacts, notebooks, and the shared contact profile with search/filter/create/edit/delete; do not add groups or tags unless the owner restores them.",
           "status": "pending",
-          "evidence_required": "Permitted create/edit/delete, phone search preserving leading zeros, and no row/column leakage in the browser.",
+          "evidence_required": "Permitted create/edit/soft delete/restore, phone search preserving leading zeros, shared-profile behavior across notebooks, no row/column leakage in browser, and tests for cross-notebook duplicate handling (G-09).",
           "receipt": null,
-          "compliance_note": "Source row mentions groups; groups/tags are not active. Align with shared contact profile and notebook membership (C-05, G-09)."
+          "compliance_note": "Applied in refined snapshot (C-05): groups removed; shared profile across notebooks. Profile field ownership/custom fields and conflict rules remain open (G-09)."
         },
         {
           "id": "P3-07",
@@ -532,20 +577,20 @@
         {
           "id": "P3-08",
           "role": "zn-frontend-qa",
-          "task": "Test recipient selection from notebooks, files, and manual entry, deliberate duplication, and frozen recipient snapshot.",
+          "task": "Test recipient selection from notebooks, file import, and manual entry with canonical-number dedupe, duplicate-recipient-once counting, and frozen recipient snapshots.",
           "status": "pending",
-          "evidence_required": "Later contact edits do not change the recorded list. Occurrence and unique counts must be explainable.",
+          "evidence_required": "Later contact edits do not change the recorded list; a duplicate recipient in one campaign is counted once; unique-recipient count and snapshot match; no duplicate occurrence adds a recipient or charge.",
           "receipt": null,
-          "compliance_note": "Intentional duplicate occurrences are superseded: duplicate recipient counted once per campaign (C-04). Update test/snapshot criteria before P3."
+          "compliance_note": "Applied in refined snapshot (C-04): intentional duplicate occurrences removed; duplicate canonical recipient counted once. Deliberate resend requires a new campaign unless the owner changes this rule."
         },
         {
           "id": "P3-09",
           "role": "zn-product-manager",
-          "task": "Define the account/wallet boundary with P5; verify account creation and gift conditions with a test contract in this phase.",
+          "task": "Define the customer account/wallet boundary with P5 and verify gift eligibility and timing: free-plan gift after identity approval; panel-purchase gift after a confirmed successful panel purchase, once per same panel; exact values stay archive-only.",
           "status": "pending",
-          "evidence_required": "Financial dependency and final integration test defined. No real gift or automatic credit before full verification.",
+          "evidence_required": "Test contract covers incomplete identity, identity approval, confirmed panel purchase, repeat purchase, multiple panels, and race conditions; no real gift or automatic credit before the conditions are met; values come from secured configuration, not public docs.",
           "receipt": null,
-          "compliance_note": "Gift rules superseded/clarified: free-plan gift after identity approval; panel-purchase gift after confirmed purchase once per panel; exact values archive-only (C-06)."
+          "compliance_note": "Applied in refined snapshot (C-06): old pre-purchase single-offer wording separated into free-plan and panel-purchase gifts. Exact values remain archive-only; expiry/funding/priority details remain open (G-10)."
         }
       ]
     },
@@ -633,11 +678,11 @@
         {
           "id": "P5-01",
           "role": "zn-backend",
-          "task": "Integrate wallet creation with account creation and authorized use of the customer wallet.",
+          "task": "Create one wallet per customer account on account creation and authorize its use by that customer and permitted admins; no shared organization/subuser wallet.",
           "status": "pending",
-          "evidence_required": "Tests for simultaneous/repeated account creation, owner identity, and account separation without duplicate wallets.",
+          "evidence_required": "Tests for simultaneous/repeated account creation, owner identity, one customer wallet, account separation, and no duplicate wallets or legacy organization/subuser shared-wallet path.",
           "receipt": null,
-          "compliance_note": "Source row refers to shared organization/subuser wallet. Active model has one customer wallet and no organization/subuser layer. Re-scope before P5 (C-03, G-08)."
+          "compliance_note": "Applied in refined snapshot (C-03): shared organization/subuser wallet replaced by one customer wallet. Wallet creation/activation still follows the owner identity gate."
         },
         {
           "id": "P5-02",
@@ -651,11 +696,11 @@
         {
           "id": "P5-03",
           "role": "zn-backend",
-          "task": "Apply the initial rial gift after full verification and only once per eligible identity.",
+          "task": "Apply owner gift rules: free-plan gift after identity approval; panel-purchase gift after a confirmed successful panel purchase, once per same panel; exact values are archive-only and must not be converted to SMS-count quota.",
           "status": "pending",
-          "evidence_required": "Tests for incomplete verification, repeated approval, and race between two sessions. Gift not converted to an SMS count quota.",
+          "evidence_required": "Tests for incomplete verification, repeated approval, two concurrent sessions, repeated panel purchase, and multiple panels; no duplicate gift, no premature credit, and successful panel-purchase gift recorded once per same panel.",
           "receipt": null,
-          "compliance_note": "Gift eligibility updated by current owner: distinguish free-plan gift after identity approval from panel-purchase gift once per panel; exact values archive-only (C-06)."
+          "compliance_note": "Applied in refined snapshot (C-06): eligibility and timing reconciled. Exact gift values remain archive-only; open expiry/funding/use-priority details (G-10)."
         },
         {
           "id": "P5-04",
@@ -733,11 +778,11 @@
         {
           "id": "P6-02",
           "role": "zn-backend",
-          "task": "Enforce initial 30,000-recipient limit in UI, API, and final list.",
+          "task": "Enforce the initial 30,000-unique-recipient cap in UI, API, and the final list using canonical numbers; a duplicate recipient is counted once.",
           "status": "pending",
-          "evidence_required": "30,000 allowed and 30,001 rejected under otherwise valid conditions. Intentional duplicates counted too; no arbitrary splitting.",
+          "evidence_required": "With otherwise valid conditions, 30,000 unique recipients are allowed and 30,001 rejected; duplicate canonical recipients do not increase the count; no arbitrary list splitting; unique count matches the frozen snapshot.",
           "receipt": null,
-          "compliance_note": "Duplicate-recipient rule superseded: canonical duplicate recipient counted once (C-04). Update cap evidence to count unique recipients before acceptance."
+          "compliance_note": "Applied in refined snapshot (C-04): cap counts unique canonical recipients, with duplicates counted once. Source plan unchanged."
         },
         {
           "id": "P6-03",
@@ -751,11 +796,11 @@
         {
           "id": "P6-04",
           "role": "zn-backend",
-          "task": "Separate customer target time, gateway delivery time, and approval queue time using Tehran time and versioned lead.",
+          "task": "Use Tehran time to separate customer target time, gateway delivery time, and approval-queue time with a versioned lead; normal sends are 08:00-22:00 Tehran, with before-08:00 shifted to 08:00 same day and after-22:00 to 08:00 next day, while patterns may send 24 hours.",
           "status": "pending",
-          "evidence_required": "Tests at 08:00 and 21:40 boundaries, default 7-minute lead, approval delay, and day rollover. Normal send not before approval.",
+          "evidence_required": "Tests at 08:00, 21:59, 22:00, and 22:01 plus day rollover, warning shown before registration with the exact shifted time, default 7-minute lead, approval delay, and no normal send before approval. Confirm 22:00 inclusivity and final warning copy (G-11).",
           "receipt": null,
-          "compliance_note": "Normal send-window boundary updated by owner to 08:00-22:00 Tehran; confirm 22:00 inclusivity/warning and dispatch lead semantics (C-10, G-11)."
+          "compliance_note": "Applied in refined snapshot (C-10): 21:40 boundary replaced with 08:00-22:00 Tehran. 22:00 inclusivity, final warning copy, and dispatch-lead interaction remain open (G-11)."
         },
         {
           "id": "P6-05",
@@ -1232,5 +1277,28 @@
         }
       ]
     }
-  ]
+  ],
+  "amendment_status": "applied-in-refined-snapshot",
+  "source_plan_mutated": false,
+  "dependency_review": {
+    "rows": [
+      "P3-03",
+      "P5-07",
+      "P6-01",
+      "P6-03",
+      "P6-05",
+      "P6-11",
+      "P10-05"
+    ],
+    "result": "reviewed against changed owner rules; no additional amendment rows created",
+    "notes": {
+      "P3-03": "Evidence must cover mandatory fields (name, family, mobile, national ID, birth certificate number, address, birth date), required national ID card and birth certificate, admin review/approval, and private-document access; mobile verification alone must not unlock finance or sending (C-11).",
+      "P5-07": "Duplicate/late event idempotency and unknown-outcome settlement match C-07/C-13; no change needed.",
+      "P6-01": "Recipient count in the composer means unique canonical recipients under C-04; final approval must show that count.",
+      "P6-03": "Sender-line change must reprice/check credit and audit old/new line without renewed consent; stale revision rejected; aligned with owner rules.",
+      "P6-05": "Atomic capacity, frozen unique list, tariff, debit, and durable job record match C-04/C-08; no negative balance (C-12).",
+      "P6-11": "Refund entitlement/settlement must preserve unknown status and return to the original source; aligned with C-07/C-13.",
+      "P10-05": "100,000 synthetic occurrence inputs are a load-generator volume, not campaign recipient count; report unique-recipient capacity and event throughput separately; dedupe-once applies to campaign recipients (C-04)."
+    }
+  }
 }

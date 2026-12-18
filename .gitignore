@@ -8,10 +8,22 @@
 # Environment files and local secrets
 .env
 .env.*
+*.env
+*.env.*
 !.env.example
+!.env.sample
+!.env.*.example
+!.env.*.sample
+!*.env.example
+!*.env.sample
+!*.env.*.example
+!*.env.*.sample
+.envrc
+.direnv/
 *.pem
 *.key
 *.p12
+*.p8
 *.pfx
 *.jks
 *.keystore
@@ -21,6 +33,16 @@ id_ed25519
 id_ecdsa
 id_dsa
 auth.json
+.npmrc
+!.npmrc.example
+*.htpasswd
+*.kdbx
+*.ovpn
+*.mobileconfig
+*.mobileprovision
+*.provisionprofile
+google-services.json
+GoogleService-Info.plist
 secrets/
 .secrets/
 credentials/
@@ -43,6 +65,8 @@ credentials/
 !/storage/framework/cache/data/.gitignore
 /storage/framework/sessions/*
 !/storage/framework/sessions/.gitignore
+/storage/framework/testing/*
+!/storage/framework/testing/.gitignore
 /storage/framework/views/*
 !/storage/framework/views/.gitignore
 /storage/app/private/*
@@ -55,6 +79,10 @@ credentials/
 composer.phar
 .phpunit.result.cache
 .phpunit.cache/
+.php-cs-fixer.cache
+.phpstan.cache/
+.psalm/
+.rector/
 *.sqlite
 *.sqlite-journal
 *.sqlite3
@@ -66,15 +94,31 @@ node_modules/
 /web/dist/
 /web/build/
 /web/.vite/
+/web/.output/
+/web/.next/
+/web/.turbo/
 /web/coverage/
 /web/playwright-report/
 /web/test-results/
+/dist/
+/build/
+/out/
+.next/
+.nuxt/
+.output/
+.svelte-kit/
+.turbo/
 *.tsbuildinfo
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 .pnpm-store/
+.npm/
+.yarn/cache/
+.yarn/unplugged/
+.yarn/install-state.gz
+.pnp.*
 
 # Python team tooling only (not a product runtime)
 .venv/
@@ -88,10 +132,23 @@ __pycache__/
 # Docker / local service state
 docker-compose.override.yml
 docker-compose.override.yaml
+docker-compose.*.override.yml
+docker-compose.*.override.yaml
+docker-compose.local.yml
+docker-compose.local.yaml
+docker-compose.*.local.yml
+docker-compose.*.local.yaml
 compose.override.yml
 compose.override.yaml
+compose.*.override.yml
+compose.*.override.yaml
+compose.local.yml
+compose.local.yaml
+compose.*.local.yml
+compose.*.local.yaml
 .docker/
 docker-data/
+docker/volumes/
 volumes/
 .volumes/
 pgdata/
@@ -104,7 +161,7 @@ minio-data/
 *.pid
 *.sock
 
-# Local databases, exports, uploads and backups
+# Local databases, exports, uploads, private data and backups
 *.sql
 *.sql.gz
 *.dump
@@ -114,11 +171,55 @@ exports/
 storage-exports/
 uploads/
 private-files/
+/private/
+/customer-data/
+/kyc/
+/receipts/
+/invoices/
+/imports/
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.ppt
+*.pptx
+*.pdf
+*.rtf
+*.odt
+*.eml
+*.msg
 *.zip
+*.gz
 *.tar
 *.tar.gz
 *.tgz
 *.7z
+*.rar
+*.xz
+*.bz2
+*.zst
+*.iso
+/archives/
+
+# Mobile/desktop packaging, build artifacts, and profiling data
+*.apk
+*.aab
+*.ipa
+*.appx
+*.msix
+*.msi
+*.exe
+*.dmg
+*.pkg
+*.pcap
+*.har
+*.prof
+*.pprof
+*.heapsnapshot
+local.properties
+.gradle/
+captures/
+.cxx/
 
 # Logs and temporary caches
 *.log
@@ -136,9 +237,33 @@ test-results/
 # IDE / OS noise
 .idea/
 .vscode/
+.fleet/
+.history/
 *.swp
 *.swo
+*.code-workspace
+*.orig
+*.rej
 *~
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Lockfiles and reviewed sample configuration are intentionally tracked.
+!composer.lock
+!package-lock.json
+!pnpm-lock.yaml
+!yarn.lock
+!.env.example
+!.env.sample
+!.env.*.example
+!.env.*.sample
+!*.env.example
+!docker-compose.example.yml
+!docker-compose.example.yaml
+!docker-compose.*.example.yml
+!docker-compose.*.example.yaml
+!compose.example.yml
+!compose.example.yaml
+!compose.*.example.yml
+!compose.*.example.yaml

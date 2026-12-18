@@ -6,15 +6,16 @@ This repository is the public working repository for the ZeeNet V5 rebuild. This
 
 | Item | Status |
 |---|---|
-| Baseline branch / commit | `main` at `91b0b0d611809fd5fcb605e2150984a799610610` |
+| P0-01 evidence baseline commit | `main` at `91b0b0d611809fd5fcb605e2150984a799510610` |
 | Active V5 plan generation | `laravel-docker-vps-01` (`zeenet-plan-v5`) |
 | Active phase | `P0` |
-| Plan rows | `118` total, `0` accepted, all `pending` |
-| P0-01 | **Pending** - independent review and acceptance have not happened |
+| Plan rows | `118` total, `2` accepted, `116` pending |
+| P0-01 | **Accepted** — independent review PASS recorded 2026-12-18 after fixes; receipt in `plan-status.json` |
+| P0-02 | **Accepted** — [ADR-0001](docs/02-architecture/adr-0001-v5-platform-architecture.md) independent review PASS recorded 2026-12-18; receipt in `plan-status.json` |
 | Repository visibility | **Public** now (owner decision); **must become private before P4** under `EXEC-02` |
-| Target architecture | Laravel 13.x / PHP >= 8.3, PHP-FPM + Nginx first, PostgreSQL, Redis, Docker Compose on a VPS, modular monolith |
+| Target architecture | Laravel 13.x / PHP >= 8.3, PHP-FPM + Nginx first, PostgreSQL, Redis, Docker Compose on a VPS, modular monolith ([ADR-0001](docs/02-architecture/adr-0001-v5-platform-architecture.md)) |
 | SMS engine | Replaceable, language-neutral contract; Rust is a later option, not part of the current phase |
-| Implemented in this baseline | Documentation, source classification, conflict/gap analysis, `.gitignore` |
+| Implemented in this baseline | Documentation, source classification, conflict/gap analysis, `.gitignore`, and ADR-0001; no product code |
 
 ## Start here
 
@@ -23,8 +24,9 @@ This repository is the public working repository for the ZeeNet V5 rebuild. This
 3. [Repository visibility and publication guardrail](docs/00-governance/repository-visibility.md)
 4. [Conflicts register](docs/00-governance/conflicts-register.md)
 5. [Missing items and gaps](docs/00-governance/gaps-and-missing-items.md)
-6. [V5 rebuild plan status](docs/07-plan/v5-rebuild-plan.md)
-7. [P0-01 execution report](docs/07-plan/p0-01-execution-report.md)
+6. [V5 platform architecture ADR](docs/02-architecture/adr-0001-v5-platform-architecture.md)
+7. [V5 rebuild plan status](docs/07-plan/v5-rebuild-plan.md)
+8. [P0-01 execution report](docs/07-plan/p0-01-execution-report.md)
 
 ## What is in this baseline
 
@@ -33,6 +35,7 @@ This repository is the public working repository for the ZeeNet V5 rebuild. This
 - Explicit reconciliation of newer owner decisions against older RC11 details and V5 planning text.
 - A V5 privacy status update: the working status is now **public**, with a hard guardrail to make the repository **private before P4** and to keep sensitive material out while it is public.
 - A Laravel/Docker/public-repository `.gitignore`.
+- Accepted P0-01 documentation baseline and accepted P0-02 platform architecture ADR.
 
 ## Publication guardrail
 
@@ -43,7 +46,7 @@ This repository is the public working repository for the ZeeNet V5 rebuild. This
 
 ## Evidence and non-claims
 
-This baseline is **P0-01 draft evidence only**. It does not accept P0-01, does not change any plan row status, and does not authorize P1 work. No acceptance checkmarks may be recorded without independent evidence and supervisor approval. See [delivery gates and evidence](docs/06-operations/delivery-gates-and-evidence.md).
+P0-01 and P0-02 are **accepted** after independent review with recorded receipts in `docs/07-plan/plan-status.json`; P0-01 required two review rounds after fixes, and P0-02 passed round 1 with no defects. All other plan rows remain pending; this baseline does not authorize P1 work or start P0-03. No acceptance checkmarks are recorded without evidence and independent review. See [delivery gates and evidence](docs/06-operations/delivery-gates-and-evidence.md).
 
 ## Source basis
 

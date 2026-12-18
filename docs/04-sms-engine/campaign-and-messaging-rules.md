@@ -13,7 +13,7 @@ This document is the canonical rule set for campaign composition, recipient limi
   - **one send method** (for example: one text to multiple recipients, variable text, private pattern, or another approved eligible method);
   - **up to 30,000 unique recipients** in the initial cap. 30,000 valid unique recipients are allowed; 30,001 are rejected in other valid conditions. Do not split a larger list arbitrarily into multiple campaigns.
   - one complete **campaign revision** for each quote/submission/approval state. Editing any effective field creates a new revision; old revisions are immutable records.
-- **Duplicate rule (current owner):** canonicalize numbers first; a duplicate recipient within one campaign is counted **once**. The older RC11 intentional-duplicate-occurrence rule (counting each occurrence separately) is superseded (C-04; `PLAN.json` P3-08, P6-02, P10-05 must be amended). A deliberate resend requires a new campaign with fresh pricing/approval unless the owner changes this rule.
+- **Duplicate rule (current owner):** canonicalize numbers first; a duplicate recipient within one campaign is counted **once**. The older RC11 intentional-duplicate-occurrence rule (counting each occurrence separately) is superseded (C-04; `PLAN.json` P3-08 and P6-02 are reconciled in the refined snapshot). A deliberate resend requires a new campaign with fresh pricing/approval unless the owner changes this rule.
 - Existing RC11 "group" concepts are not active; organize recipients via notebooks/shared contact profiles and allowed selections (C-05, G-09).
 - Campaign messages use only permitted recipient data; PII not needed for the send is excluded. A campaign approval queue/trace view shows masked recipient data unless the viewer has full sensitivity permission and audit applies.
 
@@ -108,10 +108,10 @@ This document is the canonical rule set for campaign composition, recipient limi
 
 ## Open items
 
-- C-04: amend plan/UI occurrence language to dedupe-once and define deliberate resend flow.
+- C-04: refined plan rows already use dedupe-once; define deliberate resend flow and confirm UI occurrence wording.
 - C-05/G-09: shared contact profile/notebook membership/custom field conflict semantics.
 - C-10: 22:00 inclusivity, exact shifted-time warning copy.
 - C-14: provisional approval defaults reviewed before commercial launch.
 - G-02/G-06: provider contract, numeric status mapping, segment encoding for Latin/emoji, rate/timeout/capability facts.
 - G-11: exact dispatch/preflight lead semantics, delay thresholds, polling/capacity settings, notification timing.
-- G-07: plan rows P3-08, P6-02, P6-04, P10-05 amendments before dependent work.
+- G-07: ten plan rows are reconciled in the refined snapshot; owner/architect confirmation remains required before dependent implementation. P3-03 and P10-05 were reviewed as dependencies without new amendment rows.

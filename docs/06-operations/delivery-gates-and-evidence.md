@@ -6,16 +6,17 @@ This document is the canonical control sheet for hard gates, acceptance evidence
 
 **Primary sources:** `owner-decisions/DECISIONS.md`, `owner-decisions/EXEC-02.md`, `owner-decisions/docs_addendum/09_Template_First_FA.md`, `owner-decisions/docs_addendum/Graphify_FA.md`, `v5-kit/OpenCode_Rebuild_FA.txt`, `v5-kit/PLAN.json`, `v5-kit/REBUILD_FA.md`.
 
-Historical provenance sources (not active evidence or instructions): `rc11-final/Architecture_FA.md`, `Audit_Register_FA.md`, `CHANGELOG_FA.md`, `Change_Diff_FA.md`, `Data_Model_ERD_FA.md`, `Delivery_Verification_RC11.json`, `Double_Audit_Evidence_RC11.json`, `Execution_Roadmap_FA.md`, `Handoff_FA.md`, `INDEX_FA.md`, `OpenAPI_Design_RC8.json`, `Operation_Review_RC10.json`, `PROJECT_STATE.md`, `Quality_Gates_FA.md`, `README.md`, `Recovery_Design_RC11.json`, `START_HERE_FA.md`, `Verification_FA.md`, `Version_Design_RC11.json`, `ZeeNet_Analysis_Agents_FA.md`, `context-index.md`, `dependency_graph.json`, `source_manifest.json`. None of these proves V5 readiness; see [historical and superseded material](../08-analysis/historical-and-superseded-material.md).
+Historical provenance sources (not active evidence or instructions): `rc11-final/Architecture_FA.md`, `rc11-final/Audit_Register_FA.md`, `rc11-final/CHANGELOG_FA.md`, `rc11-final/Change_Diff_FA.md`, `rc11-final/Data_Model_ERD_FA.md`, `rc11-final/Delivery_Verification_RC11.json`, `rc11-final/Double_Audit_Evidence_RC11.json`, `rc11-final/Execution_Roadmap_FA.md`, `rc11-final/Handoff_FA.md`, `rc11-final/INDEX_FA.md`, `rc11-final/OpenAPI_Design_RC8.json`, `rc11-final/Operation_Review_RC10.json`, `rc11-final/PROJECT_STATE.md`, `rc11-final/Quality_Gates_FA.md`, `rc11-final/README.md`, `rc11-final/Recovery_Design_RC11.json`, `rc11-final/START_HERE_FA.md`, `rc11-final/Verification_FA.md`, `rc11-final/Version_Design_RC11.json`, `rc11-final/ZeeNet_Analysis_Agents_FA.md`, `rc11-final/context-index.md`, `rc11-final/dependency_graph.json`, `rc11-final/source_manifest.json`. None of these proves V5 readiness; see [historical and superseded material](../08-analysis/historical-and-superseded-material.md).
 
 ## Current baseline status (2026-12-18)
 
 | Item | Status |
 |---|---|
 | Plan generation | `laravel-docker-vps-01` (`zeenet-plan-v5`) |
-| Total rows / accepted / pending | `118` / `0` / `118` |
+| Total rows / accepted / pending | `118` / `2` / `116` (P0-01 and P0-02 accepted) |
 | Active phase | `P0` |
-| P0-01 | **Pending** — this refined documentation baseline is draft evidence only |
+| P0-01 | **Accepted** 2026-12-18 — independent review PASS after fixes (two rounds); receipt in `plan-status.json` |
+| P0-02 | **Accepted** 2026-12-18 — [ADR-0001](../02-architecture/adr-0001-v5-platform-architecture.md) independent review PASS with no defects; receipt in `plan-status.json` |
 | D6 | Unresolved; reconstructed contract remains `release-ready=false` |
 | D7 Graphify | Not installed/run/evidenced; mandatory before product code |
 | UI-BASE-01 template provenance | Pending (P0-17); no seed/UI work yet |
@@ -31,7 +32,7 @@ Historical provenance sources (not active evidence or instructions): `rc11-final
 - **Acceptance definition:** a row may be accepted only when its required evidence exists for the exact revision, matches the required hash/log/artifact, and has an independent reviewer/supervisor/governance vote recorded through the machine gate. The author cannot approve their own work. All prior rows and the phase gate must be accepted before the next phase starts.
 - **No fake marks:** never pre-tick, copy old receipts, claim a command works before it is built/tested, or present a plan row as accepted from documentation alone.
 - **Four-line reporting:** every status update uses **Result / Evidence / Blocker / Next step**, including result, SHA or evidence reference, blocker, and next step.
-- **Historical evidence reset:** all old RC11 evidence, checkmarks, scores, receipts, reconstructed operation/catalog approvals, and verification artifacts are historical only. New generation begins at 118 pending / 0 accepted.
+- **Historical evidence reset:** all old RC11 evidence, checkmarks, scores, receipts, reconstructed operation/catalog approvals, and verification artifacts are historical only. The V5 generation began at 118 pending / 0 accepted; current acceptance counts live in `docs/07-plan/plan-status.json`.
 
 ## Hard gates
 
@@ -103,6 +104,7 @@ Historical provenance sources (not active evidence or instructions): `rc11-final
 
 ## Validation and non-claims for this baseline
 
-- P0-01 required evidence: baseline SHA and recoverable archive reference; requirement list and per-source mapping; no deletion of private data. This baseline provides draft refinements with archive-relative citations/hashes; P0-01 remains **pending** until independent review and supervisor/governance approval.
+- **P0-01 evidence (accepted 2026-12-18):** baseline SHA and recoverable archive reference; requirements list and per-document mapping; no deletion of private data. Independent review initially returned FAIL for a wrong baseline SHA, inaccurate manifest wording, basename-only provenance citations, and `.gitignore` edge cases; fixes were applied and re-review returned PASS. Receipt is recorded in `plan-status.json` and [P0-01 execution report](../07-plan/p0-01-execution-report.md).
+- **P0-02 evidence (accepted 2026-12-18):** [ADR-0001](../02-architecture/adr-0001-v5-platform-architecture.md) records the Laravel/PostgreSQL/Redis/Docker/VPS architecture, modular monolith, independent SMS-engine contract and Rust replaceability, complete `satnaing/shadcn-admin` source requirement, plan generation, P0/P1 scope, D6/D7/UI-BASE-01 gates, and legacy-receipt separation. Independent review returned PASS with no defects, and the receipt is recorded in `plan-status.json`.
 - No Docker services were created in this baseline. The separately authorized Docker purge was verified externally (Engine/Compose health, zero images/containers/volumes/build cache) and is not product/deployment evidence.
-- D6, D7, UI-BASE-01, host/VPS, second device, private-before-P4, production authorization, legal/accounting, and independent acceptance remain open/blocked where applicable. See [gaps and missing items](../00-governance/gaps-and-missing-items.md) and [V5 plan](../07-plan/v5-rebuild-plan.md).
+- D6, D7, UI-BASE-01, host/VPS, second device, private-before-P4, production authorization, legal/accounting, and remaining plan-row acceptance remain open/blocked where applicable. P0-03 and product code have not started. See [gaps and missing items](../00-governance/gaps-and-missing-items.md) and [V5 plan](../07-plan/v5-rebuild-plan.md).

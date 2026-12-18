@@ -2,7 +2,7 @@
 
 ## Status and authority
 
-This is the target architecture for ZeeNet V5. It is a design baseline, **not an implementation or deployment claim**. No Laravel application, Docker service, database, queue, UI build, or SMS engine exists in this repository yet.
+This is the target architecture for ZeeNet V5. It is a design baseline, **not an implementation or deployment claim**. No Laravel application, Docker service, database, queue, UI build, or SMS engine exists in this repository yet. The architecture decision is recorded and accepted in [ADR-0001](adr-0001-v5-platform-architecture.md) (P0-02, 2026-12-18).
 
 Architecture authority order: current owner decisions, then `v5-kit/REBUILD_FA.md` and `v5-kit/PLAN.json`, then retained RC11 requirements where not superseded. The old Django/DRF/cPanel/Passenger runtime is superseded (C-01) and retained only as historical/provenance material. Repository visibility is currently **public for refined public-safe material only**, with the hard guardrail to become **private before P4** (C-02; see [repository visibility](../00-governance/repository-visibility.md)).
 
@@ -113,7 +113,7 @@ Deployment rules:
 
 ## Constraints and non-goals for the current phase
 
-- **P0 only:** this baseline documents architecture; it must not install Laravel, create Compose services, build agents, write product code, seed the template, or call providers.
+- **P0 scope:** this baseline documents architecture; it must not install Laravel, create Compose services, build agents, write product code, seed the template, or call providers. P1 starts only after the full P0 gate is accepted.
 - **Gates:** D6 commercial contracts remain `release-ready=false`; D7 Graphify must be run with real evidence before product code; UI-BASE-01 template provenance is pending; host/VPS and second-device evidence are unavailable (G-02, G-03, G-04, G-05).
 - **Historical stack:** Django/DRF, cPanel, Passenger, FTPS, old cron runner, old hosting profiles, and historical runtime documentation are not part of the active architecture. No connections to the old host are authorized.
 - **Private-before-P4:** before P4 the repository must be made private with access/history review evidenced (G-15).

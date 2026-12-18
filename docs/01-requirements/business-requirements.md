@@ -48,7 +48,7 @@ Current requirements:
 - A contact profile is **shared within the customer account across notebooks** (owner rule; C-05). This supersedes the RC11 model where each notebook held an independent profile for the same number. Which fields are profile-level versus notebook-membership level, custom-field behavior, and conflict rules remain to be specified (G-09).
 - Supported recipient sources are notebooks, file import, and manual entry. Import must validate type/size, preview rows, reject/flag invalid numbers, report per-row acceptance/rejection, and never execute uploaded spreadsheet formulas.
 - Phone numbers are canonicalized before dedupe and send. The owner target representation is canonical `+989...` format. Leading zeros in identifiers and UI search inputs must be preserved where the identifier is not a phone number.
-- A **duplicate recipient inside one campaign is counted once** (owner rule; C-04). Legacy intentional-duplicate-occurrence rules and `PLAN.json` rows P3-08/P6-02 must be amended before implementation.
+- A **duplicate recipient inside one campaign is counted once** (owner rule; C-04). Legacy intentional-duplicate-occurrence rules are superseded, and `PLAN.json` rows P3-08/P6-02 are reconciled in the refined plan snapshot; archived `PLAN.json` is unchanged. A deliberate resend requires a new campaign with fresh pricing/approval unless the owner changes this rule.
 - Each campaign freezes a recipient snapshot so later contact edits do not mutate an approved/sent campaign. A variable-bearing SMS with any empty required variable value is rejected.
 - Soft delete and administrative restore are allowed; records needed for audit, financial, or delivery history are retained.
 
