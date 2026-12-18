@@ -13,16 +13,17 @@ Historical provenance sources (not active evidence or instructions): `rc11-final
 | Item | Status |
 |---|---|
 | Plan generation | `laravel-docker-vps-01` (`zeenet-plan-v5`) |
-| Total rows / accepted / pending | `118` / `2` / `116` (P0-01 and P0-02 accepted) |
+| Total rows / accepted / pending | `118` / `3` / `115` (P0-01, P0-02, and P0-03 accepted) |
 | Active phase | `P0` |
 | P0-01 | **Accepted** 2026-12-18 — independent review PASS after fixes (two rounds); receipt in `plan-status.json` |
 | P0-02 | **Accepted** 2026-12-18 — [ADR-0001](../02-architecture/adr-0001-v5-platform-architecture.md) independent review PASS with no defects; receipt in `plan-status.json` |
+| P0-03 | **Accepted** 2026-12-18 — environment validation independent review PASS after fixes (two rounds); receipt in `plan-status.json`, report in [P0-03 execution report](../07-plan/p0-03-execution-report.md) |
 | D6 | Unresolved; reconstructed contract remains `release-ready=false` |
 | D7 Graphify | Not installed/run/evidenced; mandatory before product code |
 | UI-BASE-01 template provenance | Pending (P0-17); no seed/UI work yet |
 | Host VPS / second-device evidence | Unavailable (P0-12..P0-16, P0-18) |
 | Private-before-P4 transition | Not executed/evidenced; repo currently public with refined-only guardrail |
-| Docker services/product code/Laravel/agents | Not created/installed in this baseline |
+| Docker services/product code/Laravel/agents | No persistent Docker services, product code, Laravel app, or agent definitions; P0-03 ran one transient `composer:2` PHP/Composer probe and removed the container/image, leaving zero images/containers/volumes/build cache |
 
 ## Acceptance model and status vocabulary
 
@@ -106,5 +107,6 @@ Historical provenance sources (not active evidence or instructions): `rc11-final
 
 - **P0-01 evidence (accepted 2026-12-18):** baseline SHA and recoverable archive reference; requirements list and per-document mapping; no deletion of private data. Independent review initially returned FAIL for a wrong baseline SHA, inaccurate manifest wording, basename-only provenance citations, and `.gitignore` edge cases; fixes were applied and re-review returned PASS. Receipt is recorded in `plan-status.json` and [P0-01 execution report](../07-plan/p0-01-execution-report.md).
 - **P0-02 evidence (accepted 2026-12-18):** [ADR-0001](../02-architecture/adr-0001-v5-platform-architecture.md) records the Laravel/PostgreSQL/Redis/Docker/VPS architecture, modular monolith, independent SMS-engine contract and Rust replaceability, complete `satnaing/shadcn-admin` source requirement, plan generation, P0/P1 scope, D6/D7/UI-BASE-01 gates, and legacy-receipt separation. Independent review returned PASS with no defects, and the receipt is recorded in `plan-status.json`.
-- No Docker services were created in this baseline. The separately authorized Docker purge was verified externally (Engine/Compose health, zero images/containers/volumes/build cache) and is not product/deployment evidence.
-- D6, D7, UI-BASE-01, host/VPS, second device, private-before-P4, production authorization, legal/accounting, and remaining plan-row acceptance remain open/blocked where applicable. P0-03 and product code have not started. See [gaps and missing items](../00-governance/gaps-and-missing-items.md) and [V5 plan](../07-plan/v5-rebuild-plan.md).
+- **P0-03 evidence (accepted 2026-12-18):** environment validation recorded in [P0-03 execution report](../07-plan/p0-03-execution-report.md): exact host/Docker Desktop/Engine/Compose/WSL/Git/GitHub CLI/Node/pnpm/Python/OpenCode versions, resource and GitHub ADMIN access measurements, one real transient `composer:2` container run (PHP `8.5.14`, Composer `2.11.4`, diagnostics exit 0), and cleanup leaving zero images/containers/volumes/build cache. Independent review returned FAIL for four evidence defects (exposed absolute user-profile paths, Docker Desktop version typo, stale exact VM memory value, WSL runtime state wording), fixes were applied, and re-review returned PASS with no defects; receipt is recorded in `plan-status.json`.
+- No persistent Docker services, Compose stack, or volumes exist in this baseline. P0-03 ran one transient `composer:2` PHP/Composer probe and removed the container and image, leaving zero images/containers/volumes/build cache. The separately authorized Docker purge was verified externally (Engine/Compose health) and is not product/deployment evidence.
+- D6, D7, UI-BASE-01, host/VPS, second device, private-before-P4, production authorization, legal/accounting, and the remaining 115 plan rows remain open/blocked where applicable. P0-04, product code, and P1 have not started. See [gaps and missing items](../00-governance/gaps-and-missing-items.md) and [V5 plan](../07-plan/v5-rebuild-plan.md).

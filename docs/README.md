@@ -41,7 +41,8 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
     ├── 07-plan/
     │   ├── v5-rebuild-plan.md
     │   ├── plan-status.json
-    │   └── p0-01-execution-report.md
+    │   ├── p0-01-execution-report.md
+    │   └── p0-03-execution-report.md
     └── 08-analysis/
         ├── requirements-extraction-matrix.md
         └── historical-and-superseded-material.md
@@ -75,8 +76,9 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 | `06-operations/capacity-and-performance.md` | Capacity target, experiments, metrics, stop conditions, host constraints |
 | `06-operations/delivery-gates-and-evidence.md` | D6/D7/UI-BASE-01 gates, host blocks, acceptance and four-line reporting rules |
 | `07-plan/v5-rebuild-plan.md` | Refined V5 plan summary, phase counts, P0 queue, privacy status |
-| `07-plan/plan-status.json` | Machine-readable sanitized plan snapshot: 118 rows, 2 accepted (P0-01, P0-02), 116 pending, public with guardrail |
+| `07-plan/plan-status.json` | Machine-readable sanitized plan snapshot: 118 rows, 3 accepted (P0-01, P0-02, P0-03), 115 pending, public with guardrail |
 | `07-plan/p0-01-execution-report.md` | P0-01 scope, accepted evidence, independent review result, non-claims, four-line report |
+| `07-plan/p0-03-execution-report.md` | Accepted P0-03 environment validation: exact tool versions, resources, access, container probe, ADR-0001 compatibility, checklist, and review record |
 | `08-analysis/requirements-extraction-matrix.md` | Traceability from source documents to refined requirement topics |
 | `08-analysis/historical-and-superseded-material.md` | What is historical only and must not guide active implementation |
 

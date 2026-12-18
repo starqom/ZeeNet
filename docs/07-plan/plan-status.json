@@ -6,11 +6,11 @@
   "snapshot_date": "2026-12-18",
   "active_phase": "P0",
   "total": 118,
-  "pending": 116,
+  "pending": 115,
   "working": 0,
   "blocked": 0,
-  "accepted": 2,
-  "accepted_percent": 1.69,
+  "accepted": 3,
+  "accepted_percent": 2.54,
   "completion_basis": "accepted rows only; machine gate is authoritative",
   "repository_visibility": {
     "current": "public",
@@ -46,7 +46,7 @@
   "notes": [
     "Refined English snapshot of archive-only v5-kit/PLAN.json; raw source is not copied into this repository and the archived source plan is not modified.",
     "Ten amendment rows have been reconciled in this refined snapshot; dependency rows reviewed separately.",
-    "P0-01 and P0-02 are accepted after independent review PASS (P0-01 required two rounds after fixes; P0-02 passed round 1 with no defects); all other rows remain pending until their gates and acceptance evidence are recorded.",
+    "P0-01, P0-02, and P0-03 are accepted after independent review PASS (P0-01 required two rounds after fixes; P0-02 passed with no defects; P0-03 passed on re-review after four evidence-quality fixes); all other rows remain pending until their gates and acceptance evidence are recorded.",
     "Open gates and blockers are tracked in docs/00-governance/gaps-and-missing-items.md and docs/06-operations/delivery-gates-and-evidence.md."
   ],
   "phases": [
@@ -55,8 +55,8 @@
       "title": "New infrastructure, Docker, collaboration, and VPS publication",
       "objective": "Reproducible Docker environment and real deployment of the versioned health page on a test VPS; successful handoff across two devices.",
       "row_count": 18,
-      "accepted": 2,
-      "pending": 16,
+      "accepted": 3,
+      "pending": 15,
       "rows": [
         {
           "id": "P0-01",
@@ -125,9 +125,41 @@
           "id": "P0-03",
           "role": "zn-devops",
           "task": "Check Docker Desktop/WSL2, Compose, Git/GitHub CLI, Node/pnpm, containerized PHP/Composer, and Python tooling; OpenCode model/roles.",
-          "status": "pending",
+          "status": "accepted",
           "evidence_required": "Exact versions, resource/access report; actual run of one container and approved model/roles.",
-          "receipt": null,
+          "receipt": {
+            "date": "2026-12-18",
+            "verdict": "accepted",
+            "basis": "owner instruction to execute P0-03 environment validation; independent reviewer PASS after fixing four review defects",
+            "evidence": [
+              "docs/07-plan/p0-03-execution-report.md",
+              "docs/06-operations/delivery-gates-and-evidence.md",
+              "docs/07-plan/plan-status.json"
+            ],
+            "review": {
+              "independent": true,
+              "rounds": 2,
+              "initial_verdict": "FAIL",
+              "final_verdict": "PASS",
+              "defects": [
+                "Exposed absolute user-profile paths in the public report",
+                "Incorrect Docker Desktop file/product version parenthetical",
+                "Stale exact Docker VM memory byte value",
+                "WSL distribution runtime state was stated as fixed rather than time-sensitive"
+              ],
+              "fixes": [
+                "Redacted absolute user-profile paths to %USERPROFILE%",
+                "Corrected Docker Desktop version to 4.81.0.232925",
+                "Recorded a time-sensitive Docker VM memory range around 15.54 GiB",
+                "Qualified WSL distribution state as dynamic and not a pass criterion"
+              ],
+              "checks": [
+                "validator ok: 30 repo files, 67 archive/source entries, 118 plan rows, 346 links, 0 errors/warnings at pre-review",
+                "independent version, resource, access and cleanup checks passed; container probe corroborated by image digest/metadata and zero residual Docker artifacts",
+                "public-safety scan, relative links, archive integrity and git diff --check clean; no P0-04, product, agent, Graphify or template work"
+              ]
+            }
+          },
           "compliance_note": null
         },
         {
