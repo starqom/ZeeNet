@@ -86,6 +86,26 @@ Compose starts PostgreSQL and Redis first, waits for their health checks, then s
 
 It does not remove named volumes or use `docker compose down -v`. It requires Bash, Docker Compose, and Python 3 (already part of the P0 tooling baseline). On native Linux it also asserts `0700` on the secret directory and `0444` on each generated secret file. The ignored `infra/secrets/test` files are retained with the named volumes so a later verification run can still authenticate to the retained PostgreSQL cluster.
 
+## Local backup, Redis protection, and version/rollback helpers (P0-14/P0-16 local subset)
+
+The `test` profile has a separate local helper for synthetic-data checks. It accepts only the local `test` profile, never contacts GitHub/registry/VPS, never removes named volumes, and never prints secret values:
+
+```bash
+./infra/stack.sh --env test start
+./tools/zn_recovery.sh status
+./tools/zn_recovery.sh redis-check
+./tools/zn_recovery.sh redis-backup --output .zeenet/local/recovery/redis-snapshot.rdb
+./tools/zn_recovery.sh pg-backup --database zn_p014_synthetic --output .zeenet/local/recovery/postgres-synthetic.dump
+./tools/zn_recovery.sh pg-restore --database zn_p014_synthetic --confirm-database zn_p014_synthetic --input .zeenet/local/recovery/postgres-synthetic.dump
+./tools/zn_recovery.sh deploy --image zeenet/php-fpm:8.5.14-p0.11-40eb10b9d67d
+./tools/zn_recovery.sh rollback --image zeenet/php-fpm:8.5.14-p0.4
+./tools/verify_p0_14_16.sh
+```
+
+`pg-backup` writes a custom-format archive and `pg-restore` requires an explicit matching `--confirm-database`, validates the archive header/digest, and refuses to drop existing objects automatically. `redis-check` verifies AOF (`appendonly yes`, `appendfsync everysec`), `noeviction`, disabled automatic RDB save, authentication, and the reviewed memory limit; `redis-backup` requests a manual snapshot and copies it to an ignored private local file. The verifier additionally restores the snapshot into an isolated temporary Redis container and proves PostgreSQL/Redis synthetic data survive a stack restart.
+
+`deploy` and `rollback` switch only the local `app` image through a temporary Compose override, require the test stack to be healthy, record state under ignored `.zeenet/local/recovery/`, and poll real container health plus the loopback health page. A failed deploy automatically restores the previous healthy image; rollback refuses missing/unhealthy targets and restores the current healthy image on failure. Synthetic database/Redis data are checked before and after each version change, and the verification removes its temporary database/keys/state and stops the stack while preserving named volumes.
+
 ## Non-claims
 
-This is a P0-04 infrastructure baseline, not a Laravel installation, deployment, production stack, capacity result, or security certification. Staging/VPS deployment, TLS, CI image publication, backup/restore, observability, and the full Laravel application remain later rows and gates.
+This is a P0-04 infrastructure baseline, not a Laravel installation, deployment, production stack, capacity result, or security certification. The P0-14/P0-16 helper exercises local test-profile synthetic backup/restore, Redis protection, restart persistence, and image rollback only; it is not a real VPS restore, off-host encrypted backup, failed-install test, or production rollback. Staging/VPS deployment, TLS, CI image publication, off-host backup/restore, observability, and the full Laravel application remain later rows and gates.

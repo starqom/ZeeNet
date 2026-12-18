@@ -3,17 +3,19 @@
 
 Standard-library-only, agent-agnostic helper for a new member clone/setup,
 start-of-shift fast-forward synchronization, local version/Docker environment
-validation, and the shared OpenCode / Claude Code / Codex launcher.
+validation, the shared OpenCode / Claude Code / Codex launcher, and the explicit
+local session stop / end-shift / unexpected-stop recovery lifecycle.
 
 It is deliberately conservative: it never force-pushes, resets, auto-stashes,
 deletes local changes, installs agents/tools, edits GitHub settings, or creates
-Docker secrets/containers. The central writer lease and GitHub server-side
-controls remain separate requirements.
+Docker secrets/containers. The central writer lease (`tools/zn_lease.py`) and
+GitHub server-side controls remain separate requirements; end-shift delegates
+lease release to that tool instead of duplicating lease state.
 
 Exit codes: 0 success; 2 error/invalid input/validation/corrupt local state;
 3 remote/network unavailable or clone/fetch failed; 4 local changes, diverged
-history, or conflict; 5 stale checkout (behind origin/main, --check only);
-6 local shift operation lock busy.
+history, or conflict; 5 stale checkout (behind origin/main, --check only or
+end-shift refusal); 6 local shift operation lock busy.
 """
 from __future__ import annotations
 
@@ -32,6 +34,9 @@ from pathlib import Path
 
 STATE_SCHEMA = "zeenet-shift-state-v1"
 LOCK_SCHEMA = "zeenet-shift-lock-v1"
+SESSION_SCHEMA = "zeenet-shift-session-v1"
+LOCK_OPERATIONS = ("sync", "bootstrap", "stop", "end-shift", "recover")
+SESSION_STOP_REASONS = ("normal", "unexpected_recovered")
 STATE_REL_DIR = Path(".zeenet") / "local" / "shift"
 DEFAULT_LOCK_TTL = 120
 MIN_LOCK_TTL = 1
@@ -281,7 +286,7 @@ def state_dir_for(repo) -> Path:
 
 def ensure_state_ignored(repo) -> Path:
     state_dir = state_dir_for(repo)
-    for rel in (STATE_REL_DIR / "state.json", STATE_REL_DIR / "lock.json"):
+    for rel in (STATE_REL_DIR / "state.json", STATE_REL_DIR / "lock.json", STATE_REL_DIR / "session.json"):
         proc = git_capture(repo, ["check-ignore", "-q", "--", rel.as_posix()], timeout=15)
         if proc.returncode != 0:
             raise ShiftFailure(EXIT_ERROR, "local shift state path is not ignored by Git: %s" % rel.as_posix())
@@ -369,6 +374,145 @@ def write_state(repo, remote: str, branch: str, sha: str) -> None:
             pass
 
 
+def validate_session(data) -> dict:
+    expected = {
+        "schema",
+        "session_id",
+        "branch",
+        "state",
+        "started_at",
+        "updated_at",
+        "stopped_at",
+        "stop_reason",
+    }
+    if not isinstance(data, dict) or set(data) != expected:
+        raise ShiftFailure(EXIT_ERROR, "local shift session is corrupt or incomplete")
+    if data.get("schema") != SESSION_SCHEMA:
+        raise ShiftFailure(EXIT_ERROR, "local shift session schema is invalid")
+    session_id = data.get("session_id")
+    if not isinstance(session_id, str) or not UUID_RE.fullmatch(session_id):
+        raise ShiftFailure(EXIT_ERROR, "local shift session id is invalid")
+    branch = data.get("branch")
+    if not isinstance(branch, str) or not BRANCH_RE.fullmatch(branch):
+        raise ShiftFailure(EXIT_ERROR, "local shift session branch is invalid")
+    state = data.get("state")
+    if state not in ("active", "stopped"):
+        raise ShiftFailure(EXIT_ERROR, "local shift session state is invalid")
+    try:
+        started = parse_iso(data.get("started_at"))
+        updated = parse_iso(data.get("updated_at"))
+    except ValueError as exc:
+        raise ShiftFailure(EXIT_ERROR, "local shift session timestamp is invalid") from exc
+    if updated < started - 1e-6:
+        raise ShiftFailure(EXIT_ERROR, "local shift session timestamps are inconsistent")
+    stopped_at = data.get("stopped_at")
+    reason = data.get("stop_reason")
+    if state == "active":
+        if stopped_at is not None or reason is not None:
+            raise ShiftFailure(EXIT_ERROR, "active local shift session has stop metadata")
+    else:
+        try:
+            stopped = parse_iso(stopped_at)
+        except ValueError as exc:
+            raise ShiftFailure(EXIT_ERROR, "local shift session stop timestamp is invalid") from exc
+        if stopped < started - 1e-6:
+            raise ShiftFailure(EXIT_ERROR, "local shift session stop timestamp precedes start")
+        if reason not in SESSION_STOP_REASONS:
+            raise ShiftFailure(EXIT_ERROR, "local shift session stop reason is invalid")
+    return data
+
+
+def read_session(state_dir: Path):
+    path = state_dir / "session.json"
+    if not path.exists():
+        return None
+    try:
+        raw_bytes = path.read_bytes()
+        raw = raw_bytes.decode("utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ShiftFailure(EXIT_ERROR, "local shift session is unreadable") from exc
+    if raw.startswith("\ufeff") or "\r" in raw:
+        raise ShiftFailure(EXIT_ERROR, "local shift session is malformed")
+    try:
+        data = parse_json_strict(raw)
+    except (ValueError, json.JSONDecodeError) as exc:
+        raise ShiftFailure(EXIT_ERROR, "local shift session is malformed") from exc
+    return validate_session(data)
+
+
+def write_session(state_dir: Path, data: dict) -> None:
+    validate_session(data)
+    payload = (json.dumps(data, ensure_ascii=True, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    path = state_dir / "session.json"
+    tmp = state_dir / (".session.json.tmp-%s" % uuid.uuid4().hex)
+    try:
+        tmp.write_bytes(payload)
+        try:
+            os.chmod(tmp, 0o600)
+        except OSError:
+            pass
+        os.replace(str(tmp), str(path))
+    except OSError as exc:
+        raise ShiftFailure(EXIT_ERROR, "cannot write local shift session") from exc
+    finally:
+        try:
+            if tmp.exists():
+                tmp.unlink()
+        except OSError:
+            pass
+
+
+def write_active_session(repo, branch: str) -> dict:
+    state_dir = ensure_state_ignored(repo)
+    ensure_state_dir(state_dir)
+    existing = read_session(state_dir)
+    now = utc_now_iso()
+    if existing is not None and existing["state"] == "active":
+        if existing["branch"] != branch:
+            raise ShiftFailure(EXIT_ERROR, "local shift session branch does not match the active branch")
+        data = dict(existing)
+        data["updated_at"] = now
+    else:
+        data = {
+            "schema": SESSION_SCHEMA,
+            "session_id": str(uuid.uuid4()),
+            "branch": branch,
+            "state": "active",
+            "started_at": now,
+            "updated_at": now,
+            "stopped_at": None,
+            "stop_reason": None,
+        }
+    write_session(state_dir, data)
+    return data
+
+
+def mark_session_stopped(state_dir: Path, branch: str, reason: str) -> tuple:
+    existing = read_session(state_dir)
+    if existing is None:
+        return None, "none"
+    if existing["branch"] != branch:
+        raise ShiftFailure(EXIT_ERROR, "local shift session branch does not match the requested branch")
+    if existing["state"] == "stopped":
+        return existing, "already_stopped"
+    now = utc_now_iso()
+    data = dict(existing)
+    data["state"] = "stopped"
+    data["updated_at"] = now
+    data["stopped_at"] = now
+    data["stop_reason"] = reason
+    write_session(state_dir, data)
+    return data, "stopped"
+
+
+def worktree_lines(repo) -> list:
+    proc = git_capture(repo, ["status", "--porcelain=v1", "--untracked-files=all"], timeout=30)
+    if proc.returncode != 0:
+        raise ShiftFailure(EXIT_ERROR, "cannot inspect local work tree")
+    text = proc.stdout.decode("utf-8", "replace")
+    return [line for line in text.splitlines() if line.strip()]
+
+
 def validate_lock(data) -> dict:
     expected = {"schema", "lock_id", "operation", "pid", "acquired_at", "expires_at", "ttl_seconds"}
     if not isinstance(data, dict) or set(data) != expected:
@@ -377,7 +521,7 @@ def validate_lock(data) -> dict:
         raise ShiftFailure(EXIT_ERROR, "local shift lock schema is invalid")
     if not isinstance(data.get("lock_id"), str) or not UUID_RE.fullmatch(data["lock_id"]):
         raise ShiftFailure(EXIT_ERROR, "local shift lock id is invalid")
-    if data.get("operation") not in ("sync", "bootstrap"):
+    if data.get("operation") not in LOCK_OPERATIONS:
         raise ShiftFailure(EXIT_ERROR, "local shift lock operation is invalid")
     if not isinstance(data.get("pid"), int) or isinstance(data.get("pid"), bool) or data["pid"] <= 0:
         raise ShiftFailure(EXIT_ERROR, "local shift lock pid is invalid")
@@ -517,7 +661,7 @@ class ShiftLock:
     """Short-lived local operation lock; it does not grant writer authority."""
 
     def __init__(self, repo, operation: str, ttl: int):
-        if operation not in ("sync", "bootstrap"):
+        if operation not in LOCK_OPERATIONS:
             raise ShiftFailure(EXIT_ERROR, "invalid local shift lock operation")
         self.repo = Path(repo)
         self.operation = operation
@@ -670,6 +814,7 @@ def sync_local(repo, remote: str, branch: str, lock_ttl: int, operation: str = "
             )
         if relation["state"] == "fresh":
             write_state(repo, remote, branch, remote_sha)
+            write_active_session(repo, branch)
             return {
                 "sync": "up-to-date",
                 "head": remote_sha,
@@ -686,6 +831,7 @@ def sync_local(repo, remote: str, branch: str, lock_ttl: int, operation: str = "
         if new_head != remote_sha:
             raise ShiftFailure(EXIT_ERROR, "fast-forward update did not reach fetched origin/main")
         write_state(repo, remote, branch, remote_sha)
+        write_active_session(repo, branch)
         return {
             "sync": "fast-forwarded",
             "head": new_head,
@@ -844,6 +990,12 @@ def make_parser() -> argparse.ArgumentParser:
     boot.add_argument("--dest", help="Destination directory for --clone-url (must be absent or empty)")
     sync = sub.add_parser("sync", help="Start-of-shift fast-forward sync with origin/main")
     sync.add_argument("--check", action="store_true", help="Read-only freshness check; exit 5 when behind")
+    sub.add_parser("stop", help="Stop the local shift session; preserve files and leave the writer lease untouched")
+    sub.add_parser(
+        "end-shift",
+        help="Require a clean checkout equal to origin/main, release the writer lease, and stop the local session",
+    )
+    sub.add_parser("recover", help="Recover an expired local shift lock/session after an unexpected stop without touching files")
     sub.add_parser("validate", help="Validate tool versions, Docker, Compose config, and agent availability")
     status = sub.add_parser("status", help="Read-only local shift state and cached origin/main status")
     status.set_defaults()
@@ -928,6 +1080,8 @@ def cmd_status(args, remote: str, branch: str) -> int:
     head = require_head(repo)
     tracked = git_rev(repo, "refs/remotes/%s/%s" % (remote, branch))
     state = read_state(state_dir_for(repo))
+    session = read_session(state_dir_for(repo))
+    changes = worktree_lines(repo)
     last_synced = state["sha"] if state else "none"
     session_state = "not_started" if state is None else ("aligned" if state["sha"] == head else "local_change")
     emit(
@@ -937,8 +1091,144 @@ def cmd_status(args, remote: str, branch: str) -> int:
             "tracked_main": tracked or "none",
             "last_synced": last_synced,
             "session_state": session_state,
+            "session": session["state"] if session else "none",
+            "worktree": "dirty" if changes else "clean",
+            "changed_files": len(changes),
         }
     )
+    return EXIT_OK
+
+
+def cmd_stop(args, remote: str, branch: str, lock_ttl: int) -> int:
+    del remote
+    repo = resolve_repo(args.repo_dir)
+    with ShiftLock(repo, "stop", lock_ttl) as lock:
+        if current_branch(repo) != branch:
+            raise ShiftFailure(EXIT_CONFLICT, "current branch is not %s; checkout %s manually" % (branch, branch))
+        if in_progress_operation(repo):
+            raise ShiftFailure(EXIT_CONFLICT, "a Git merge/rebase/cherry-pick/revert is in progress; resolve it manually")
+        changes = worktree_lines(repo)
+        _, outcome = mark_session_stopped(state_dir_for(repo), branch, "normal")
+        emit(
+            {
+                "stop": "PASS",
+                "session": outcome,
+                "unpublished": "yes" if changes else "no",
+                "changed_files": len(changes),
+                "preserved": "yes",
+                "lock_recovered": "yes" if lock.recovered else "no",
+            }
+        )
+    return EXIT_OK
+
+
+def cmd_end_shift(args, remote: str, branch: str, lock_ttl: int) -> int:
+    repo = resolve_repo(args.repo_dir)
+    with ShiftLock(repo, "end-shift", lock_ttl) as lock:
+        if current_branch(repo) != branch:
+            raise ShiftFailure(EXIT_CONFLICT, "current branch is not %s; checkout %s manually" % (branch, branch))
+        if in_progress_operation(repo):
+            raise ShiftFailure(EXIT_CONFLICT, "a Git merge/rebase/cherry-pick/revert is in progress; resolve it manually")
+        changes = worktree_lines(repo)
+        if changes:
+            raise ShiftFailure(
+                EXIT_CONFLICT,
+                "unpublished local changes are present; commit or move them manually (no automatic stash, reset, or deletion); writer lease and session were not released",
+            )
+        remote_sha = fetch_remote_main(repo, remote, branch)
+        head = require_head(repo)
+        relation = classify_sync(repo, head, remote_sha)
+        if relation["state"] == "stale":
+            raise ShiftFailure(
+                EXIT_STALE,
+                "local checkout is behind origin/main; sync before ending shift; writer lease and session were not released",
+            )
+        if relation["state"] != "fresh":
+            raise ShiftFailure(
+                EXIT_CONFLICT,
+                "local commits are unpushed or history has diverged; publish or move them manually (no force-push, stash, reset, or deletion); writer lease and session were not released",
+            )
+        lease_released = "none"
+        lease_session = repo / ".zeenet" / "local" / "lease" / "session.json"
+        if lease_session.exists():
+            lease_tool = Path(__file__).resolve().parent / "zn_lease.py"
+            proc = run_command(
+                [
+                    sys.executable,
+                    "-X",
+                    "utf8",
+                    "-B",
+                    str(lease_tool),
+                    "--repo",
+                    str(repo),
+                    "--remote",
+                    remote,
+                    "release",
+                ],
+                env=base_env(),
+                timeout=120,
+            )
+            if proc.returncode != 0:
+                detail = " ".join(
+                    (
+                        proc.stdout.decode("utf-8", "replace")
+                        + " "
+                        + proc.stderr.decode("utf-8", "replace")
+                    ).strip().split()
+                )
+                code = EXIT_CONFLICT if proc.returncode in (4, 7) else EXIT_ERROR
+                raise ShiftFailure(
+                    code,
+                    "writer lease release failed (exit %d): %s; local session was not stopped"
+                    % (proc.returncode, detail or "no detail"),
+                )
+            lease_stdout = proc.stdout.decode("utf-8", "replace")
+            lease_released = "already_released" if "already_released=yes" in lease_stdout else "released"
+        state_dir = state_dir_for(repo)
+        session = read_session(state_dir)
+        if session is None:
+            session_out = "none"
+        elif session["state"] == "stopped":
+            session_out = "already_stopped"
+        else:
+            mark_session_stopped(state_dir, branch, "normal")
+            session_out = "stopped"
+        emit(
+            {
+                "end_shift": "PASS",
+                "head": head,
+                "origin_main": remote_sha,
+                "worktree": "clean",
+                "session": session_out,
+                "lease_released": lease_released,
+                "lock_recovered": "yes" if lock.recovered else "no",
+            }
+        )
+    return EXIT_OK
+
+
+def cmd_recover(args, remote: str, branch: str, lock_ttl: int) -> int:
+    del remote
+    repo = resolve_repo(args.repo_dir)
+    with ShiftLock(repo, "recover", lock_ttl) as lock:
+        if current_branch(repo) != branch:
+            raise ShiftFailure(EXIT_CONFLICT, "current branch is not %s; checkout %s manually" % (branch, branch))
+        if in_progress_operation(repo):
+            raise ShiftFailure(EXIT_CONFLICT, "a Git merge/rebase/cherry-pick/revert is in progress; resolve it manually")
+        changes = worktree_lines(repo)
+        session, outcome = mark_session_stopped(state_dir_for(repo), branch, "unexpected_recovered")
+        session_recovered = "yes" if outcome == "stopped" else "no"
+        emit(
+            {
+                "recover": "PASS",
+                "lock_recovered": "yes" if lock.recovered else "no",
+                "session_recovered": session_recovered,
+                "session": outcome if session is not None else "none",
+                "unpublished": "yes" if changes else "no",
+                "changed_files": len(changes),
+                "preserved": "yes",
+            }
+        )
     return EXIT_OK
 
 
@@ -982,6 +1272,15 @@ def main(argv=None) -> int:
             data = sync_local(resolve_repo(args.repo_dir), remote, branch, ttl, operation="sync")
             emit(data)
             return EXIT_OK
+        if args.command == "stop":
+            ttl = validate_lock_ttl(args.lock_ttl)
+            return cmd_stop(args, remote, branch, ttl)
+        if args.command == "end-shift":
+            ttl = validate_lock_ttl(args.lock_ttl)
+            return cmd_end_shift(args, remote, branch, ttl)
+        if args.command == "recover":
+            ttl = validate_lock_ttl(args.lock_ttl)
+            return cmd_recover(args, remote, branch, ttl)
         if args.command == "validate":
             repo = resolve_repo(args.repo_dir)
             emit(validate_repo(repo))

@@ -7,6 +7,13 @@ launcher, start-of-shift fast-forward sync, stale-checkout blocking, network
 loss and session recovery, dirty/diverged conflict blocking, crashed local
 lock busy/expiry recovery, and corrupt lock fail-closed behavior.
 
+The `lifecycle` scenario covers the explicit P0-07 stop/end-shift/recovery
+lifecycle: stopping with unpublished changes preserved, end-shift refusal on
+dirty/behind/ahead/diverged states without releasing lease/session, clean
+end-shift delegating writer-lease release to zn_lease, unexpected-stop
+recovery with an expired local lock and `unexpected_recovered` session state,
+and corrupt-session fail-closed behavior.
+
 It never contacts GitHub, changes real repository remotes, uses a second
 device/member, force-pushes, auto-stashes, auto-deletes changes, or starts
 Docker containers. The bootstrap validation runs Docker/Compose config checks
@@ -26,6 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SHIFT_PY = ROOT / "tools" / "zn_shift.py"
+LEASE_PY = ROOT / "tools" / "zn_lease.py"
 PY = [sys.executable, "-X", "utf8", "-B"]
 GIT = "git"
 
@@ -218,20 +226,41 @@ def launcher_checks(clone: Path) -> str:
     return ",".join(details)
 
 
-def create_crashed_lock(repo: Path, ttl: int) -> None:
+def create_crashed_lock(repo: Path, ttl: int, operation: str = "sync") -> None:
     code = (
         "import os, sys\n"
         "sys.path.insert(0, sys.argv[1])\n"
         "import zn_shift\n"
-        "lock = zn_shift.ShiftLock(sys.argv[2], 'sync', int(sys.argv[3]))\n"
+        "lock = zn_shift.ShiftLock(sys.argv[2], sys.argv[4], int(sys.argv[3]))\n"
         "lock.__enter__()\n"
         "os._exit(17)\n"
     )
     proc, _, _ = run(
-        [sys.executable, "-X", "utf8", "-B", "-c", code, str(ROOT / "tools"), str(repo), str(ttl)],
+        [sys.executable, "-X", "utf8", "-B", "-c", code, str(ROOT / "tools"), str(repo), str(ttl), operation],
         check=False,
     )
     assert proc.returncode == 17, proc.returncode
+
+
+def lease(repo: Path, args, expect=EXIT_OK):
+    command = PY + [str(LEASE_PY), "--repo", str(repo), "--remote", "origin"] + list(args)
+    proc, stdout, stderr = run(command, check=False)
+    if proc.returncode != expect:
+        raise AssertionError(
+            "zn_lease %s expected exit %d, got %d\nstdout: %s\nstderr: %s"
+            % (" ".join(args), expect, proc.returncode, stdout, stderr)
+        )
+    return stdout, stderr
+
+
+def lease_json(repo: Path, args, expect=EXIT_OK):
+    stdout, stderr = lease(repo, list(args) + ["--json"], expect=expect)
+    try:
+        data = json.loads(stdout)
+    except json.JSONDecodeError as exc:
+        raise AssertionError("lease JSON unreadable: %s\n%s" % (exc, stderr)) from exc
+    assert isinstance(data, dict), data
+    return data
 
 
 def _make_writable_and_retry(func, path, _exc_info):
@@ -452,11 +481,220 @@ def verify(tmp: Path) -> None:
     print("scope=local_temp_fixture_only github_mutation=no second_device_evidence=not_claimed")
 
 
+def verify_lifecycle(tmp: Path) -> None:
+    remote, remote_url, seed, base0 = make_fixture(tmp)
+    member = tmp / "member-a"
+    run([GIT, "clone", "--quiet", remote_url, member])
+    git(member, "config", "core.autocrlf", "false")
+    data, _, _ = shift(member, ["sync"])
+    assert data.get("sync") == "up-to-date" and data.get("head") == base0, data
+    state_path = member / ".zeenet" / "local" / "shift" / "state.json"
+    session_path = member / ".zeenet" / "local" / "shift" / "session.json"
+    lock_path = member / ".zeenet" / "local" / "shift" / "lock.json"
+    lease_session_path = member / ".zeenet" / "local" / "lease" / "session.json"
+    status_data, _, _ = shift(member, ["status"])
+    assert status_data.get("session") == "active" and status_data.get("worktree") == "clean", status_data
+    print("lifecycle_fixture_setup=PASS remote=local_bare session=active")
+
+    # Writer lease held while the shift session is active.
+    acquired = lease_json(member, ["acquire", "--owner", "writer-a", "--ttl", "600"])
+    assert acquired.get("result") == "PASS" and acquired["lease"]["base_sha"] == base0, acquired
+    assert lease_session_path.is_file()
+    assert lease_json(member, ["status"]).get("status") == "active"
+    print("lifecycle_writer_lease_acquired=PASS owner=writer-a")
+
+    # Explicit stop preserves unpublished files and leaves the writer lease untouched.
+    ignore_path = member / ".gitignore"
+    original_ignore = ignore_path.read_bytes()
+    changed_ignore = original_ignore + b"\n# unpublished local change\n"
+    ignore_path.write_bytes(changed_ignore)
+    untracked = member / "unpublished-note.txt"
+    untracked.write_bytes(b"keep unpublished work\n")
+    status_data, _, _ = shift(member, ["status"])
+    assert status_data.get("worktree") == "dirty" and status_data.get("changed_files") == "2", status_data
+    assert status_data.get("session") == "active", status_data
+    data, _, _ = shift(member, ["stop"])
+    assert data.get("stop") == "PASS" and data.get("session") == "stopped", data
+    assert data.get("unpublished") == "yes" and data.get("changed_files") == "2", data
+    assert data.get("preserved") == "yes", data
+    assert ignore_path.read_bytes() == changed_ignore
+    assert untracked.read_bytes() == b"keep unpublished work\n"
+    assert git_stdout(member, "stash", "list") == ""
+    assert not lock_path.exists()
+    session_doc = json.loads(session_path.read_text(encoding="utf-8"))
+    assert session_doc["state"] == "stopped" and session_doc["stop_reason"] == "normal", session_doc
+    assert lease_json(member, ["status"]).get("status") == "active"
+    assert lease_session_path.is_file()
+    data, _, _ = shift(member, ["stop"])
+    assert data.get("session") == "already_stopped" and data.get("preserved") == "yes", data
+    print("shift_stop_preserves_unpublished=PASS files=2 lease=untouched autostash=no")
+
+    # Clean up fixture files, restart session, then exercise end-shift refusals.
+    ignore_path.write_bytes(original_ignore)
+    untracked.unlink()
+    assert_clean(member)
+    data, _, _ = shift(member, ["sync"])
+    assert data.get("sync") == "up-to-date", data
+    status_data, _, _ = shift(member, ["status"])
+    assert status_data.get("session") == "active" and status_data.get("worktree") == "clean", status_data
+    ignore_path.write_bytes(changed_ignore)
+    untracked.write_bytes(b"keep unpublished work\n")
+    active_session_before = session_path.read_bytes()
+    _, _, err = shift(member, ["end-shift"], expect=EXIT_CONFLICT)
+    assert "unpublished local changes are present" in err, err
+    assert ignore_path.read_bytes() == changed_ignore
+    assert untracked.read_bytes() == b"keep unpublished work\n"
+    assert git_stdout(member, "stash", "list") == ""
+    assert session_path.read_bytes() == active_session_before
+    assert lease_session_path.is_file()
+    assert lease_json(member, ["status"]).get("status") == "active"
+    assert not lock_path.exists()
+    print("end_shift_dirty_refused=PASS exit=4 files_preserved=yes lease_session_untouched=yes")
+
+    ignore_path.write_bytes(original_ignore)
+    untracked.unlink()
+    assert_clean(member)
+
+    # Behind origin/main: end-shift exits stale without releasing lease/session.
+    main4 = commit_file(seed, "shift-fixture.txt", "remote advance 4\n", "fixture: remote advance 4")
+    git(seed, "push", "--quiet", "origin", "main")
+    _, _, err = shift(member, ["end-shift"], expect=EXIT_STALE)
+    assert "behind origin/main" in err, err
+    assert rev_parse(member, "HEAD") == base0
+    assert session_path.read_bytes() == active_session_before
+    assert lease_session_path.is_file()
+    assert lease_json(member, ["status"]).get("status") == "active"
+    assert not lock_path.exists()
+    data, _, _ = shift(member, ["sync"])
+    assert data.get("sync") == "fast-forwarded" and data.get("head") == main4, data
+    status_data, _, _ = shift(member, ["status"])
+    assert status_data.get("session") == "active" and status_data.get("session_state") == "aligned", status_data
+    print("end_shift_stale_refused=PASS exit=5 head_unchanged=yes lease_session_untouched=yes")
+
+    # Ahead (unpublished local commit): end-shift refuses without release.
+    local_commit = commit_file(member, "local-only.txt", "local unpublished\n", "fixture: unpublished local commit")
+    active_session_before = session_path.read_bytes()
+    _, _, err = shift(member, ["end-shift"], expect=EXIT_CONFLICT)
+    assert "local commits are unpushed" in err, err
+    assert rev_parse(member, "HEAD") == local_commit
+    assert (member / "local-only.txt").read_bytes() == b"local unpublished\n"
+    assert session_path.read_bytes() == active_session_before
+    assert lease_session_path.is_file()
+    assert lease_json(member, ["status"]).get("status") == "active"
+    assert not lock_path.exists()
+    print("end_shift_ahead_refused=PASS exit=4 local_commit_preserved=yes lease_session_untouched=yes")
+
+    # Diverged history: end-shift refuses without reset/stash/lease release.
+    main5 = commit_file(seed, "remote-only.txt", "remote advance 5\n", "fixture: remote advance 5")
+    git(seed, "push", "--quiet", "origin", "main")
+    _, _, err = shift(member, ["end-shift"], expect=EXIT_CONFLICT)
+    assert "history has diverged" in err, err
+    assert rev_parse(member, "HEAD") == local_commit
+    assert (member / "local-only.txt").read_bytes() == b"local unpublished\n"
+    assert session_path.read_bytes() == active_session_before
+    assert lease_session_path.is_file()
+    assert lease_json(member, ["status"]).get("status") == "active"
+    assert git_stdout(member, "stash", "list") == ""
+    assert not lock_path.exists()
+    print("end_shift_diverged_refused=PASS exit=4 no_reset_or_stash=yes lease_session_untouched=yes")
+
+    # Fixture reset to clean synced state, then clean end-shift releases lease and stops session.
+    git(member, "reset", "--hard", main5)
+    assert_clean(member)
+    data, _, _ = shift(member, ["sync"])
+    assert data.get("sync") == "up-to-date" and data.get("head") == main5, data
+    data, _, _ = shift(member, ["end-shift"])
+    assert data.get("end_shift") == "PASS" and data.get("worktree") == "clean", data
+    assert data.get("head") == main5 and data.get("origin_main") == main5, data
+    assert data.get("session") == "stopped" and data.get("lease_released") == "released", data
+    assert not lease_session_path.exists()
+    assert lease_json(member, ["status"]).get("status") == "released"
+    session_doc = json.loads(session_path.read_text(encoding="utf-8"))
+    assert session_doc["state"] == "stopped" and session_doc["stop_reason"] == "normal", session_doc
+    assert not lock_path.exists()
+    assert rev_parse(remote, "refs/heads/main") == main5
+    print("end_shift_clean_releases_lease=PASS lease=released session=stopped worktree=clean")
+
+    data, _, _ = shift(member, ["end-shift"])
+    assert data.get("end_shift") == "PASS" and data.get("lease_released") == "none", data
+    assert data.get("session") == "already_stopped", data
+    print("end_shift_idempotent=PASS lease_session=none session=already_stopped")
+
+    # Unexpected stop: expired local lock + active session recovered to unexpected_recovered,
+    # preserving files and leaving an active writer lease untouched.
+    acquired = lease_json(member, ["acquire", "--owner", "writer-a", "--ttl", "600"])
+    assert acquired.get("result") == "PASS" and acquired["lease"]["base_sha"] == main5, acquired
+    data, _, _ = shift(member, ["sync"])
+    assert data.get("sync") == "up-to-date", data
+    status_data, _, _ = shift(member, ["status"])
+    assert status_data.get("session") == "active", status_data
+    ignore_path.write_bytes(changed_ignore)
+    untracked.write_bytes(b"recover keep me\n")
+    create_crashed_lock(member, 1, "stop")
+    assert lock_path.is_file()
+    lock_meta = json.loads(lock_path.read_text(encoding="utf-8"))
+    assert lock_meta["operation"] == "stop" and lock_meta["ttl_seconds"] == 1, lock_meta
+    _, _, err = shift(member, ["recover"], expect=EXIT_LOCK)
+    assert "local shift operation lock is held" in err, err
+    assert lock_path.is_file() and lock_path.read_text(encoding="utf-8").strip()
+    assert json.loads(session_path.read_text(encoding="utf-8"))["state"] == "active"
+    assert ignore_path.read_bytes() == changed_ignore
+    wait_seconds = float(lock_meta["expires_at"]) - time.time() + 0.25
+    if wait_seconds > 0:
+        time.sleep(wait_seconds)
+    data, _, _ = shift(member, ["recover"])
+    assert data.get("recover") == "PASS" and data.get("lock_recovered") == "yes", data
+    assert data.get("session_recovered") == "yes" and data.get("session") == "stopped", data
+    assert data.get("unpublished") == "yes" and data.get("changed_files") == "2", data
+    assert data.get("preserved") == "yes", data
+    assert ignore_path.read_bytes() == changed_ignore
+    assert untracked.read_bytes() == b"recover keep me\n"
+    assert git_stdout(member, "stash", "list") == ""
+    assert not lock_path.exists()
+    session_doc = json.loads(session_path.read_text(encoding="utf-8"))
+    assert session_doc["state"] == "stopped" and session_doc["stop_reason"] == "unexpected_recovered", session_doc
+    assert lease_json(member, ["status"]).get("status") == "active"
+    assert lease_session_path.is_file()
+    print("unexpected_stop_recovery=PASS lock_expired=yes session=unexpected_recovered files_preserved=yes lease=untouched")
+
+    # Corrupt local session fails closed and preserves the corrupted file for inspection.
+    corrupt = b"{not-json\n"
+    session_path.write_bytes(corrupt)
+    _, _, err = shift(member, ["status"], expect=EXIT_ERROR)
+    assert "local shift session is malformed" in err, err
+    assert session_path.read_bytes() == corrupt
+    _, _, err = shift(member, ["stop"], expect=EXIT_ERROR)
+    assert "local shift session is malformed" in err, err
+    assert session_path.read_bytes() == corrupt
+    assert not lock_path.exists()
+    assert rev_parse(member, "HEAD") == main5
+    print("corrupt_session_fails_closed=PASS exit=2 file_preserved=yes")
+
+    assert rev_parse(remote, "refs/heads/main") == main5
+    print("lifecycle_scope=local_temp_fixture_only github_mutation=no second_device_evidence=not_claimed")
+
+
 def main() -> int:
+    only = None
+    args = sys.argv[1:]
+    if args:
+        if len(args) == 2 and args[0] == "--only" and args[1] in ("all", "legacy", "lifecycle"):
+            only = args[1]
+        else:
+            print("usage: verify_p0_06_07.py [--only all|legacy|lifecycle]", file=sys.stderr)
+            return 2
     tmp = Path(tempfile.mkdtemp(prefix="zn-p0607-"))
     failed = None
     try:
-        verify(tmp)
+        if only == "lifecycle":
+            verify_lifecycle(tmp)
+        elif only == "legacy":
+            verify(tmp)
+        else:
+            verify(tmp)
+            lifecycle_tmp = tmp / "lifecycle"
+            lifecycle_tmp.mkdir()
+            verify_lifecycle(lifecycle_tmp)
     except Exception as exc:  # noqa: BLE001 - report concise failure without temp path
         failed = exc
     finally:

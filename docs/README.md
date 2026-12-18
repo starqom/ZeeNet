@@ -40,6 +40,10 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 │   ├── zn_release.sh
 │   ├── verify_p0_11.py
 │   ├── verify_p0_11.sh
+│   ├── zn_recovery.py
+│   ├── zn_recovery.sh
+│   ├── verify_p0_14_16.py
+│   ├── verify_p0_14_16.sh
 │   ├── zn_template.py
 │   ├── verify_p0_17.py
 │   └── verify_p0_17.sh
@@ -74,6 +78,7 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
     ├── 06-operations/
     │   ├── capacity-and-performance.md
     │   ├── delivery-gates-and-evidence.md
+    │   ├── phase-b-protection-and-ci-plan.md
     │   └── writer-lease-workflow.md
     ├── 07-plan/
     │   ├── v5-rebuild-plan.md
@@ -99,12 +104,14 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 | `tools/verify_p0_05.py`, `tools/verify_p0_05.sh` | Deterministic local P0-05 lease verification against a temporary bare remote; no GitHub or Docker dependency |
 | `tools/probe_github_access.py` | Read-only GitHub server-side access-control state/capability probe; GET requests only |
 | `tools/main_protection.py` | Owner-confirmed Phase A classic branch-protection plan/apply helper for `main`; read-only by default, explicit `--apply --confirm-owner` required for the single PUT mutation |
-| `tools/zn_shift.py`, `tools/zn_shift.sh` | Independent P0-06/P0-07 agent-agnostic team bootstrap/shift CLI + shared Bash wrapper: `bootstrap`, `sync`/`sync --check`, `validate`, `status`, shared `launch` for OpenCode/Claude Code/Codex |
+| `tools/zn_shift.py`, `tools/zn_shift.sh` | Independent P0-06/P0-07 agent-agnostic team bootstrap/shift CLI + shared Bash wrapper: `bootstrap`, `sync`/`sync --check`, `stop`, `end-shift`, `recover`, `validate`, `status`, shared `launch` for OpenCode/Claude Code/Codex |
 | `tools/verify_p0_06_07.py`, `tools/verify_p0_06_07.sh` | Deterministic local P0-06/P0-07 fixture verification (bootstrap, wrapper/launcher, sync/stale, network loss, conflicts, crashed lock expiry, corrupt lock); no GitHub mutation, force-push, auto-stash, or container start |
 | `tools/zn_ops.py`, `tools/zn_ops.sh` | P0-08/P0-09/P0-10 local ops CLI + shared Bash wrapper: debounced lease-guarded watcher with affected checks, receipt, fast-forward commit/push (no force-push/auto-stash/deletion); secret/sensitive/private-data scanner; Persian RTL A4 dashboard generator reading status rows/ticks/percentage/active step from `plan-status.json` plus blocker labels from the canonical gaps register, with `--watch` refresh, separate local/GitHub/VPS cards, and the `data-version="vps"` card labeled `نسخه VPS` showing **Unknown** until real deployment (P0-10 accepted local scope; P0-08/P0-09 pending) |
 | `tools/verify_p0_08_09_10.py`, `tools/verify_p0_08_09_10.sh` | Deterministic local P0-08/P0-09/P0-10 fixture verification (single watcher lock, lease/session block, debounce reset, affected-test failure/worktree-change/stale-base blocks, receipt/commit/push/lease checkpoint, synthetic secret/sensitive-data negatives, A4/RTL dashboard counts/blocks/versions, `--watch` auto-refresh); no GitHub/VPS mutation or row acceptance |
 | `tools/zn_release.py`, `tools/zn_release.sh` | P0-11 accepted local immutable-release pipeline CLI + shared Bash wrapper (`inspect`, `release`, `verify-manifest`): reads only fixed-revision Git objects, enforces clean HEAD/worktree, lock/lint/build/scan/health/manifest gates, revision-scoped immutable image tag and ignored manifest; no code-sync/Git/registry/VPS mutation |
 | `tools/verify_p0_11.py`, `tools/verify_p0_11.sh` | Deterministic local P0-11 fixture verification against temporary Git repos and the local Docker daemon: lock/tamper/fixed-revision/forbidden-instruction/PECL/healthcheck negatives, failing build/scan/health gates create no tag/manifest, immutable-tag conflict, positive release, manifest verification; local fixture scope only; accepted as P0-11 evidence |
+| `tools/zn_recovery.py`, `tools/zn_recovery.sh` | P0-14/P0-16 local test-profile helper (pending/host-blocked): PostgreSQL custom-format backup/restore with confirmation/digest guards, Redis protection check/manual snapshot backup, local image deploy/rollback with real health and data checks, automatic restoration of the previous healthy image, and ignored local state; never contacts GitHub/registry/VPS and never removes named volumes |
+| `tools/verify_p0_14_16.py`, `tools/verify_p0_14_16.sh` | Deterministic local P0-14/P0-16 synthetic-data verification: PostgreSQL dump/restore negative cases and destructive-loss restore, Redis AOF/protection/snapshot/isolated restore, restart persistence, controlled unhealthy release failure, stale/no-op deploy and stale-state refusal, rollback rejection, and healthy rollback with data intact; local test profile only, no row acceptance |
 | `tools/zn_template.py` | P0-17 accepted read-only upstream template provenance inspector (`inspect`): reads local Git objects from an approved mirror at the pinned commit, verifies commit/tree/parent/blobs/file count/license/package/lock metadata, fails closed on mismatch; no seed/copy/install command |
 | `tools/verify_p0_17.py`, `tools/verify_p0_17.sh` | P0-17 accepted deterministic provenance verification and ignored witness snapshot writer (`.zeenet/local/template/witness.json`): synthetic mismatch/malformed negatives, upstream identity check, witness/ignored-path guard, refuses `web/` or `.zeenet/template/base.json`; read-only scope |
 | `release/runtime.lock.json` | P0-11 release lock: pinned base digest, image version, PECL `redis-6.3.0`, required/forbidden extensions, SHA-256 of locked `infra/php` context inputs, healthcheck path, runtime scan policy and size budget |
@@ -130,14 +137,15 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 | `04-sms-engine/inbox-and-monitoring.md` | Inbound inbox ACL, monitoring domains, incident handling, reports/exports |
 | `05-ui/ui-and-ux-standards.md` | Template pin, Iranian RTL/Jalali/rial UI rules, tables, cards, modal, privacy projection |
 | `06-operations/capacity-and-performance.md` | Capacity target, experiments, metrics, stop conditions, host constraints |
-| `06-operations/delivery-gates-and-evidence.md` | D6/D7/UI-BASE-01 gates, host blocks, acceptance and four-line reporting rules, accepted P0-10/P0-11/P0-17 scope, and pending P0-05..P0-09 local tooling evidence and blockers |
-| `06-operations/writer-lease-workflow.md` | P0-05 shared writer-lease commands, exit codes, shift/viewer/recovery procedures, and OpenCode/Claude Code/Codex protocol |
+| `06-operations/delivery-gates-and-evidence.md` | D6/D7/UI-BASE-01 gates, host blocks, acceptance and four-line reporting rules, accepted P0-10/P0-11/P0-17 scope, pending P0-05..P0-09 local tooling evidence, local P0-14/P0-16 synthetic recovery/rollback checks, and Phase B status/blockers |
+| `06-operations/phase-b-protection-and-ci-plan.md` | Draft Phase B GitHub protection and CI plan: current baseline, personal/organization/private options, required PR/lease check design, CI security boundary, onboarding/MFA, temporary write grants, owner-gated rollout, rollback, and non-claims; no setting applied |
+| `06-operations/writer-lease-workflow.md` | P0-05 shared writer-lease commands, exit codes, shift/viewer/recovery procedures (including `zn_shift stop`/`end-shift`/`recover`), and OpenCode/Claude Code/Codex protocol |
 | `07-plan/v5-rebuild-plan.md` | Refined V5 plan summary, phase counts, P0 queue, privacy status |
 | `07-plan/plan-status.json` | Machine-readable sanitized plan snapshot: 118 rows, 7 accepted (P0-01, P0-02, P0-03, P0-04, P0-10, P0-11, P0-17), 111 pending, public with guardrail |
 | `07-plan/p0-01-execution-report.md` | P0-01 scope, accepted evidence, independent review result, non-claims, four-line report |
 | `07-plan/p0-03-execution-report.md` | Accepted P0-03 environment validation: exact tool versions, resources, access, container probe, ADR-0001 compatibility, checklist, and review record |
 | `07-plan/p0-04-execution-report.md` | Accepted P0-04 minimal Docker Compose infrastructure baseline: pinned images, profiles, private network, volumes, secrets, resource limits, verification evidence, checklist, and review record |
-| `07-plan/p0-05-execution-report.md` | Pending P0-05 independent deliverables: access policy, writer-lease tooling, local deterministic lease verification transcript, read-only GitHub capability snapshot, blocked second-member/unauthorized-push evidence, candidate review record |
+| `07-plan/p0-05-execution-report.md` | Pending P0-05 independent deliverables: access policy, writer-lease tooling, local deterministic lease verification transcript, read-only GitHub capability snapshot, blocked second-member/unauthorized-push evidence, candidate review record, and pointer to the draft Phase B plan |
 | `07-plan/p0-11-execution-report.md` | Accepted P0-11 immutable-release pipeline: hardened runtime Dockerfile, release lock, gate design, deterministic fixture transcript, actual local release evidence at fixed revision `40eb10b9d67d`, independent review record, non-claims (no registry/CI/VPS) |
 | `07-plan/p0-17-execution-report.md` | Accepted P0-17 read-only upstream provenance: pinned commit/tree/blobs/license/package/lock, banned dependency versions for P1 review, witness snapshot, deterministic verifier transcript, independent review record, no-seeding evidence |
 | `08-analysis/requirements-extraction-matrix.md` | Traceability from source documents to refined requirement topics |
@@ -146,7 +154,7 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 ## Reading order
 
 - **New contributor:** root `README.md` -> authority -> repository visibility/access policy -> business requirements -> V5 architecture -> plan status.
-- **Before acting as a writer or reviewer:** [repository access policy](00-governance/repository-access-policy.md) -> [writer-lease workflow](06-operations/writer-lease-workflow.md) -> [delivery gates and evidence](06-operations/delivery-gates-and-evidence.md).
+- **Before acting as a writer or reviewer:** [repository access policy](00-governance/repository-access-policy.md) -> [writer-lease workflow](06-operations/writer-lease-workflow.md) -> [delivery gates and evidence](06-operations/delivery-gates-and-evidence.md) -> draft [Phase B protection and CI plan](06-operations/phase-b-protection-and-ci-plan.md) when remote enforcement is in scope.
 - **Before implementation:** `delivery-gates-and-evidence.md` -> `conflicts-register.md` -> `gaps-and-missing-items.md` -> domain-specific requirement and architecture docs.
 - **Before touching money or sending:** financial docs -> SMS engine docs -> security requirements -> architecture security/privacy.
 - **Before UI work:** UI standards -> template pin and evidence rules in delivery gates.
