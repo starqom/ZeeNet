@@ -1,0 +1,305 @@
+#!/usr/bin/env python3
+"""Read-only provenance inspector for the pinned shadcn-admin source (P0-17).
+
+Reads local Git objects from an approved mirror or clone; it never checks out,
+installs, builds, copies, or seeds the template. Seeding belongs to P1.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+PINNED_COMMIT = "0217f8cb73af66f3cbf4141d5e0d00e1c5c30434"
+PINNED_TREE = "c8e5f576543190e4f69d85ea27e2cfbc0935d1eb"
+PINNED_PARENT = "3e7d44e8ca0eaaa2f38719698d6c01e08601f50a"
+PINNED_LICENSE_BLOB = "63b1aedf88a65b5e99de5b9d61fe87eb8422dcb0"
+PINNED_PACKAGE_BLOB = "f59aad354a9cbd08a01c6abab592e292c7e6e8e4"
+PINNED_LOCK_BLOB = "d36237c3a6984aaf728aa946e38b656608dbe704"
+EXPECTED_AUTHOR = "satnaing"
+EXPECTED_COMMITTER = "satnaing"
+EXPECTED_SUBJECT = "bump: version 2.2.0 \u2192 2.2.1"
+EXPECTED_PACKAGE_NAME = "shadcn-admin"
+EXPECTED_VERSION = "2.2.1"
+EXPECTED_LOCKFILE = "pnpm-lock.yaml"
+EXPECTED_FILE_COUNT = 247
+BANNED_VERSIONS = ("vite@7.1.11", "vite@7.3.7", "axios@1.12.2")
+REQUIRED_ROOT = (
+    ".env.example",
+    ".gitignore",
+    "LICENSE",
+    "README.md",
+    "index.html",
+    "package.json",
+    "pnpm-lock.yaml",
+    "public",
+    "src",
+    "vite.config.ts",
+)
+EXIT_OK = 0
+EXIT_ERROR = 2
+
+
+class InspectError(Exception):
+    pass
+
+
+def git(repo: Path, args, input_data=None) -> bytes:
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(repo)] + list(args),
+            input=input_data,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=60,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise InspectError("git command could not run") from exc
+    if proc.returncode != 0:
+        detail = proc.stderr.decode("utf-8", "replace").strip().splitlines()
+        message = detail[0] if detail else "unknown git error"
+        raise InspectError("git object read failed: %s" % message)
+    return proc.stdout
+
+
+def git_text(repo: Path, args) -> str:
+    return git(repo, args).decode("utf-8", "replace").strip()
+
+
+def read_blob(repo: Path, commit: str, path: str) -> bytes:
+    return git(repo, ["show", "%s:%s" % (commit, path)])
+
+
+def commit_object(repo: Path, commit: str):
+    raw = git_text(repo, ["cat-file", "-p", commit])
+    header, _, body = raw.partition("\n\n")
+    fields = {}
+    for line in header.splitlines():
+        key, _, value = line.partition(" ")
+        fields.setdefault(key, value)
+    tree = fields.get("tree", "")
+    parent = fields.get("parent", "")
+    author = fields.get("author", "")
+    committer = fields.get("committer", "")
+    author_name = author.rsplit(" <", 1)[0] if " <" in author else author.split(" ", 1)[0]
+    committer_name = (
+        committer.rsplit(" <", 1)[0] if " <" in committer else committer.split(" ", 1)[0]
+    )
+    return {
+        "tree": tree,
+        "parent": parent,
+        "author_name": author_name,
+        "committer_name": committer_name,
+        "subject": body.strip().splitlines()[0] if body.strip() else "",
+    }
+
+
+def tree_entries(repo: Path, commit: str):
+    raw = git_text(repo, ["ls-tree", "-r", commit])
+    entries = []
+    for line in raw.splitlines():
+        meta, _, path = line.partition("\t")
+        parts = meta.split()
+        if len(parts) == 3:
+            entries.append((parts[0], parts[1], parts[2], path))
+    return entries
+
+
+def root_entries(repo: Path, commit: str):
+    raw = git_text(repo, ["ls-tree", commit])
+    result = {}
+    for line in raw.splitlines():
+        meta, _, path = line.partition("\t")
+        parts = meta.split()
+        if len(parts) == 3:
+            result[path] = (parts[0], parts[1], parts[2])
+    return result
+
+
+def blob_id(repo: Path, commit: str, path: str):
+    try:
+        raw = git_text(repo, ["rev-parse", "%s:%s" % (commit, path)])
+    except InspectError:
+        return None
+    return raw if re.fullmatch(r"[0-9a-f]{40}", raw) else None
+
+
+def inspect(repo: Path, commit: str):
+    repo = repo.resolve()
+    if not (repo / ".git").exists() and not (repo / "HEAD").is_file():
+        raise InspectError("not a local Git repository")
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise InspectError("commit must be a full 40-hex object id")
+    git(repo, ["cat-file", "-e", commit + "^{commit}"])
+    obj = commit_object(repo, commit)
+    problems = []
+    if commit != PINNED_COMMIT:
+        problems.append("commit id does not match approved pin")
+    if obj["tree"] != PINNED_TREE:
+        problems.append("tree id does not match approved upstream tree")
+    if obj["parent"] != PINNED_PARENT:
+        problems.append("parent commit does not match approved upstream history")
+    if obj["author_name"] != EXPECTED_AUTHOR or obj["committer_name"] != EXPECTED_COMMITTER:
+        problems.append("author/committer identity does not match approved upstream")
+    if obj["subject"] != EXPECTED_SUBJECT:
+        problems.append("commit subject does not match approved upstream commit")
+
+    entries = tree_entries(repo, commit)
+    roots = root_entries(repo, commit)
+    for name in REQUIRED_ROOT:
+        if name not in roots:
+            problems.append("required upstream path missing: %s" % name)
+    for name in ("LICENSE", "index.html", "package.json", "pnpm-lock.yaml", "vite.config.ts"):
+        if roots.get(name, ("", "", ""))[0] != "100644":
+            problems.append("required upstream file is not a regular blob: %s" % name)
+    for name in ("public", "src"):
+        if roots.get(name, ("", "", ""))[0] != "040000":
+            problems.append("required upstream directory missing: %s" % name)
+    if len(entries) != EXPECTED_FILE_COUNT:
+        problems.append("file count %d does not match approved count %d" % (len(entries), EXPECTED_FILE_COUNT))
+
+    license_id = blob_id(repo, commit, "LICENSE")
+    package_id = blob_id(repo, commit, "package.json")
+    lock_id = blob_id(repo, commit, EXPECTED_LOCKFILE)
+    if license_id != PINNED_LICENSE_BLOB:
+        problems.append("LICENSE blob id does not match approved upstream blob")
+    if package_id != PINNED_PACKAGE_BLOB:
+        problems.append("package.json blob id does not match approved upstream blob")
+    if lock_id != PINNED_LOCK_BLOB:
+        problems.append("pnpm-lock.yaml blob id does not match approved upstream blob")
+
+    license_text = read_blob(repo, commit, "LICENSE").decode("utf-8", "strict")
+    if not license_text.startswith("MIT License\n") or "Permission is hereby granted" not in license_text:
+        problems.append("LICENSE content is not the expected MIT license")
+    package = json.loads(read_blob(repo, commit, "package.json").decode("utf-8", "strict"))
+    if package.get("name") != EXPECTED_PACKAGE_NAME or package.get("version") != EXPECTED_VERSION:
+        problems.append("package.json name/version do not match approved upstream release")
+    if package.get("private") is not False or package.get("type") != "module":
+        problems.append("package.json metadata does not match approved upstream")
+    scripts = sorted(package.get("scripts", {}).keys())
+    for script in scripts:
+        if "install" in script.lower() or "postinstall" in script.lower():
+            problems.append("package.json contains an install lifecycle script to review")
+    dependencies = package.get("dependencies", {})
+    dev_dependencies = package.get("devDependencies", {})
+    if not isinstance(dependencies, dict) or not isinstance(dev_dependencies, dict):
+        problems.append("package.json dependency sections are invalid")
+        dependencies, dev_dependencies = {}, {}
+
+    lock_text = read_blob(repo, commit, EXPECTED_LOCKFILE).decode("utf-8", "strict")
+    if not lock_text.startswith("lockfileVersion: '9.0'"):
+        problems.append("pnpm lockfile version is not approved 9.0")
+    banned = {name: (name in lock_text) for name in BANNED_VERSIONS}
+    if ".env" in roots:
+        problems.append("unexpected .env file in upstream tree")
+
+    if problems:
+        raise InspectError("; ".join(problems))
+    return {
+        "schema": "zeenet-template-inspect-v1",
+        "result": "PASS",
+        "commit": commit,
+        "tree": obj["tree"],
+        "parent": obj["parent"],
+        "author": obj["author_name"],
+        "committer": obj["committer_name"],
+        "subject": obj["subject"],
+        "files": len(entries),
+        "license": "MIT",
+        "license_blob": license_id,
+        "package_blob": package_id,
+        "package_name": package.get("name"),
+        "package_version": package.get("version"),
+        "package_private": package.get("private"),
+        "package_type": package.get("type"),
+        "package_manager": package.get("packageManager"),
+        "lockfile": EXPECTED_LOCKFILE,
+        "lock_blob": lock_id,
+        "lock_version": "9.0",
+        "dependencies": len(dependencies),
+        "dev_dependencies": len(dev_dependencies),
+        "scripts": scripts,
+        "install_lifecycle_scripts": [],
+        "banned_lock_versions": banned,
+        "banned_versions_found": [name for name, found in banned.items() if found],
+        "install_status": "blocked_before_P1_install_until_banned_versions_are_reviewed_and_replaced",
+        "env_file": "absent",
+        "env_example": "present",
+        "source_writes": "none",
+        "seed_performed": False,
+        "web_dir_touched": False,
+    }
+
+
+def print_text(report):
+    order = (
+        "schema",
+        "result",
+        "commit",
+        "tree",
+        "parent",
+        "author",
+        "committer",
+        "subject",
+        "files",
+        "license",
+        "license_blob",
+        "package_blob",
+        "package_name",
+        "package_version",
+        "lockfile",
+        "lock_blob",
+        "lock_version",
+        "dependencies",
+        "dev_dependencies",
+        "banned_versions_found",
+        "install_status",
+        "env_file",
+        "env_example",
+        "source_writes",
+        "seed_performed",
+        "web_dir_touched",
+    )
+    print("template_inspect=%s" % report["result"])
+    for key in order:
+        value = report[key]
+        if isinstance(value, list):
+            value = ",".join(str(item) for item in value) or "none"
+        elif isinstance(value, bool):
+            value = "yes" if value else "no"
+        print("%s=%s" % (key, value))
+    if report["banned_versions_found"]:
+        print("warning=upstream_lock_contains_banned_versions_for_P1_dependency_review")
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Read-only provenance inspector for the pinned satnaing/shadcn-admin source (P0-17)."
+    )
+    sub = parser.add_subparsers(dest="command")
+    inspect_parser = sub.add_parser("inspect", help="Verify pinned commit/tree/license using local Git objects")
+    inspect_parser.add_argument("--repo", required=True, help="Path to approved local Git mirror/clone")
+    inspect_parser.add_argument("--commit", default=PINNED_COMMIT, help="Approved 40-hex commit id")
+    inspect_parser.add_argument("--json", action="store_true", help="Print JSON summary")
+    args = parser.parse_args(argv)
+    if args.command != "inspect":
+        parser.print_usage(sys.stderr)
+        return EXIT_ERROR
+    try:
+        report = inspect(Path(args.repo), args.commit)
+    except (InspectError, OSError, ValueError, json.JSONDecodeError) as exc:
+        print("template_inspect=FAIL reason=%s" % exc, file=sys.stderr)
+        return EXIT_ERROR
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
+    else:
+        print_text(report)
+    return EXIT_OK
+
+
+if __name__ == "__main__":
+    sys.exit(main())
