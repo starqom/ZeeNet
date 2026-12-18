@@ -1,0 +1,62 @@
+# Authority and Change Control
+
+## Purpose
+
+This document defines which sources govern ZeeNet V5, how older material is treated, and what is required before a requirement or plan row can be called accepted. It protects the project from silently reviving superseded architecture, copying private material into public Git, or treating documentation as implementation evidence.
+
+## Source precedence
+
+When sources disagree, apply this order. A lower source never overrides a higher one.
+
+| Rank | Source class | Files | Use |
+|---:|---|---|---|
+| 1 | Explicit, latest owner decisions | `owner-decisions/DECISIONS.md`, `owner-decisions/DECISIONS_FA_0.1.6.2.md`, `owner-decisions/EXEC-02.md`, `owner-decisions/docs_addendum/09_Template_First_FA.md`, `owner-decisions/docs_addendum/Capacity_FA.md`, `owner-decisions/docs_addendum/Graphify_FA.md`, plus explicit owner confirmations recorded in the [conflicts register](conflicts-register.md) | Binding product, privacy, UI-base, capacity, Graphify, and scope decisions |
+| 2 | V5 rebuild contract and plan | `v5-kit/REBUILD_FA.md`, `v5-kit/PLAN.json`, `v5-kit/OpenCode_Rebuild_FA.txt` | Target architecture (Laravel/Docker/VPS), phase order, gates, acceptance counts, execution rules |
+| 3 | Retained RC11 Final requirements | `rc11-final/01` through `08`, `Global_UI_Standards_FA.md` and owner-approved clauses elsewhere, only where not superseded | Detailed domain rules, UI rules, security/capacity inputs, domain inventory |
+| 4 | Historical RC11 design/control material | RC11 status, roadmap, audit, verification, changelog, handoff, manifests, reconstructed catalogs/OpenAPI/registries/JSON evidence, skill designs | Provenance and historical context only; not active instructions or acceptance evidence |
+
+If a newer explicit owner decision conflicts with the V5 plan or an RC11 rule, the owner decision wins, and the mismatch must be recorded in the [conflicts register](conflicts-register.md). The underlying archive files are not edited.
+
+## Status vocabulary
+
+- **Current / active:** governing rule for V5 work.
+- **Retained:** older rule that remains valid because no newer decision supersedes it. It still needs implementation and evidence before acceptance.
+- **Provisional:** owner-stated default that must be reviewed before commercial launch.
+- **Superseded / historical:** kept for provenance and audit only; do not implement as active behavior.
+- **Reconstructed draft:** rebuilt artifact with no approval or release authority. RC11 reconstructed OpenAPI/catalogs remain `release-ready=false`.
+- **Open:** undecided or conflicting; must be resolved by the named owner before dependent work.
+- **Pending / accepted:** plan-row statuses only. All 118 rows are currently `pending`; `accepted` requires independent evidence and supervisor/governance approval.
+
+## What the V5 baseline changed
+
+- The active runtime is **Laravel 13.x / PHP >= 8.3 with PHP-FPM and Nginx first, PostgreSQL, Redis, Docker Compose on a VPS, modular monolith**. Django/DRF, cPanel/Passenger, and related runtime instructions are historical.
+- The SMS engine is a **replaceable, language-neutral contract**. Rust is a future option only, not part of the current phase.
+- Plan generation is `laravel-docker-vps-01`: **118 rows, 0 accepted**, and no legacy receipt counts toward acceptance.
+- Repository visibility for V5 working status is now **public** by owner confirmation, with the guardrail that the repository must become **private before P4**. See [repository visibility](repository-visibility.md).
+- Older evidence, checkmarks, receipts, scores, operation approvals, and test claims remain historical only.
+
+## Reconciliation rules
+
+1. Cite sources by archive-relative path, matching the [source register](source-register.md). Do not rely on undocumented memory or unreferenced summaries.
+2. Never publish raw owner/private material. Refined docs may state the rule and cite the source, but exact commercial prices, gift values, provider cost/margin data, credentials, personal data, and raw screenshots stay archive-only.
+3. Resolve each conflict explicitly: state the older position, the newer authority, the resolution, and any remaining action. If unresolved, use `Open` and do not present the older rule as settled.
+4. Keep active architecture and historical material separate. Historical module names and operation counts may be used as domain inventory, not as the active contract.
+5. Do not silently edit plan status, acceptance counts, or gates. Changes require their own evidence and review.
+
+## Acceptance and evidence rules
+
+- **P0-01 remains pending.** This documentation baseline is draft evidence for review; it is not acceptance and creates no receipt.
+- No plan row may be marked accepted without real evidence matching the row's required evidence field and an independent reviewer/supervisor approval.
+- All new evidence uses the V5 generation. Legacy receipts, screenshots, tests, ticks, or operation approvals are not reused.
+- The machine-readable gate is authoritative for counts: `total = 118`, `accepted = 0`, all rows `pending` at this baseline.
+- Every status report follows the four-line form: **Result / Evidence / Blocker / Next step**, including result, SHA or evidence reference, blocker, and next step.
+- D6, D7, `UI-BASE-01`, host-dependent P0 rows, and private-before-P4 remain hard gates as detailed in [delivery gates and evidence](../06-operations/delivery-gates-and-evidence.md).
+
+## Change procedure
+
+1. Identify the governing source and whether the change is product, architecture, security, finance, UI, or execution.
+2. Check the [conflicts register](conflicts-register.md) and [gaps register](gaps-and-missing-items.md) for related decisions.
+3. Update the canonical refined document only; cross-link instead of duplicating rules.
+4. Record any new conflict, gap, or plan-row mismatch.
+5. Run public-safety checks before committing: no secrets, raw private data, customer data, or commercial values.
+6. For plan progress, attach evidence and obtain independent approval before changing any status. Documentation changes alone never change a row from `pending` to `accepted`.

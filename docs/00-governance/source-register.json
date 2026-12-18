@@ -1,0 +1,1237 @@
+{
+  "schema": "zeenet-source-register-v1",
+  "generated_for": "ZeeNet V5 P0-01 public-safe documentation baseline",
+  "archive_root_reference": "zeenet-archive/business-docs (archive is read-only; not part of this repository)",
+  "source_count": 67,
+  "group_counts": {
+    "owner-decisions": 3,
+    "owner-decisions/docs_addendum": 3,
+    "v5-kit": 3,
+    "rc11-final": 41,
+    "rc11-final/skills-design": 17
+  },
+  "classification_counts": {
+    "current-owner-decision": 5,
+    "current-owner-decision-sensitive": 1,
+    "v5-governing": 3,
+    "rc11-requirement-mixed": 9,
+    "rc11-reconstructed-draft": 9,
+    "rc11-design-reference": 21,
+    "archive-manifest": 1,
+    "rc11-skill-design": 18
+  },
+  "publication_rule": "All raw sources remain archive-only. Only hashes, metadata, and refined public-safe summaries are published.",
+  "integrity": {
+    "rc11_manifest_entries": 58,
+    "rc11_manifest_matches": 57,
+    "rc11_manifest_missing": [
+      {
+        "path": "rc11-final/AGENTS.md",
+        "sha256": "6bfbac0595febcaad540af0483d8e182eb350319c2a3e6eaf7b7573218ba6811"
+      }
+    ],
+    "rc11_physical_files": 58,
+    "rc11_markdown_files": 42,
+    "rc11_skill_markdown_files": 17,
+    "rc11_json_files": 15,
+    "rc11_manifest_files": 1,
+    "owner_decision_files": 6,
+    "v5_kit_files": 3,
+    "total_physical_files": 67
+  },
+  "sources": [
+    {
+      "id": "SRC-001",
+      "path": "owner-decisions/DECISIONS.md",
+      "group": "owner-decisions",
+      "kind": "markdown",
+      "bytes": 1485,
+      "sha256": "9773d170d0e76444a645d81c225fa55acb3ad352be53839924a0cefc383a81e3",
+      "classification": "current-owner-decision",
+      "authority": "current-owner",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Short owner decision register: UI-BASE-01 pin, P0 scope, D6, D7, capacity host restriction, and P0-10 unknown test version.",
+      "used_in": [
+        "docs/00-governance/repository-visibility.md",
+        "docs/06-operations/delivery-gates-and-evidence.md",
+        "docs/02-architecture/v5-architecture.md",
+        "docs/05-ui/ui-and-ux-standards.md",
+        "docs/00-governance/authority-and-change-control.md"
+      ]
+    },
+    {
+      "id": "SRC-002",
+      "path": "owner-decisions/DECISIONS_FA_0.1.6.2.md",
+      "group": "owner-decisions",
+      "kind": "markdown",
+      "bytes": 4518,
+      "sha256": "7ad884ca09330566771770158bb3cf5216195d5cd3b4918dc49c1633ec1d1e9a",
+      "classification": "current-owner-decision-sensitive",
+      "authority": "current-owner",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Contains exact plan prices and gift values; raw source must remain archive-only.",
+      "summary": "Detailed current product and financial rules: two-role model, light UI, mandatory KYC fields, panel purchase, charge formula, gifts, tariffs, reservation/refund, delivery categories, send window, text boundary, contacts, and provisional defaults.",
+      "used_in": [
+        "docs/01-requirements/business-requirements.md",
+        "docs/03-finance/wallet-and-billing.md",
+        "docs/03-finance/refunds-and-settlement.md",
+        "docs/01-requirements/security-and-access-requirements.md",
+        "docs/05-ui/ui-and-ux-standards.md",
+        "docs/00-governance/conflicts-register.md",
+        "docs/08-analysis/requirements-extraction-matrix.md"
+      ]
+    },
+    {
+      "id": "SRC-003",
+      "path": "owner-decisions/EXEC-02.md",
+      "group": "owner-decisions",
+      "kind": "markdown",
+      "bytes": 807,
+      "sha256": "8921c1e9a029ea68d046b86c1d2e79b0290757c1a9d24535923cf6889a3ed50c",
+      "classification": "current-owner-decision",
+      "authority": "current-owner",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Execution scope: shared main is the reference, second member is view-only during active shift, real data/payment/SMS are out of scope, and the owner makes the repository private before P4.",
+      "used_in": [
+        "docs/00-governance/repository-visibility.md",
+        "docs/00-governance/authority-and-change-control.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-004",
+      "path": "owner-decisions/docs_addendum/09_Template_First_FA.md",
+      "group": "owner-decisions/docs_addendum",
+      "kind": "markdown",
+      "bytes": 16954,
+      "sha256": "569fb591888435dc7cca52ddd20a08f9f9b76545093c53f63d461e327df556ea",
+      "classification": "current-owner-decision",
+      "authority": "current-owner",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "UI-BASE-01 template-first contract: upstream source pin, Git provenance, diff/review evidence, screenshot locations, dependency rules, and banned Vite/Axios versions.",
+      "used_in": [
+        "docs/05-ui/ui-and-ux-standards.md",
+        "docs/06-operations/delivery-gates-and-evidence.md",
+        "docs/02-architecture/v5-architecture.md",
+        "docs/00-governance/repository-visibility.md"
+      ]
+    },
+    {
+      "id": "SRC-005",
+      "path": "owner-decisions/docs_addendum/Capacity_FA.md",
+      "group": "owner-decisions/docs_addendum",
+      "kind": "markdown",
+      "bytes": 11646,
+      "sha256": "27dad144e71976d4edd551198e7aa18a68c11b7f2848fb9e8a4dd9908be7840f",
+      "classification": "current-owner-decision",
+      "authority": "current-owner",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Distributed capacity design: laboratory target, admission and queue/recovery rules, host measurement constraints, and LB-A01..A06 evidence requirements.",
+      "used_in": [
+        "docs/06-operations/capacity-and-performance.md",
+        "docs/01-requirements/non-functional-requirements.md",
+        "docs/02-architecture/security-and-privacy.md",
+        "docs/08-analysis/requirements-extraction-matrix.md"
+      ]
+    },
+    {
+      "id": "SRC-006",
+      "path": "owner-decisions/docs_addendum/Graphify_FA.md",
+      "group": "owner-decisions/docs_addendum",
+      "kind": "markdown",
+      "bytes": 8283,
+      "sha256": "686e236aff0535e379b77aff09fae5f75d40d532d71acadc09e458fc67bbddb1",
+      "classification": "current-owner-decision",
+      "authority": "current-owner",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "D7 Graphify mandatory gate: candidate package and allowed evidence, isolated local installation, GF-01..05 and H01..06 exercises, report fields, and privacy limits.",
+      "used_in": [
+        "docs/06-operations/delivery-gates-and-evidence.md",
+        "docs/00-governance/gaps-and-missing-items.md",
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/00-governance/authority-and-change-control.md"
+      ]
+    },
+    {
+      "id": "SRC-007",
+      "path": "v5-kit/OpenCode_Rebuild_FA.txt",
+      "group": "v5-kit",
+      "kind": "text-manifest",
+      "bytes": 3360,
+      "sha256": "5fc155b9d22eaccba91390afc25f9da62128b42968c092ca2db5f227e745ca49",
+      "classification": "v5-governing",
+      "authority": "v5-governing",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "P0-only execution brief: sync and archive, rewrite legacy instructions, gate P1 behind P0 and D7, no premature product work, and four-line reporting.",
+      "used_in": [
+        "docs/00-governance/authority-and-change-control.md",
+        "docs/07-plan/v5-rebuild-plan.md",
+        "docs/06-operations/delivery-gates-and-evidence.md",
+        "docs/07-plan/p0-01-execution-report.md"
+      ]
+    },
+    {
+      "id": "SRC-008",
+      "path": "v5-kit/PLAN.json",
+      "group": "v5-kit",
+      "kind": "json",
+      "bytes": 64386,
+      "sha256": "658bef83843654ef2a9e6d3c32eca537ff51cf03c1a25ec398490014bc80fefe",
+      "classification": "v5-governing",
+      "authority": "v5-governing",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Authoritative V5 plan: 12 phases, 118 rows all pending, 0 accepted, generation laravel-docker-vps-01, active phase P0.",
+      "used_in": [
+        "docs/07-plan/v5-rebuild-plan.md",
+        "docs/07-plan/plan-status.json",
+        "docs/07-plan/p0-01-execution-report.md",
+        "docs/06-operations/delivery-gates-and-evidence.md",
+        "docs/00-governance/authority-and-change-control.md"
+      ]
+    },
+    {
+      "id": "SRC-009",
+      "path": "v5-kit/REBUILD_FA.md",
+      "group": "v5-kit",
+      "kind": "markdown",
+      "bytes": 17513,
+      "sha256": "ce25547f4f5ca8b192e097408cf02ffd6c21985bc386daa8637d16dd29b955aa",
+      "classification": "v5-governing",
+      "authority": "v5-governing",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "V5 rebuild contract: Laravel/Docker/VPS architecture, SMS-engine ownership and replaceable contract, environments/deployment, resource/quality rules, team/evidence rules, and delivery scope.",
+      "used_in": [
+        "docs/02-architecture/v5-architecture.md",
+        "docs/04-sms-engine/sms-engine-contract.md",
+        "docs/02-architecture/data-and-integration.md",
+        "docs/06-operations/capacity-and-performance.md",
+        "docs/06-operations/delivery-gates-and-evidence.md",
+        "docs/07-plan/v5-rebuild-plan.md",
+        "docs/00-governance/repository-visibility.md"
+      ]
+    },
+    {
+      "id": "SRC-010",
+      "path": "rc11-final/01_ZeeNet_Infrastructure_and_VibeCoding_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 119272,
+      "sha256": "f982387f2379a237395030679194d2d155c6f706a9c9fa172631e193b4df3d00",
+      "classification": "rc11-requirement-mixed",
+      "authority": "retained-with-conflict-check",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Contains historical commercial/rate examples; raw source must remain archive-only.",
+      "summary": "Design-era infrastructure and engineering standards (ENG-01..24, TH01..12), UI-base reference, and old Django/cPanel architecture; runtime is superseded while generic security, data, quality, and capacity principles remain inputs.",
+      "used_in": [
+        "docs/01-requirements/non-functional-requirements.md",
+        "docs/01-requirements/security-and-access-requirements.md",
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/00-governance/conflicts-register.md",
+        "docs/06-operations/capacity-and-performance.md",
+        "docs/02-architecture/data-and-integration.md"
+      ]
+    },
+    {
+      "id": "SRC-011",
+      "path": "rc11-final/02_ZeeNet_Modules_and_Product_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 61569,
+      "sha256": "bae03a1f6a41f522abc527d732d9dee06050996421facf28757ee676df32e307",
+      "classification": "rc11-requirement-mixed",
+      "authority": "retained-with-conflict-check",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Contains historical commercial/rate examples; raw source must remain archive-only.",
+      "summary": "Product module catalog, user/admin panel capabilities, report/export contract, and entity catalog; domain inventory is retained but stack, organization model, and some campaign rules are superseded.",
+      "used_in": [
+        "docs/01-requirements/business-requirements.md",
+        "docs/02-architecture/data-and-integration.md",
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/04-sms-engine/inbox-and-monitoring.md"
+      ]
+    },
+    {
+      "id": "SRC-012",
+      "path": "rc11-final/03_ZeeNet_SMS_Engine_and_Monitoring_Core_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 80673,
+      "sha256": "dbfc28936f3d97e6a97f43a3c6ea83960891e5dc40763cc1223e6a212bdb6de9",
+      "classification": "rc11-requirement-mixed",
+      "authority": "retained-with-conflict-check",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Contains historical commercial/rate examples; raw source must remain archive-only.",
+      "summary": "SMS engine core: provider/line model, send queue and idempotency, delivery polling schedule, report timing, refund rule hierarchy, inbox, monitoring, and alerts; legacy pricing examples and some refund rules are superseded.",
+      "used_in": [
+        "docs/04-sms-engine/sms-engine-contract.md",
+        "docs/04-sms-engine/campaign-and-messaging-rules.md",
+        "docs/04-sms-engine/inbox-and-monitoring.md",
+        "docs/03-finance/refunds-and-settlement.md",
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/08-analysis/requirements-extraction-matrix.md"
+      ]
+    },
+    {
+      "id": "SRC-013",
+      "path": "rc11-final/04_ZeeNet_Domain1_Accounts_Organizations_Contacts_Recipients_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 158787,
+      "sha256": "6c4b48bf3e2bb341e5dfffd47d598bc50150097454badef63d8887c3b6b90102",
+      "classification": "rc11-requirement-mixed",
+      "authority": "retained-with-conflict-check",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Accounts, OTP/login, KYC, legacy organizations/subusers/Act-As, contacts/import, and recipient normalization/snapshot rules; organization, contact-profile, and duplicate-recipient rules are superseded by current owner decisions.",
+      "used_in": [
+        "docs/01-requirements/business-requirements.md",
+        "docs/01-requirements/security-and-access-requirements.md",
+        "docs/00-governance/conflicts-register.md",
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/04-sms-engine/campaign-and-messaging-rules.md"
+      ]
+    },
+    {
+      "id": "SRC-014",
+      "path": "rc11-final/05_ZeeNet_Domain2_Providers_Lines_Tariffs_Pricing_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 63963,
+      "sha256": "c1cd59d3ea903054257edeb43b8174f504e1f5a9afdfd9f9becdeab21482ffa8",
+      "classification": "rc11-requirement-mixed",
+      "authority": "retained-with-conflict-check",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Contains historical commercial/rate examples; raw source must remain archive-only.",
+      "summary": "Provider/account credential controls, line categories and assignments, tariff/regulatory fee/pricing mechanics, pricing snapshots, and confidentiality rules; runtime and example rates are not active.",
+      "used_in": [
+        "docs/01-requirements/business-requirements.md",
+        "docs/03-finance/wallet-and-billing.md",
+        "docs/01-requirements/security-and-access-requirements.md",
+        "docs/00-governance/conflicts-register.md",
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/08-analysis/requirements-extraction-matrix.md"
+      ]
+    },
+    {
+      "id": "SRC-015",
+      "path": "rc11-final/06_ZeeNet_Domain3_Campaigns_and_Approvals_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 228188,
+      "sha256": "2efb8ae77d94401ab27e6812e08c5045e7de3de6595ea7da5a50bfc8df401444",
+      "classification": "rc11-requirement-mixed",
+      "authority": "retained-with-conflict-check",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Campaign revisions, approval queue, scheduling, dispatch structure, recipient cap, snapshots, report/refund links; no-reservation, 21:40 window, and intentional-duplicate-occurrence rules are superseded.",
+      "used_in": [
+        "docs/04-sms-engine/campaign-and-messaging-rules.md",
+        "docs/03-finance/refunds-and-settlement.md",
+        "docs/00-governance/conflicts-register.md",
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/08-analysis/requirements-extraction-matrix.md"
+      ]
+    },
+    {
+      "id": "SRC-016",
+      "path": "rc11-final/07_ZeeNet_Domain4_Wallet_Refunds_Payments_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 139917,
+      "sha256": "71ef46a9d3abca28c3b26c8e4d2c7b900b7233b9fe26e076016099d65f88345f",
+      "classification": "rc11-requirement-mixed",
+      "authority": "retained-with-conflict-check",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Wallet, offer, refund, card-to-card payment, tax/invoice, ledger, and financial control requirements; no-reservation, all-refund-to-cash, added-on-top tax, and old offer rules are superseded.",
+      "used_in": [
+        "docs/03-finance/wallet-and-billing.md",
+        "docs/03-finance/refunds-and-settlement.md",
+        "docs/00-governance/conflicts-register.md",
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/01-requirements/security-and-access-requirements.md",
+        "docs/08-analysis/requirements-extraction-matrix.md"
+      ]
+    },
+    {
+      "id": "SRC-017",
+      "path": "rc11-final/08_ZeeNet_Domain5_Integration_Operations_Product_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 37338,
+      "sha256": "32df267625fbf616955f037650fd86ed47582f6a8e93a7f47ce047194ff4f380",
+      "classification": "rc11-requirement-mixed",
+      "authority": "retained-with-conflict-check",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Operational product integration rules, async/file ACL, draft API domain catalog, report and settings registries; design reference only, not an approved contract.",
+      "used_in": [
+        "docs/04-sms-engine/inbox-and-monitoring.md",
+        "docs/02-architecture/data-and-integration.md",
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/08-analysis/requirements-extraction-matrix.md"
+      ]
+    },
+    {
+      "id": "SRC-018",
+      "path": "rc11-final/ADR_Trace_RC10.json",
+      "group": "rc11-final",
+      "kind": "json",
+      "bytes": 129993,
+      "sha256": "8033a7da37cdff7b9a98703b4a2e02e6057e7ba3e00d0f83df84ca27717abfc1",
+      "classification": "rc11-reconstructed-draft",
+      "authority": "design-draft-not-approved",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Reconstructed ADR trace from markdown, explicitly not original and not approved.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md"
+      ]
+    },
+    {
+      "id": "SRC-019",
+      "path": "rc11-final/Architecture_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 18066,
+      "sha256": "486add1db53ad6bbfe0f1a16fdb5ab1547fcb47e5d766d8bced100490e0456eb",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Pre-code architecture outline for the superseded Django/cPanel design (modules, send/finance flow, security, queue, services); historical only.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-020",
+      "path": "rc11-final/Audit_Register_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 45548,
+      "sha256": "71f82f91472ae3d5e1b9a11135502db6101b0024ad9484b94fd65f4233d52d7b",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "RC11 design audit findings and status history; retained for provenance, not as an active defect backlog.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-021",
+      "path": "rc11-final/Available_Catalog_RC11.json",
+      "group": "rc11-final",
+      "kind": "json",
+      "bytes": 73169,
+      "sha256": "61c9baae7d3bf30c11f9f0993b7f3e5cf900cdc3543fe39fec2b384e52317148",
+      "classification": "rc11-reconstructed-draft",
+      "authority": "design-draft-not-approved",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Reconstructed catalog of available operations/decisions from markdown; not an OpenAPI or live contract.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/02-architecture/data-and-integration.md"
+      ]
+    },
+    {
+      "id": "SRC-022",
+      "path": "rc11-final/Available_Link_Graph_RC11.json",
+      "group": "rc11-final",
+      "kind": "json",
+      "bytes": 26121,
+      "sha256": "9d476d223271ae943f5a57b61fd411b4b2defa90156d55c711468a0aa7bef122",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Historical partial link-graph snapshot, explicitly not current and not Graphify.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md"
+      ]
+    },
+    {
+      "id": "SRC-023",
+      "path": "rc11-final/CHANGELOG_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 68075,
+      "sha256": "aa06e59bbee6daa167c1cc8fb588abf23c846775ecabf69adeba13c3a12ff102",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Historical documentation changelog and version decisions; provenance only.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-024",
+      "path": "rc11-final/Change_Diff_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 112696,
+      "sha256": "070b371f1305870e9944ee1a0fc1e332cae98d0ca8afc98a03d99e999f573bdb",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Detailed historical change ledger for older RC11 edits; explicitly not for execution.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-025",
+      "path": "rc11-final/Data_Model_ERD_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 79988,
+      "sha256": "aa250d5878cba68464c8e8633a9f1ed022aa04bb433fb27d2965f2dae42e458e",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Design-stage logical PostgreSQL model, ERD, entity catalog, constraints, index ideas, and unexecuted acceptance scenarios; historical design reference, not an implemented schema.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-026",
+      "path": "rc11-final/Delivery_Verification_RC11.json",
+      "group": "rc11-final",
+      "kind": "json",
+      "bytes": 670,
+      "sha256": "b43ce9fc32d5223053b1d3617e6f64a287690b903f9263c98914da0e16b78c93",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Document-package integrity check result for RC11; not release or acceptance evidence.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-027",
+      "path": "rc11-final/Double_Audit_Evidence_RC11.json",
+      "group": "rc11-final",
+      "kind": "json",
+      "bytes": 2347,
+      "sha256": "8744e0a64cdd00ccbe9d10890212d2a6d018bfcdda0271e8acbe1392bed71763",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Design-reference audit test counts and open probes; not release evidence.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-028",
+      "path": "rc11-final/Execution_Roadmap_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 13952,
+      "sha256": "78e91443daf1456c3732c7719eb61639e9c8343966b53255bbb922d6985cf7a1",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Old EXEC-01 roadmap, Graphify gate, environment/operations notes, and INFRA-START; execution sequence is superseded by the V5 P0-P11 plan.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-029",
+      "path": "rc11-final/Global_UI_Standards_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 29846,
+      "sha256": "0b3960cff818e80da0117167672d84c575d267a9da104d326356661e3a008840",
+      "classification": "rc11-requirement-mixed",
+      "authority": "retained-with-conflict-check",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Owner-approved UI-FINAL standards UI-F01..F08: money/date inputs, tables and filters, provider/recipient privacy, campaign modal and three-column recipient table, five-card strips, single wallet page, and final details-column rule.",
+      "used_in": [
+        "docs/05-ui/ui-and-ux-standards.md",
+        "docs/08-analysis/requirements-extraction-matrix.md",
+        "docs/00-governance/conflicts-register.md",
+        "docs/08-analysis/historical-and-superseded-material.md"
+      ]
+    },
+    {
+      "id": "SRC-030",
+      "path": "rc11-final/Handoff_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 9115,
+      "sha256": "60d3673e050a94d6b77540688878fac3812b30edbbf96ffaa184a08e035cad59",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Old developer handoff and acceptance/handoff controls; historical process reference.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-031",
+      "path": "rc11-final/INDEX_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 36130,
+      "sha256": "accc1d1d09a466230d87ff3ff67015da50787a6bbf91655197000e81a5fff8a2",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Old RC11 document map, ownership and dependency rules; historical navigation replaced by docs/README.md.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-032",
+      "path": "rc11-final/OpenAPI_Design_RC8.json",
+      "group": "rc11-final",
+      "kind": "json",
+      "bytes": 210859,
+      "sha256": "418adc31ca2830cb9ed3b63c20ee91d5dbd11196fcc3f465b85f8a7d23932f5c",
+      "classification": "rc11-reconstructed-draft",
+      "authority": "design-draft-not-approved",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Reconstructed OpenAPI-style catalog of 159 operations; all non-release-ready, not the original contract, and not approved for implementation.",
+      "used_in": [
+        "docs/02-architecture/data-and-integration.md",
+        "docs/06-operations/delivery-gates-and-evidence.md",
+        "docs/08-analysis/historical-and-superseded-material.md"
+      ]
+    },
+    {
+      "id": "SRC-033",
+      "path": "rc11-final/Operation_Review_RC10.json",
+      "group": "rc11-final",
+      "kind": "json",
+      "bytes": 240273,
+      "sha256": "450ced658c13e5cd2f22ee8b50a556fec1091569a517b339ee2101db8e32a17b",
+      "classification": "rc11-reconstructed-draft",
+      "authority": "design-draft-not-approved",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Review metadata for reconstructed operations; draft, not approval evidence.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-034",
+      "path": "rc11-final/PROJECT_STATE.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 4160,
+      "sha256": "0f9fc91479d66710283c57cab7ba4eadb142916e6495db28317d4a6efe485981",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "RC11 state snapshot: reconstructed 159 operations all release-ready=false, 110 ADRs, missing Graphify/code, and closed codegen scope; historical state, not current status.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-035",
+      "path": "rc11-final/Quality_Gates_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 14458,
+      "sha256": "925698f16d28902c1a797dbe5d9d8780df9440e32b48cfaf5e7604b48cc9127c",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "RC11 quality gates and pre-code stop conditions; historical evidence, superseded as active execution gates by V5 and D6/D7/UI-BASE-01.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-036",
+      "path": "rc11-final/README.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 1514,
+      "sha256": "1c095efa575a95e1d9177d0ba23c2662ebfca2e6909ef9f080704af97a22dcf6",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Old RC11 documentation entry point; references missing AGENTS.md and historical scope; superseded by this repository root README.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-037",
+      "path": "rc11-final/Reconciliation_Evidence_RC11.json",
+      "group": "rc11-final",
+      "kind": "json",
+      "bytes": 2448,
+      "sha256": "f100541706b9f3971021e2e20ddd5fbeecf19cea230eb21ba2fe741bd4de0bf7",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Reconciliation counts for RC11 documentation packages; provenance only.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md"
+      ]
+    },
+    {
+      "id": "SRC-038",
+      "path": "rc11-final/Recovery_Design_RC11.json",
+      "group": "rc11-final",
+      "kind": "json",
+      "bytes": 1921,
+      "sha256": "f02b1924681cd527f9ea6228e52163126389a1ea9e6ec372a2c959d4482045b3",
+      "classification": "rc11-reconstructed-draft",
+      "authority": "design-draft-not-approved",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Candidate recovery design with blocked items; not active.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-039",
+      "path": "rc11-final/Registry_Design_RC11.json",
+      "group": "rc11-final",
+      "kind": "json",
+      "bytes": 34971,
+      "sha256": "358108788115397d5c2ba7be2dbd924d01d6d54fc6c3419f148fc4290d424a30",
+      "classification": "rc11-reconstructed-draft",
+      "authority": "design-draft-not-approved",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Limited candidate registry of permissions, reports, settings, and invariants; not approved.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/02-architecture/data-and-integration.md"
+      ]
+    },
+    {
+      "id": "SRC-040",
+      "path": "rc11-final/SHA256SUMS.txt",
+      "group": "rc11-final",
+      "kind": "text-manifest",
+      "bytes": 5706,
+      "sha256": "c1dd228704a9172bfef921a2a11afd34b439247d77e9d32ff7f7d7353783b94d",
+      "classification": "archive-manifest",
+      "authority": "provenance-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Manifest only; no sensitive values.",
+      "summary": "Integrity manifest for RC11 final files: 58 listed entries; 57 present files match, while listed AGENTS.md is absent from the archive.",
+      "used_in": [
+        "docs/00-governance/source-register.md",
+        "docs/00-governance/gaps-and-missing-items.md",
+        "docs/08-analysis/historical-and-superseded-material.md"
+      ]
+    },
+    {
+      "id": "SRC-041",
+      "path": "rc11-final/START_HERE_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 1977,
+      "sha256": "d4bd02cf0d52f9ff763b3dc382a091aedd99ac44cd345a6c5e4fd7d4764c504b",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Old RC11 starting path and review date; historical entry instructions, not active.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-042",
+      "path": "rc11-final/Skill_Registry_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 9545,
+      "sha256": "2cdfad8988326ce3567c3ddb09f40a9932494ab525a681bdea310d79625606f0",
+      "classification": "rc11-skill-design",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Registry and version notes for the 17 RC11 skill designs; historical reference, not an installed skill set.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/00-governance/gaps-and-missing-items.md"
+      ]
+    },
+    {
+      "id": "SRC-043",
+      "path": "rc11-final/UI_Design_RC11.json",
+      "group": "rc11-final",
+      "kind": "json",
+      "bytes": 19587,
+      "sha256": "2028fc429a19b8c2919c8c6ee43957689088430d9b350591b5592db7ef962729",
+      "classification": "rc11-reconstructed-draft",
+      "authority": "design-draft-not-approved",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Reconstructed UI families and template references; design draft, not approved.",
+      "used_in": [
+        "docs/05-ui/ui-and-ux-standards.md",
+        "docs/08-analysis/historical-and-superseded-material.md"
+      ]
+    },
+    {
+      "id": "SRC-044",
+      "path": "rc11-final/Verification_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 26741,
+      "sha256": "2a2eda1ffddbba3206c3550f84f5ed4e5f577f868bb3f4a416582747840151d0",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "RC11 documentation verification and control history; historical evidence only, not release or acceptance evidence.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-045",
+      "path": "rc11-final/Version_Design_RC11.json",
+      "group": "rc11-final",
+      "kind": "json",
+      "bytes": 1545,
+      "sha256": "0b42d37a04a77bad41a4bed01bd296c5b83dc10ef666794a742dc3d9272030bc",
+      "classification": "rc11-reconstructed-draft",
+      "authority": "design-draft-not-approved",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Reconstructed version/template/security gate metadata, including the UI template pin and banned dependencies; draft reference.",
+      "used_in": [
+        "docs/05-ui/ui-and-ux-standards.md",
+        "docs/06-operations/delivery-gates-and-evidence.md",
+        "docs/08-analysis/historical-and-superseded-material.md"
+      ]
+    },
+    {
+      "id": "SRC-046",
+      "path": "rc11-final/ZeeNet_Analysis_Agents_FA.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 8049,
+      "sha256": "d3e5badcf5070bc15d0f7e6cb87a96e688f96229d301f5288274c1b124f2e290",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Legacy four-role analysis-agent guide and response format; historical team reference, not active agent definitions.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-047",
+      "path": "rc11-final/context-index.md",
+      "group": "rc11-final",
+      "kind": "markdown",
+      "bytes": 18338,
+      "sha256": "8084ea3a37422284ae932e02644ef75e46fb571874ab30176f6d7c744118d506",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Old low-token context and ADR lookup guide; provenance only.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-048",
+      "path": "rc11-final/dependency_graph.json",
+      "group": "rc11-final",
+      "kind": "json",
+      "bytes": 40773,
+      "sha256": "d29356aa9f3e9349aa28f31ce7d99be1a3551316bfbcf25b2cc0748ddfa87d0c",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Local documentation link graph, explicitly not Graphify; provenance only.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-049",
+      "path": "rc11-final/operation-index.json",
+      "group": "rc11-final",
+      "kind": "json",
+      "bytes": 53769,
+      "sha256": "16f673b3f46f6c623370ea81f6a6abbdf1cf432c283c96af9a3a8fe42a3c43ae",
+      "classification": "rc11-reconstructed-draft",
+      "authority": "design-draft-not-approved",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Index reconstructed from markdown operation descriptions; not original or approved.",
+      "used_in": [
+        "docs/02-architecture/data-and-integration.md",
+        "docs/08-analysis/historical-and-superseded-material.md"
+      ]
+    },
+    {
+      "id": "SRC-050",
+      "path": "rc11-final/source_manifest.json",
+      "group": "rc11-final",
+      "kind": "json",
+      "bytes": 43599,
+      "sha256": "6466d918180835c85d3b44d5b2165d49eaa60834a19972bc5016b919d31ad408",
+      "classification": "rc11-design-reference",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Recovered RC5-era source manifest, not the RC11 original; provenance only.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/06-operations/delivery-gates-and-evidence.md"
+      ]
+    },
+    {
+      "id": "SRC-051",
+      "path": "rc11-final/skills-design/backup-release-android-delivery/SKILL.md",
+      "group": "rc11-final/skills-design",
+      "kind": "markdown",
+      "bytes": 1186,
+      "sha256": "375671b89ae4108cf3cfad743fdd2fb845ebf3cb0efc4ecc98fbb8e61275e0f3",
+      "classification": "rc11-skill-design",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Design skill for backup, release, and Android delivery evidence; historical, not installed.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/00-governance/gaps-and-missing-items.md"
+      ]
+    },
+    {
+      "id": "SRC-052",
+      "path": "rc11-final/skills-design/capacitor-app-development/SKILL.md",
+      "group": "rc11-final/skills-design",
+      "kind": "markdown",
+      "bytes": 1091,
+      "sha256": "fb495d2f6177b2be545aac770ff138e3cbc347d6f6b38abb1b9eed23ab3e1059",
+      "classification": "rc11-skill-design",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Design skill for Capacitor-based mobile packaging; historical, not installed.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/00-governance/gaps-and-missing-items.md"
+      ]
+    },
+    {
+      "id": "SRC-053",
+      "path": "rc11-final/skills-design/dashboard-design/SKILL.md",
+      "group": "rc11-final/skills-design",
+      "kind": "markdown",
+      "bytes": 2480,
+      "sha256": "85cd5991647366e91891a2958fab45fc1ab5fae4b2ee4fd8b2073a36d2302202",
+      "classification": "rc11-skill-design",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Design skill for dashboard layout and components; historical reference for UI, not installed.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/00-governance/gaps-and-missing-items.md"
+      ]
+    },
+    {
+      "id": "SRC-054",
+      "path": "rc11-final/skills-design/django-expert/SKILL.md",
+      "group": "rc11-final/skills-design",
+      "kind": "markdown",
+      "bytes": 1070,
+      "sha256": "baf75ef7c582fe280a5582c8d2824aa608c906f2f3f0fab1f674b8a893fa0655",
+      "classification": "rc11-skill-design",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Design skill for Django expertise; framework-specific and superseded by the Laravel V5 runtime; historical only.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/00-governance/gaps-and-missing-items.md",
+        "docs/05-ui/ui-and-ux-standards.md"
+      ]
+    },
+    {
+      "id": "SRC-055",
+      "path": "rc11-final/skills-design/django-safe-migration/SKILL.md",
+      "group": "rc11-final/skills-design",
+      "kind": "markdown",
+      "bytes": 1026,
+      "sha256": "45b4b30feed6d2f132942376f57441e0873db38a81308978033249c892f8cdb8",
+      "classification": "rc11-skill-design",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Design skill for safe Django migrations; framework-specific and superseded; historical only.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/00-governance/gaps-and-missing-items.md"
+      ]
+    },
+    {
+      "id": "SRC-056",
+      "path": "rc11-final/skills-design/fa-rtl-jalali/SKILL.md",
+      "group": "rc11-final/skills-design",
+      "kind": "markdown",
+      "bytes": 2220,
+      "sha256": "ab5a93c4b848c84d0ddf47e85f30758495b829568dc9587104d773ef3f343c83",
+      "classification": "rc11-skill-design",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Design skill for Persian RTL, Jalali dates, and related UI conventions; historical reference, not installed.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/00-governance/gaps-and-missing-items.md"
+      ]
+    },
+    {
+      "id": "SRC-057",
+      "path": "rc11-final/skills-design/financial-ledger-refunds/SKILL.md",
+      "group": "rc11-final/skills-design",
+      "kind": "markdown",
+      "bytes": 2075,
+      "sha256": "9718af869a99002f36e136be49252643cc604dfe03a1ff016e029ff0620a15f3",
+      "classification": "rc11-skill-design",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Design skill for financial ledger and refund integrity; historical reference, not installed.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/00-governance/gaps-and-missing-items.md"
+      ]
+    },
+    {
+      "id": "SRC-058",
+      "path": "rc11-final/skills-design/mobile-first-shadcn/SKILL.md",
+      "group": "rc11-final/skills-design",
+      "kind": "markdown",
+      "bytes": 2435,
+      "sha256": "87d8dfe0a1ed8ef83e818e8b0980341477b62b5293a53d2234b2e1a098651850",
+      "classification": "rc11-skill-design",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Design skill for mobile-first shadcn/ui patterns; historical reference, not installed.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/00-governance/gaps-and-missing-items.md"
+      ]
+    },
+    {
+      "id": "SRC-059",
+      "path": "rc11-final/skills-design/mobile-scroll-table/SKILL.md",
+      "group": "rc11-final/skills-design",
+      "kind": "markdown",
+      "bytes": 2431,
+      "sha256": "380d5a7f8dc050e242ba25322ca159fc87411b24f16b17fb6d61a61ebcd56a98",
+      "classification": "rc11-skill-design",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Design skill for mobile table scrolling and single-line rows; historical reference, not installed.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/00-governance/gaps-and-missing-items.md"
+      ]
+    },
+    {
+      "id": "SRC-060",
+      "path": "rc11-final/skills-design/postgres-best-practices/SKILL.md",
+      "group": "rc11-final/skills-design",
+      "kind": "markdown",
+      "bytes": 1044,
+      "sha256": "461e6656a6eeb9a1f9a1493f0cac338842ebcc88e1febfaa2d78c103852cc3d6",
+      "classification": "rc11-skill-design",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Design skill for PostgreSQL modeling, constraints, and queries; historical reference, not installed.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/00-governance/gaps-and-missing-items.md"
+      ]
+    },
+    {
+      "id": "SRC-061",
+      "path": "rc11-final/skills-design/react-best-practices/SKILL.md",
+      "group": "rc11-final/skills-design",
+      "kind": "markdown",
+      "bytes": 1474,
+      "sha256": "3fe1f40f779b26b2480b3252f39b01c7f42c7d93647bcaf740cb206cff2a68de",
+      "classification": "rc11-skill-design",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Design skill for React engineering practices; historical reference, not installed.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/00-governance/gaps-and-missing-items.md"
+      ]
+    },
+    {
+      "id": "SRC-062",
+      "path": "rc11-final/skills-design/safe-queue-retry/SKILL.md",
+      "group": "rc11-final/skills-design",
+      "kind": "markdown",
+      "bytes": 1109,
+      "sha256": "91c95ab149d385b82e3423a5530a18c0c5e867c1a17acb18247d63d9fe140944",
+      "classification": "rc11-skill-design",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Design skill for safe queue/outbox/retry behavior; historical reference, not installed.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/00-governance/gaps-and-missing-items.md"
+      ]
+    },
+    {
+      "id": "SRC-063",
+      "path": "rc11-final/skills-design/sms-lines-and-inbox-acl/SKILL.md",
+      "group": "rc11-final/skills-design",
+      "kind": "markdown",
+      "bytes": 1189,
+      "sha256": "e8063efe92150f74e03973bee269856d6ddbcff23fb361e3ae1b181d02211c86",
+      "classification": "rc11-skill-design",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Design skill for SMS line assignment and inbox ACL; historical reference, not installed.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/00-governance/gaps-and-missing-items.md"
+      ]
+    },
+    {
+      "id": "SRC-064",
+      "path": "rc11-final/skills-design/sms-monitoring-core/SKILL.md",
+      "group": "rc11-final/skills-design",
+      "kind": "markdown",
+      "bytes": 1085,
+      "sha256": "974d296844d2479fbb292c3bbfe1c57b33778d82a134a4b25999e7b289733da2",
+      "classification": "rc11-skill-design",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Design skill for SMS monitoring, reconciliation, and incidents; historical reference, not installed.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/00-governance/gaps-and-missing-items.md"
+      ]
+    },
+    {
+      "id": "SRC-065",
+      "path": "rc11-final/skills-design/sms-pricing-and-legislative-fee/SKILL.md",
+      "group": "rc11-final/skills-design",
+      "kind": "markdown",
+      "bytes": 1062,
+      "sha256": "d7ab2a69c17f1c50f8dff2c818739169141aad68ef1fd2a4f9e5e8d1eb20af53",
+      "classification": "rc11-skill-design",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Design skill for SMS pricing, fees, and versioning; historical reference, not installed.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/00-governance/gaps-and-missing-items.md"
+      ]
+    },
+    {
+      "id": "SRC-066",
+      "path": "rc11-final/skills-design/sms-provider-adapters/SKILL.md",
+      "group": "rc11-final/skills-design",
+      "kind": "markdown",
+      "bytes": 1081,
+      "sha256": "14db90ed686f2b2670b1acc484ae321329cb28d21d53989cbb8742265de9647e",
+      "classification": "rc11-skill-design",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Design skill for SMS provider adapters and capability checks; historical reference, not installed.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/00-governance/gaps-and-missing-items.md"
+      ]
+    },
+    {
+      "id": "SRC-067",
+      "path": "rc11-final/skills-design/ui-ux-pro-max/SKILL.md",
+      "group": "rc11-final/skills-design",
+      "kind": "markdown",
+      "bytes": 2500,
+      "sha256": "e86fdf862435072b1cd27e11384770bea5fcde93ce30a2f846156560d4719429",
+      "classification": "rc11-skill-design",
+      "authority": "historical-only",
+      "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
+      "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
+      "summary": "Design skill reference for the UI/UX Pro Max resource; historical reference, not installed.",
+      "used_in": [
+        "docs/08-analysis/historical-and-superseded-material.md",
+        "docs/00-governance/gaps-and-missing-items.md"
+      ]
+    }
+  ]
+}

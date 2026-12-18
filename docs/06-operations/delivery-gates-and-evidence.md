@@ -1,0 +1,108 @@
+# Delivery Gates and Evidence
+
+## Purpose and authority
+
+This document is the canonical control sheet for hard gates, acceptance evidence, team execution rules, and non-claims. It governs how a plan row may move from `pending` to `accepted`. A plan row is not accepted because a document exists, a tool ran once, or an agent claims success.
+
+**Primary sources:** `owner-decisions/DECISIONS.md`, `owner-decisions/EXEC-02.md`, `owner-decisions/docs_addendum/09_Template_First_FA.md`, `owner-decisions/docs_addendum/Graphify_FA.md`, `v5-kit/OpenCode_Rebuild_FA.txt`, `v5-kit/PLAN.json`, `v5-kit/REBUILD_FA.md`.
+
+Historical provenance sources (not active evidence or instructions): `rc11-final/Architecture_FA.md`, `Audit_Register_FA.md`, `CHANGELOG_FA.md`, `Change_Diff_FA.md`, `Data_Model_ERD_FA.md`, `Delivery_Verification_RC11.json`, `Double_Audit_Evidence_RC11.json`, `Execution_Roadmap_FA.md`, `Handoff_FA.md`, `INDEX_FA.md`, `OpenAPI_Design_RC8.json`, `Operation_Review_RC10.json`, `PROJECT_STATE.md`, `Quality_Gates_FA.md`, `README.md`, `Recovery_Design_RC11.json`, `START_HERE_FA.md`, `Verification_FA.md`, `Version_Design_RC11.json`, `ZeeNet_Analysis_Agents_FA.md`, `context-index.md`, `dependency_graph.json`, `source_manifest.json`. None of these proves V5 readiness; see [historical and superseded material](../08-analysis/historical-and-superseded-material.md).
+
+## Current baseline status (2026-12-18)
+
+| Item | Status |
+|---|---|
+| Plan generation | `laravel-docker-vps-01` (`zeenet-plan-v5`) |
+| Total rows / accepted / pending | `118` / `0` / `118` |
+| Active phase | `P0` |
+| P0-01 | **Pending** — this refined documentation baseline is draft evidence only |
+| D6 | Unresolved; reconstructed contract remains `release-ready=false` |
+| D7 Graphify | Not installed/run/evidenced; mandatory before product code |
+| UI-BASE-01 template provenance | Pending (P0-17); no seed/UI work yet |
+| Host VPS / second-device evidence | Unavailable (P0-12..P0-16, P0-18) |
+| Private-before-P4 transition | Not executed/evidenced; repo currently public with refined-only guardrail |
+| Docker services/product code/Laravel/agents | Not created/installed in this baseline |
+
+## Acceptance model and status vocabulary
+
+- **Statuses:** only `pending`, `working`, `blocked`, `accepted` for plan rows. The machine gate is authoritative for counts and checkmarks; percentages are calculated only from accepted rows.
+- **Single sources:** `PLAN.json` is the authoritative plan; new state lives under `.zeenet/state/`; generated HTML/Markdown/brief derive from that source. Do not edit status in presentation docs.
+- **Stable identity:** each row keeps a stable ID/generation key. Legacy ticks, receipts, IDs, scores, screenshots, or test counts never carry into V5.
+- **Acceptance definition:** a row may be accepted only when its required evidence exists for the exact revision, matches the required hash/log/artifact, and has an independent reviewer/supervisor/governance vote recorded through the machine gate. The author cannot approve their own work. All prior rows and the phase gate must be accepted before the next phase starts.
+- **No fake marks:** never pre-tick, copy old receipts, claim a command works before it is built/tested, or present a plan row as accepted from documentation alone.
+- **Four-line reporting:** every status update uses **Result / Evidence / Blocker / Next step**, including result, SHA or evidence reference, blocker, and next step.
+- **Historical evidence reset:** all old RC11 evidence, checkmarks, scores, receipts, reconstructed operation/catalog approvals, and verification artifacts are historical only. New generation begins at 118 pending / 0 accepted.
+
+## Hard gates
+
+### D6 — commercial and API contract
+
+- The reconstructed OpenAPI/catalog has 159 historical operations; **all are `release-ready=false`**, not the original contract, not approved, and not a license to implement. D6 remains unresolved (G-02).
+- Commercial implementation from P3 onward and any provider operation require owner resolution per operation (or approved contract set), a real provider catalog/capability contract, and independent D6 evidence. Proposed historical operation/table names are not final.
+- Provider numeric delivery mapping, contract groups, refund policy data, tariffs, plans, and entitlements must be approved before live/financial use. Base commercial values are archive-only; exact rates are configured securely, never copied to public docs.
+
+### D7 — Graphify gate (mandatory before product code)
+
+**Status:** `graphifyy` `0.9.118` is only a **candidate**. No Graphify install, run, report, or benchmark exists yet (G-03). D7 is a hard gate before product code (including P1-02..P1-04 and later implementation); missing tool/approval/evidence blocks that part and cannot be waived by starting code anyway.
+
+**Installation and privacy rules:**
+
+- Owner approves the exact Python distribution version, license, upstream commit, and wheel hash. No floating version, automatic installer, or unapproved package source.
+- Use an offline locked wheelhouse outside Git with hashes; isolated virtual environment; install with `--no-index --only-binary=:all: --require-hashes`; record `pip show graphifyy`, `--help`, and `python -B tools/graph_check.py --fingerprint`.
+- Run local-only. Inputs are reviewed source copies/public guides with real data, secrets, env files, logs, KYC, backups, and user data stripped. No external models or external transfer are permitted for Graphify evidence. Raw inputs/outputs/cache/log stay local.
+- Fingerprint covers only `SCOPES`/`TYPES` text files normalized to LF and excludes evidence/handoff/graph outputs.
+
+**Acceptance evidence GF-01..GF-05:**
+
+| ID | Evidence required |
+|---|---|
+| GF-01 | Approved version/license/upstream hash verified; isolated offline install with hash-checked wheelhouse; small 2-file graph built and queried through the real CLI |
+| GF-02 | For a current-state task, record search/explain path, commit/time, referenced sections, 1-3 relevant skills, and assessed impact on data/API/UI/ACL |
+| GF-03 | Evidence that sensitive data was stripped from input, output, cache, and logs and that no external transfer occurred |
+| GF-04 | Stale graph rejected after a test file change; refreshed graph matches the new path; record relation diffs, critical-path tests, and pre-merge control result |
+| GF-05 | A second member with no prior conversation compares 17 skills and six exercises `H01-H06` on the same model/tokenizer with and without the graph; record correctness, indexing cost, and per-run usage separately |
+
+**Exercises `H01-H06`:** duplicate refund; response interruption after send; permission revocation; 320 px table; recovery after debit; inbox file.
+
+**Required report and local artifacts:**
+
+- Create `.zeenet/reports/Graphify.json` **only after** a real run passes its tests. Required fields: `package="graphifyy"`, semver `version`, 40-hex `upstream_commit`, `license`, full `wheel_sha256`, `backend="local"`, full main `revision`, ISO-8601 `at` with timezone, boolean `real`, `scope_sha256` from the fingerprint, `checks` object for GF-01..GF-05 each with `passed` and `evidence_sha256`, and `benchmark` containing `model`, `tokenizer`, `cold_handoff`, `index_tokens`, and `tasks` H01..H06 each with `on` and `off` records (`input`, `output`, `cached` counted as part of input, `correct`).
+- P1-02..P1-04 receipts require `facts.graph_sha256` equal to the LF/UTF-8-no-BOM hash of `.zeenet/reports/Graphify.json` computed with `tools.zn_checklist.digest('.zeenet/reports/Graphify.json')`.
+- Each member builds their own graph under `.zeenet/local/graphify/`: `graph.json` (nodes/links or edges with `id`/`source`/`target`) and `run.json` (`version`, `revision`, `report_sha256`, `scope_sha256`, `cli_sha256`, `graph_sha256`, computed from exact executable/graph bytes). Booleans `real`, `smoke`, `query`, `privacy` may be true only for real results.
+- No fake/default evidence before tests pass. Refresh fingerprint/graph/query/`run.json` after any material change and after a tool update.
+- `python -B tools/graph_check.py` exits nonzero when blocked; local check validates only structure/hashes/receipts. An independent reviewer must verify attribution, raw file evidence, actual CLI output, and benchmark correctness. If Graphify/second device is unavailable, mark that part blocked and continue independent work in the same phase without skipping/overriding.
+
+### UI-BASE-01 — template provenance and UI evidence gate
+
+- **Pinned source:** `satnaing/shadcn-admin` v2.2.1 commit `0217f8cb73af66f3cbf4141d5e0d00e1c5c30434`. Actual upstream app source must be preserved; no parallel shell, lookalike, screenshot shell, or reimplementation. Banned direct/transitive versions: `vite 7.1.11`, `vite 7.3.7`, `axios 1.12.2`.
+- **P0-17 only** verifies commit/tree/license provenance using a local Git repo/approved mirror and `tools/zn_template.py inspect`; non-matching source aborts UI work. **Seeding is P1** and requires `web/` absent/no prior seed proof, `seed`, empty initial diff check, and `.zeenet/template/base.json`; existing valid work must be preserved and ported carefully, never blind-merged or manually receipted.
+- **Evidence chain:** capture actual upstream reference before changes; six real PNGs at `.zeenet/local/ui/` (`original-desktop.png`, `original-mobile.png`, `rtl-desktop.png`, `rtl-mobile.png`, `result-desktop.png`, `result-mobile.png`; desktop 1440×900, mobile 390×844, pixel ratio 1); raw images never enter Git/host/external messages. Run `diff` then `draft`, fill real `.zeenet/template/review.draft.json` fields (`commit`, `web_digest`, `delta`, `screenshots`, per-file changes, `components` for layout/header/sidebar/dashboard/table/theme/ui with actual `used_by`, reason/scope), and write a Markdown evidence report with full `web_digest`, build output, import chain, browser result, diff table, tests, exceptions, and two-role review.
+- **Independent review:** QA and police PASS votes must be genuine and independent; move the approved draft to `.zeenet/template/review.json`. Verify with `python tools/zn_template.py verify` and `verify --local`; source changes invalidate prior reports. Show `index.html` -> React root/router -> authenticated layout -> active components, and run the Header no-op marker control to observe it in the active DOM before removing the marker. Details are in [UI and UX standards](../05-ui/ui-and-ux-standards.md).
+- **Limits:** the marker control alone does not prove visual correctness, execution chain, reviewer honesty, image validity, package security, or server performance. QA must show real source running in the user-visible page before release; independent build host consumes the same digest/evidence.
+
+### Host, staging, backup, and production gates
+
+- **P0-12..P0-16:** real VPS is required for support Linux, Docker/Compose, restricted non-root SSH, firewall, valid TLS, measured resources, staging deployment, versioned health, real restore/fault test, and image rollback. VPS unavailable = **blocked**, not skipped or simulated (G-04). P0-10's "latest verified test version" card must remain **Unknown** until a real deployment is observed; no fake version.
+- **Deployment:** immutable image/asset digests from a fixed commit, CI tests/scans/locks, staging only after test receipt and release authorization; deploy permission separate from author permission; minimal runner access; VPS gets only runtime image/files/volumes (no dev deps, secrets, agent tools). Pre-built change target ≤3 minutes is an aim, not a guarantee.
+- **Backup/recovery:** encrypted off-VPS backups, real restore test, reconcile ledger/outbox; no automatic DB rollback; Redis never authoritative. Proposed RPO/RTO are not approved (G-11, G-13).
+- **Production P11:** only after explicit written owner authorization for the exact release/destination, pre-release backup/restore check, manual deployment, external health verification, monitoring, and runbook handoff. Tests/CI never connect to production. No real sends or payments without specific authorization.
+- **Real data/payment/SMS:** out of scope until separate written authorization; D6/provider contract/legal gates must be satisfied. Simulators do not replace real acceptance tests where real external validation is required.
+
+### Repository visibility gate
+
+- Current status is **public** for refined public-safe material only. The repository **must become private before P4** under `EXEC-02`/`09_Template_First_FA`. Before P4, execute and evidence the [private-before-P4 checklist](../00-governance/repository-visibility.md); public visibility does not relax the guardrail (C-02, G-15). Raw private docs, exact prices/gift values/costs/margins, secrets, real data, raw screenshots, backups, and local volumes are forbidden in Git.
+
+## Team, Git, and watch rules
+
+- Re-define ten roles from scratch for V5: `zn-conductor` (workflow/delivery), `zn-context-optimizer` (complex context/token budget only), `zn-analyst` (minimal research/dependencies/technical prompt/ADR), `zn-product-manager` (contracts/acceptance criteria), `zn-backend` (Laravel/DB/engine), `zn-frontend` (template only), `zn-frontend-qa` (UI), `zn-api-qa` (API/contract/performance), `zn-devops` (Docker/VPS/CI/Git), `zn-governance` (independent security/rules review). Reports, checklists, scores, sync, and deterministic work use Python/Git, not another agent. Do not create/install agent definitions in P0-01.
+- Start each step with a brief: completed/active/remaining phases and step IDs. No repeated role calls without a delta. Only one independent relevant reviewer plus governance at security/acceptance boundaries; the author never reviews their own work.
+- **Single writer lease:** records person/device/expiry and is renewable; other members are viewers while active. End of shift: final SHA equals `origin/main`, brief note, stop watcher, release lease.
+- **Git safety:** shared `main` is the reference; fetch before starting, fast-forward only, clean worktree; no force-push, destructive reset, auto-stash, or deletion; stop on conflict. Git safety cannot rely only on an app lock: real push restrictions, member training, and CI checks are required.
+- **Single watcher:** one watcher per active writer; 15-second debounce after edits settle; run affected lint/tests, produce receipt, commit/push valid changes. Test failure or change during build blocks publication. Push alone is not deployment.
+- **Starter tooling:** build/validate `start`, `sync`, `brief`, `whoami`, `check`, `finish` with real tests on Desktop/CLI/OpenCode/Claude/Codex. Do not claim command functionality before it is built. New users always start from the new root `README.md`.
+
+## Validation and non-claims for this baseline
+
+- P0-01 required evidence: baseline SHA and recoverable archive reference; requirement list and per-source mapping; no deletion of private data. This baseline provides draft refinements with archive-relative citations/hashes; P0-01 remains **pending** until independent review and supervisor/governance approval.
+- No Docker services were created in this baseline. The separately authorized Docker purge was verified externally (Engine/Compose health, zero images/containers/volumes/build cache) and is not product/deployment evidence.
+- D6, D7, UI-BASE-01, host/VPS, second device, private-before-P4, production authorization, legal/accounting, and independent acceptance remain open/blocked where applicable. See [gaps and missing items](../00-governance/gaps-and-missing-items.md) and [V5 plan](../07-plan/v5-rebuild-plan.md).

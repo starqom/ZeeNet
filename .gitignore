@@ -1,0 +1,144 @@
+# ---------------------------------------------------------------------------
+# ZeeNet V5 - public repository hygiene
+# Track source, refined docs, lockfiles and reviewed config templates only.
+# Never commit secrets, live data, local runtime state or generated artifacts.
+# Lockfiles (composer.lock, package manager locks) are intentionally tracked.
+# ---------------------------------------------------------------------------
+
+# Environment files and local secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.ppk
+id_rsa
+id_ed25519
+id_ecdsa
+id_dsa
+auth.json
+secrets/
+.secrets/
+credentials/
+*.secret
+*.secrets
+
+# Local ZeeNet workspace state: raw screenshots, local graphs and temp files
+.zeenet/local/
+.zeenet/tmp/
+.zeenet/cache/
+
+# PHP / Laravel / Composer generated state
+/vendor/
+/bootstrap/cache/*.php
+!/bootstrap/cache/.gitignore
+/storage/*.key
+/storage/logs/*
+!/storage/logs/.gitignore
+/storage/framework/cache/data/*
+!/storage/framework/cache/data/.gitignore
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitignore
+/storage/framework/views/*
+!/storage/framework/views/.gitignore
+/storage/app/private/*
+!/storage/app/private/.gitignore
+/storage/app/public/*
+!/storage/app/public/.gitignore
+/public/storage
+/public/hot
+/public/build/
+composer.phar
+.phpunit.result.cache
+.phpunit.cache/
+*.sqlite
+*.sqlite-journal
+*.sqlite3
+*.sqlite3-journal
+
+# Node / front-end dependencies and generated output
+node_modules/
+/web/node_modules/
+/web/dist/
+/web/build/
+/web/.vite/
+/web/coverage/
+/web/playwright-report/
+/web/test-results/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+
+# Python team tooling only (not a product runtime)
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Docker / local service state
+docker-compose.override.yml
+docker-compose.override.yaml
+compose.override.yml
+compose.override.yaml
+.docker/
+docker-data/
+volumes/
+.volumes/
+pgdata/
+postgres-data/
+mysql-data/
+mariadb-data/
+redis-data/
+mongo-data/
+minio-data/
+*.pid
+*.sock
+
+# Local databases, exports, uploads and backups
+*.sql
+*.sql.gz
+*.dump
+*.bak
+backups/
+exports/
+storage-exports/
+uploads/
+private-files/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+
+# Logs and temporary caches
+*.log
+*.tmp
+*.temp
+tmp/
+temp/
+.cache/
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+*.lcov
+
+# IDE / OS noise
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,94 @@
+# ZeeNet V5 Documentation Map
+
+This is the proposed documentation structure for the public, refined ZeeNet V5 baseline. It separates current requirements and architecture from historical material, keeps decisions traceable to archive-relative sources, and gives each topic a single canonical home.
+
+## Proposed structure
+
+```text
+.
+├── .gitignore
+├── README.md
+└── docs/
+    ├── README.md
+    ├── 00-governance/
+    │   ├── authority-and-change-control.md
+    │   ├── repository-visibility.md
+    │   ├── source-register.md
+    │   ├── source-register.json
+    │   ├── conflicts-register.md
+    │   └── gaps-and-missing-items.md
+    ├── 01-requirements/
+    │   ├── business-requirements.md
+    │   ├── security-and-access-requirements.md
+    │   └── non-functional-requirements.md
+    ├── 02-architecture/
+    │   ├── v5-architecture.md
+    │   ├── data-and-integration.md
+    │   └── security-and-privacy.md
+    ├── 03-finance/
+    │   ├── wallet-and-billing.md
+    │   └── refunds-and-settlement.md
+    ├── 04-sms-engine/
+    │   ├── sms-engine-contract.md
+    │   ├── campaign-and-messaging-rules.md
+    │   └── inbox-and-monitoring.md
+    ├── 05-ui/
+    │   └── ui-and-ux-standards.md
+    ├── 06-operations/
+    │   ├── capacity-and-performance.md
+    │   └── delivery-gates-and-evidence.md
+    ├── 07-plan/
+    │   ├── v5-rebuild-plan.md
+    │   ├── plan-status.json
+    │   └── p0-01-execution-report.md
+    └── 08-analysis/
+        ├── requirements-extraction-matrix.md
+        └── historical-and-superseded-material.md
+```
+
+## Document ownership and purpose
+
+| Path | Purpose |
+|---|---|
+| `README.md` | Repository entry point, current status, guardrails, non-claims |
+| `docs/README.md` | This map, reading order, and structure rationale |
+| `00-governance/authority-and-change-control.md` | Source precedence, status vocabulary, change and acceptance rules |
+| `00-governance/repository-visibility.md` | Public/private status, private-before-P4 guardrail, publishable vs forbidden material |
+| `00-governance/source-register.md` | Human-readable classification of all 67 sources, archive integrity summary |
+| `00-governance/source-register.json` | Machine-readable source inventory with hashes, classes, authority, disposition |
+| `00-governance/conflicts-register.md` | Older/current conflicts and how each is resolved or still open |
+| `00-governance/gaps-and-missing-items.md` | Missing `AGENTS.md`, missing evidence, open owner/architecture inputs |
+| `01-requirements/business-requirements.md` | Current product model, roles, journeys, contacts, recipients, providers, campaigns |
+| `01-requirements/security-and-access-requirements.md` | Identity, OTP/2FA, authorization, sensitive data, files/exports, threat controls |
+| `01-requirements/non-functional-requirements.md` | Reliability, performance, recoverability, observability, localization, engineering quality |
+| `02-architecture/v5-architecture.md` | Active target architecture vs historical runtime, deployment and environment boundaries |
+| `02-architecture/data-and-integration.md` | Module/entity ownership, data rules, durable messaging, API/report/export boundaries |
+| `02-architecture/security-and-privacy.md` | Trust boundaries, data classification, secret/PII handling, privacy architecture |
+| `03-finance/wallet-and-billing.md` | IRR integer policy, wallet, top-up/tax, panel purchase, gifts, pricing snapshots, invoices |
+| `03-finance/refunds-and-settlement.md` | Reservation/release/settlement lifecycle, billable statuses, refund destination, aggregated refund row |
+| `04-sms-engine/sms-engine-contract.md` | Replaceable engine boundary, ownership, queue/lease/idempotency, adapter contract |
+| `04-sms-engine/campaign-and-messaging-rules.md` | Campaign limits, recipient rules, scheduling, segmentation boundary, polling, reporting |
+| `04-sms-engine/inbox-and-monitoring.md` | Inbound inbox ACL, monitoring domains, incident handling, reports/exports |
+| `05-ui/ui-and-ux-standards.md` | Template pin, Iranian RTL/Jalali/rial UI rules, tables, cards, modal, privacy projection |
+| `06-operations/capacity-and-performance.md` | Capacity target, experiments, metrics, stop conditions, host constraints |
+| `06-operations/delivery-gates-and-evidence.md` | D6/D7/UI-BASE-01 gates, host blocks, acceptance and four-line reporting rules |
+| `07-plan/v5-rebuild-plan.md` | Refined V5 plan summary, phase counts, P0 queue, privacy status |
+| `07-plan/plan-status.json` | Machine-readable sanitized plan snapshot: 118 pending, 0 accepted, public with guardrail |
+| `07-plan/p0-01-execution-report.md` | Scope, evidence, non-claims, four-line report for this documentation baseline |
+| `08-analysis/requirements-extraction-matrix.md` | Traceability from source documents to refined requirement topics |
+| `08-analysis/historical-and-superseded-material.md` | What is historical only and must not guide active implementation |
+
+## Reading order
+
+- **New contributor:** root `README.md` -> authority -> repository visibility -> business requirements -> V5 architecture -> plan status.
+- **Before implementation:** `delivery-gates-and-evidence.md` -> `conflicts-register.md` -> `gaps-and-missing-items.md` -> domain-specific requirement and architecture docs.
+- **Before touching money or sending:** financial docs -> SMS engine docs -> security requirements -> architecture security/privacy.
+- **Before UI work:** UI standards -> template pin and evidence rules in delivery gates.
+- **Audit/provenance:** source register -> requirements extraction matrix -> historical material.
+
+## Structure rationale
+
+- **One topic, one canonical doc.** Requirements state the obligation; architecture/domain docs explain boundaries and constraints; analysis docs trace provenance.
+- **Current vs historical is explicit.** Superseded RC11 material is not mixed silently into active rules; conflicts are resolved in the register.
+- **Public-safe by construction.** Raw private sources, exact commercial values, gift amounts, secrets, and personal data stay out of Git. Reader-facing values are symbolic or rule-based, not copies of archive rate tables.
+- **Plan status is read-only here.** This tree records the baseline; it does not claim acceptance or mutate `PLAN.json` statuses.
