@@ -24,7 +24,7 @@ Architecture authority order: current owner decisions, then `v5-kit/REBUILD_FA.m
 
 ## Compose service topology
 
-The target Compose stack is composed of these logical services (names are design roles, not yet implemented files):
+The target Compose stack is composed of these logical services. P0-04 provides only the minimal infrastructure baseline for `nginx`, `app` (PHP-FPM runtime), `postgres`, and `redis`; worker/engine services and the Laravel product stack remain later work:
 
 | Service | Role | Key constraints |
 |---|---|---|
@@ -39,7 +39,7 @@ The target Compose stack is composed of these logical services (names are design
 | optional test profile | k6/metrics or load tools | Separate profile; not mandatory overhead on small dev/VPS environments |
 | optional monitoring | Prometheus/Grafana or equivalent | Added only when needed or on a separate environment; not a default burden on small dev/VPS |
 
-`app` and worker services may share a built image where practical, but must run as separate processes/containers with independent resource limits. PostgreSQL and Redis must never be published publicly. Starting/smoke-testing this stack belongs to P0-04 and later, not this baseline.
+`app` and worker services may share a built image where practical, but must run as separate processes/containers with independent resource limits. PostgreSQL and Redis must never be published publicly. P0-04 now provides the minimal four-service Compose baseline under `infra/`; the full Laravel application stack, separate worker services, and deployment remain later rows and gates.
 
 ## Modular monolith boundaries
 
@@ -113,7 +113,7 @@ Deployment rules:
 
 ## Constraints and non-goals for the current phase
 
-- **P0 scope:** this baseline documents architecture; it must not install Laravel, create Compose services, build agents, write product code, seed the template, or call providers. P1 starts only after the full P0 gate is accepted.
+- **P0 scope:** P0 does not authorize Laravel installation, product code, agent builds, template seeding, or provider calls; P1 starts only after the full P0 gate is accepted. P0-04 contributes only the minimal Docker Compose infrastructure baseline under `infra/`.
 - **Gates:** D6 commercial contracts remain `release-ready=false`; D7 Graphify must be run with real evidence before product code; UI-BASE-01 template provenance is pending; host/VPS and second-device evidence are unavailable (G-02, G-03, G-04, G-05).
 - **Historical stack:** Django/DRF, cPanel, Passenger, FTPS, old cron runner, old hosting profiles, and historical runtime documentation are not part of the active architecture. No connections to the old host are authorized.
 - **Private-before-P4:** before P4 the repository must be made private with access/history review evidenced (G-15).

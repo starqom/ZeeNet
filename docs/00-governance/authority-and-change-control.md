@@ -25,13 +25,13 @@ If a newer explicit owner decision conflicts with the V5 plan or an RC11 rule, t
 - **Superseded / historical:** kept for provenance and audit only; do not implement as active behavior.
 - **Reconstructed draft:** rebuilt artifact with no approval or release authority. RC11 reconstructed OpenAPI/catalogs remain `release-ready=false`.
 - **Open:** undecided or conflicting; must be resolved by the named owner before dependent work.
-- **Pending / accepted:** plan-row statuses only. Of 118 rows, `P0-01`, `P0-02`, and `P0-03` are currently accepted with evidence receipts and 115 rows are `pending`. `accepted` requires required evidence and independent review/supervisor approval.
+- **Pending / accepted:** plan-row statuses only. Of 118 rows, `P0-01`, `P0-02`, `P0-03`, and `P0-04` are currently accepted with evidence receipts and 114 rows are `pending`. `accepted` requires required evidence and independent review/supervisor approval.
 
 ## What the V5 baseline changed
 
 - The active runtime is **Laravel 13.x / PHP >= 8.3 with PHP-FPM and Nginx first, PostgreSQL, Redis, Docker Compose on a VPS, modular monolith**. Django/DRF, cPanel/Passenger, and related runtime instructions are historical.
 - The SMS engine is a **replaceable, language-neutral contract**. Rust is a future option only, not part of the current phase.
-- Plan generation is `laravel-docker-vps-01`: generation began at 118 pending rows / 0 accepted, and no legacy receipt counts toward acceptance. Evidence-backed acceptance is tracked in `plan-status.json`; P0-01, P0-02, and P0-03 are accepted and 115 rows remain pending.
+- Plan generation is `laravel-docker-vps-01`: generation began at 118 pending rows / 0 accepted, and no legacy receipt counts toward acceptance. Evidence-backed acceptance is tracked in `plan-status.json`; P0-01, P0-02, P0-03, and P0-04 are accepted and 114 rows remain pending.
 - Repository visibility for V5 working status is now **public** by owner confirmation, with the guardrail that the repository must become **private before P4**. See [repository visibility](repository-visibility.md).
 - Older evidence, checkmarks, receipts, scores, operation approvals, and test claims remain historical only.
 
@@ -48,9 +48,10 @@ If a newer explicit owner decision conflicts with the V5 plan or an RC11 rule, t
 - **P0-01 is accepted** after independent review (initial verdict FAIL with defects, re-review PASS after fixes; receipt recorded 2026-12-18 in `plan-status.json`). Its documentation baseline is accepted evidence and creates no P1 authorization.
 - **P0-02 is accepted** in [ADR-0001](../02-architecture/adr-0001-v5-platform-architecture.md) after independent review PASS with no defects (receipt recorded 2026-12-18 in `plan-status.json`). Acceptance covers architecture documentation only; no P0-03 or P1 work was started in that change.
 - **P0-03 is accepted** after independent review (initial FAIL on four evidence defects, fixes applied, re-review PASS with no defects; receipt recorded 2026-12-18 in `plan-status.json` and report in [P0-03 execution report](../07-plan/p0-03-execution-report.md)). Acceptance covers environment/tooling validation only; it authorizes no P0-04, product code, or P1 work.
+- **P0-04 is accepted** after independent review (initial FAIL on native Linux secret-file readability plus non-blocking evidence observations, fixes applied, re-review PASS with no blocking defects; receipt recorded 2026-12-18 in `plan-status.json` and report in [P0-04 execution report](../07-plan/p0-04-execution-report.md)). Acceptance covers only the minimal Docker Compose infrastructure baseline under `infra/`; it authorizes no P0-05, Laravel/product code, or P1 work.
 - No plan row may be marked accepted without real evidence matching the row's required evidence field and an independent reviewer/supervisor approval.
 - All new evidence uses the V5 generation. Legacy receipts, screenshots, tests, ticks, or operation approvals are not reused.
-- The machine-readable gate is authoritative for counts; current counts are in `docs/07-plan/plan-status.json` (`118` total, `3` accepted, `115` pending).
+- The machine-readable gate is authoritative for counts; current counts are in `docs/07-plan/plan-status.json` (`118` total, `4` accepted, `114` pending).
 - Every status report follows the four-line form: **Result / Evidence / Blocker / Next step**, including result, SHA or evidence reference, blocker, and next step.
 - D6, D7, `UI-BASE-01`, host-dependent P0 rows, and private-before-P4 remain hard gates as detailed in [delivery gates and evidence](../06-operations/delivery-gates-and-evidence.md).
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-**P0-01 Accepted — independent review PASS recorded 2026-12-18.** The evidence receipt is stored in [`plan-status.json`](plan-status.json). P0-01 acceptance covers the public-safe documentation baseline only; it does not authorize P1 or product code. P0-02 ADR-0001 and P0-03 environment validation were separately accepted after independent review; see the [P0-03 execution report](p0-03-execution-report.md) and current counts in [`plan-status.json`](plan-status.json).
+**P0-01 Accepted — independent review PASS recorded 2026-12-18.** The evidence receipt is stored in [`plan-status.json`](plan-status.json). P0-01 acceptance covers the public-safe documentation baseline only; it does not authorize P1 or product code. P0-02 ADR-0001, P0-03 environment validation, and P0-04 minimal Docker Compose infrastructure were separately accepted after independent review; see the [P0-03 execution report](p0-03-execution-report.md), [P0-04 execution report](p0-04-execution-report.md), and current counts in [`plan-status.json`](plan-status.json).
 
 | Field | Value |
 |---|---|
@@ -10,7 +10,7 @@
 | Plan generation | `laravel-docker-vps-01` (`zeenet-plan-v5`) |
 | Baseline | `main` at `91b0b0d611809fd5fcb605e2150984a799510610` (P0-01 evidence baseline; later commits advance `main`); remote `https://github.com/starqom/ZeeNet.git` |
 | Report date | 2026-12-18 |
-| Plan counts | At P0-01/P0-02 close-out: `118` total / `2` accepted / `116` pending (P0-01 and P0-02 accepted); current counts in [`plan-status.json`](plan-status.json) are `3` accepted / `115` pending (P0-03 separately accepted) |
+| Plan counts | At P0-01/P0-02 close-out: `118` total / `2` accepted / `116` pending (P0-01 and P0-02 accepted); current counts in [`plan-status.json`](plan-status.json) are `4` accepted / `114` pending (P0-03 and P0-04 separately accepted) |
 | Repository visibility | **Public** now by owner decision, refined public-safe material only; **must become private before P4** |
 | Primary sources | `v5-kit/OpenCode_Rebuild_FA.txt` (P0-only execution brief), `v5-kit/PLAN.json` (authoritative plan) |
 
@@ -80,7 +80,7 @@
 
 ## Four-line report (P0-01/P0-02 close-out; historical)
 
-- **Result:** P0-01 public-safe documentation baseline and P0-02 platform architecture ADR were **accepted** after independent review (P0-01: initial FAIL, fixes, re-review PASS; P0-02: PASS with no defects). At that close-out `118` plan rows had `2` accepted / `116` pending; current counts are `3` accepted / `115` pending in [`plan-status.json`](plan-status.json) after the separate P0-03 acceptance. No product code or P1 work started.
-- **Evidence:** Baseline `91b0b0d611809fd5fcb605e2150984a799510610`; 67 archive sources hashed in `docs/00-governance/source-register.json` (57/57 present `SHA256SUMS.txt` entries match, `AGENTS.md` missing = G-01); accepted [ADR-0001](../02-architecture/adr-0001-v5-platform-architecture.md); `docs/08-analysis/requirements-extraction-matrix.md`; `docs/07-plan/plan-status.json` receipts; `.gitignore` 124/124 check cases pass; all relative links resolve; public-safety scans clean; independent reviews PASS. P0-03 evidence is recorded separately in the [P0-03 execution report](p0-03-execution-report.md).
-- **Blocker:** D6 unresolved (`release-ready=false`); D7 Graphify not installed/run; UI template provenance unverified; real VPS/host and second device unavailable (P0-12..P0-16, P0-18); private-before-P4 transition not executed/evidenced. At that close-out 116 rows remained pending; 115 now remain pending.
-- **Next step:** At that close-out P0-02 was complete and the next eligible row was P0-03 environment/tooling verification. P0-03 has since been accepted after independent review; P0-04 remains not started and is subject to separate owner authorization. Do not start product code or P1 work until the full P0 gate is accepted.
+- **Result:** P0-01 public-safe documentation baseline and P0-02 platform architecture ADR were **accepted** after independent review (P0-01: initial FAIL, fixes, re-review PASS; P0-02: PASS with no defects). At that close-out `118` plan rows had `2` accepted / `116` pending; current counts are `4` accepted / `114` pending in [`plan-status.json`](plan-status.json) after the separate P0-03 and P0-04 acceptances. No product code or P1 work started.
+- **Evidence:** Baseline `91b0b0d611809fd5fcb605e2150984a799510610`; 67 archive sources hashed in `docs/00-governance/source-register.json` (57/57 present `SHA256SUMS.txt` entries match, `AGENTS.md` missing = G-01); accepted [ADR-0001](../02-architecture/adr-0001-v5-platform-architecture.md); `docs/08-analysis/requirements-extraction-matrix.md`; `docs/07-plan/plan-status.json` receipts; `.gitignore` 124/124 check cases pass; all relative links resolve; public-safety scans clean; independent reviews PASS. P0-03 and P0-04 evidence are recorded separately in the [P0-03 execution report](p0-03-execution-report.md) and [P0-04 execution report](p0-04-execution-report.md).
+- **Blocker:** D6 unresolved (`release-ready=false`); D7 Graphify not installed/run; UI template provenance unverified; real VPS/host and second device unavailable (P0-12..P0-16, P0-18); private-before-P4 transition not executed/evidenced. At that close-out 116 rows remained pending; 114 now remain pending.
+- **Next step:** At that close-out P0-02 was complete and the next eligible row was P0-03 environment/tooling verification. P0-03 and P0-04 have since been accepted after independent review; P0-05 remains not started and is subject to separate owner authorization. Do not start product code or P1 work until the full P0 gate is accepted.

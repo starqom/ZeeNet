@@ -14,8 +14,8 @@ This document is a refined, public-safe summary of the V5 rebuild plan. The auth
 | Snapshot date | 2026-12-18 |
 | Active phase | `P0` |
 | Total rows | **118** |
-| Accepted rows | **3** (P0-01, P0-02, P0-03) |
-| Pending rows | **115** |
+| Accepted rows | **4** (P0-01, P0-02, P0-03, P0-04) |
+| Pending rows | **114** |
 | Working / blocked rows in source plan | 0 / 0 (blockers below are execution findings, not plan-status mutations) |
 | Completion basis | Accepted rows only; the machine gate is authoritative |
 | Repository visibility | **Public** by owner decision, refined public-safe material only; **must become private before P4** (`EXEC-02`) |
@@ -24,11 +24,11 @@ All legacy evidence, checkmarks, scores, receipts, operation approvals, and test
 
 ## Phase overview
 
-Phase titles and objectives are English refinements of the source plan. Row counts and IDs are exact. Only P0-01, P0-02, and P0-03 are accepted with receipts; all other rows are pending with no receipt.
+Phase titles and objectives are English refinements of the source plan. Row counts and IDs are exact. Only P0-01, P0-02, P0-03, and P0-04 are accepted with receipts; all other rows are pending with no receipt.
 
 | Phase | Refined title | Objective | Rows | Accepted | Gate / status note |
 |---|---|---|---:|---:|---|
-| `P0` | New infrastructure, Docker, collaboration, and VPS publication | Reproducible Docker environment and real deployment of the versioned health page on a test VPS; successful handoff across two devices. | 18 | 3 | P0-01, P0-02, and P0-03 accepted after independent review; host-dependent rows P0-12..P0-16 blocked until a real VPS exists; P0-18 needs a second device/member. |
+| `P0` | New infrastructure, Docker, collaboration, and VPS publication | Reproducible Docker environment and real deployment of the versioned health page on a test VPS; successful handoff across two devices. | 18 | 4 | P0-01, P0-02, P0-03, and P0-04 accepted after independent review; host-dependent rows P0-12..P0-16 blocked until a real VPS exists; P0-18 needs a second device/member. |
 | `P1` | Laravel, Graphify, and the main Persian dashboard | Real Laravel API with PostgreSQL and Redis, the pinned `shadcn-admin` dashboard as the genuine base, and staging deployment. | 14 | 0 | Requires accepted P0 gate; D7 Graphify GF-01..GF-05 before product code; UI-BASE-01 provenance in P0-17 and seeding in P1-06. |
 | `P2` | Shared panel foundation and all menus | Base customer and admin panel pages, role-based menus, and real examples of fields, tables, filters, and details modal. | 10 | 0 | Depends on P1; D6 operation contracts unresolved; `tenant_id`/scope semantics open. |
 | `P3` | Identity, roles, contacts, and recipients | Registration, login, identity verification, permissions, and contact notebooks with synthetic data. | 9 | 0 | **Repository must be private before P4, so the privacy transition is required before starting P4 after P3.** D6 commercial operations required from P3 onward. Rows P3-04, P3-05, P3-06, P3-08, P3-09 are reconciled in the refined snapshot; P3-03 reviewed as a dependency. |
@@ -41,7 +41,7 @@ Phase titles and objectives are English refinements of the source plan. Row coun
 | `P10` | Integrated test, capacity, security, and recovery | Reviewable report of all versions' behavior, real host limits, recovery, and release blockers. | 9 | 0 | Host/VPS required for LB-A01..A06 and recovery tests; real external services only under separate authorization. |
 | `P11` | Manual release and operational handoff | Signed version, health report, operations guide, and formal handoff to the owner. | 7 | 0 | Separate written owner authorization for production; no automatic deployment; tests never connect to production. |
 
-**Total: 118 rows, 3 accepted, 115 pending.** Per-phase counts P0..P11 = 18 / 14 / 10 / 9 / 7 / 9 / 12 / 11 / 6 / 6 / 9 / 7.
+**Total: 118 rows, 4 accepted, 114 pending.** Per-phase counts P0..P11 = 18 / 14 / 10 / 9 / 7 / 9 / 12 / 11 / 6 / 6 / 9 / 7.
 
 `blocked` and `working` are valid plan-row statuses but the source plan contains only `pending`; blockers recorded in these docs are execution observations. The refined snapshot records acceptance only with a receipt and does not mutate the source plan.
 
@@ -54,7 +54,7 @@ P0 is the only active phase. The queue is ordered by plan ID; dependencies are d
 | `P0-01` | `zn-analyst` | Archive previous version; extract owner requirements and contracts without copying the previous architecture. | **Accepted** 2026-12-18 — independent review PASS after fixes; receipt and baseline evidence in [`plan-status.json`](plan-status.json) and [P0-01 execution report](p0-01-execution-report.md). |
 | `P0-02` | `zn-conductor` | Finalize architecture ADR and new plan generation with zero baseline. | **Accepted** 2026-12-18 — independent review PASS with no defects; [ADR-0001](../02-architecture/adr-0001-v5-platform-architecture.md) records architecture, plan version, P0/P1 scope, D6/D7/UI-BASE-01, and legacy-receipt separation; receipt in [`plan-status.json`](plan-status.json). |
 | `P0-03` | `zn-devops` | Verify Docker/WSL2, Compose, Git/GitHub CLI, Node/pnpm, containerized PHP/Composer, Python tooling, and approved OpenCode models/roles. | **Accepted** 2026-12-18 — environment validation independent review PASS after fixes (two rounds); transient `composer:2` probe removed; receipt in [`plan-status.json`](plan-status.json) and [P0-03 execution report](p0-03-execution-report.md). |
-| `P0-04` | `zn-devops` | Build minimal Docker Compose/private network/profile design, pinned versions, health checks, persistent volumes. | Pending — no Compose services created. The separately authorized Docker purge is not product evidence. |
+| `P0-04` | `zn-devops` | Build minimal Docker Compose/private network/profile design, pinned versions, health checks, persistent volumes. | **Accepted** 2026-12-18 — minimal Docker Compose infrastructure baseline independent review PASS after fixes (two rounds); receipt in [`plan-status.json`](plan-status.json) and [P0-04 execution report](p0-04-execution-report.md). |
 | `P0-05` | `zn-governance` | Repository access policy, MFA/personal keys, `main` reference, writer lease, view-only second member. | Pending — **reconciled** in refined snapshot for public-now/refined-only and mandatory private-before-P4; access tests not executed. |
 | `P0-06` | `zn-devops` | Team bootstrap and shift start from latest `main`; clean/fast-forward state and Docker sync. | Pending — needs a second member/device. |
 | `P0-07` | `zn-devops` | Failure/recovery tests for network loss, conflict, stale version, local changes, crash, stop, shift recovery. | Pending — not executed. |
@@ -101,15 +101,15 @@ The archived `v5-kit/PLAN.json` is not edited. The refined [`plan-status.json`](
 
 ## Mandatory gates and sequencing
 
-- **P0 only.** The execution brief restricts current work to P0. P1 starts only after all P0 rows and the P0 gate are accepted; product code and Laravel/Compose implementation are not authorized by this baseline.
+- **P0 only.** The execution brief restricts current work to P0. P1 starts only after all P0 rows and the P0 gate are accepted; product code and Laravel implementation are not authorized by this baseline, and P0-04 provides only the minimal Compose infrastructure under `infra/`.
 - **D6 commercial contract:** unresolved; reconstructed OpenAPI (159 operations) is non-original, unapproved, and `release-ready=false`. Required before commercial implementation from P3 onward and before live provider use.
 - **D7 Graphify:** mandatory before product code (including P1-02..P1-04 and later implementation); no install/run/evidence exists. Candidate `graphifyy` 0.9.118 is not approved; GF-01..GF-05 and H01..H06 evidence are required.
 - **UI-BASE-01:** exact upstream template pin and license must be verified first; seeding is a P1 action with its own base receipt, dependency review, banned-version exclusion, screenshot/review evidence, and independent two-role approval.
 - **Private-before-P4:** current public state ends before P4. Execute and evidence the transition checklist in [repository visibility](../00-governance/repository-visibility.md).
 - **Host and second device:** unavailable now (G-04). Blocked P0 rows continue to be reported as blocked; they are not skipped, simulated, or waived.
-- **Independent acceptance:** no acceptance without real evidence, matched revision/hash/log, and independent reviewer/supervisor approval recorded in the V5 machine gate. P0-01, P0-02, and P0-03 have met this and are accepted; all other rows remain pending. Four-line reporting (`Result / Evidence / Blocker / Next step`) applies to every status update.
+- **Independent acceptance:** no acceptance without real evidence, matched revision/hash/log, and independent reviewer/supervisor approval recorded in the V5 machine gate. P0-01, P0-02, P0-03, and P0-04 have met this and are accepted; all other rows remain pending. Four-line reporting (`Result / Evidence / Blocker / Next step`) applies to every status update.
 - **Governance changes by the owner:** future amendments to plan text, status, or gates follow [authority and change control](../00-governance/authority-and-change-control.md) and require new evidence; this snapshot does not change the archived `PLAN.json`.
 
 ## Sanitized status snapshot
 
-[`plan-status.json`](plan-status.json) contains the machine-readable refined snapshot: schema metadata, 118 rows with exact IDs/roles, English task/evidence refinements, `status: "pending"` for 115 rows, `status: "accepted"` with receipts for P0-01, P0-02, and P0-03, `compliance_note` only on the ten amendment rows, and current total/accepted/pending counts. Raw Persian plan text is not copied into this repository.
+[`plan-status.json`](plan-status.json) contains the machine-readable refined snapshot: schema metadata, 118 rows with exact IDs/roles, English task/evidence refinements, `status: "pending"` for 114 rows, `status: "accepted"` with receipts for P0-01, P0-02, P0-03, and P0-04, `compliance_note` only on the ten amendment rows, and current total/accepted/pending counts. Raw Persian plan text is not copied into this repository.

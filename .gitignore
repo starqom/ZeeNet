@@ -249,7 +249,10 @@ test-results/
 Thumbs.db
 Desktop.ini
 
-# Lockfiles and reviewed sample configuration are intentionally tracked.
+# Existing non-secret Compose environment profiles are reviewed templates, not live env files.
+!infra/env/dev.env
+!infra/env/test.env
+!infra/env/staging.env
 !composer.lock
 !package-lock.json
 !pnpm-lock.yaml

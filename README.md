@@ -1,6 +1,6 @@
 # ZeeNet V5 - Public Documentation Baseline
 
-This repository is the public working repository for the ZeeNet V5 rebuild. This baseline contains **refined, public-safe documentation only**. It does not contain application code, infrastructure services, agent definitions, raw private source documents, commercial rate values, secrets, or customer data.
+This repository is the public working repository for the ZeeNet V5 rebuild. This baseline contains **refined, public-safe documentation and the minimal P0-04 Docker Compose infrastructure baseline**. It does not contain Laravel/product application code, agent definitions, raw private source documents, commercial rate values, secrets, or customer data.
 
 ## Current status at a glance
 
@@ -9,14 +9,15 @@ This repository is the public working repository for the ZeeNet V5 rebuild. This
 | P0-01 evidence baseline commit | `main` at `91b0b0d611809fd5fcb605e2150984a799510610` |
 | Active V5 plan generation | `laravel-docker-vps-01` (`zeenet-plan-v5`) |
 | Active phase | `P0` |
-| Plan rows | `118` total, `3` accepted, `115` pending |
+| Plan rows | `118` total, `4` accepted, `114` pending |
 | P0-01 | **Accepted** — independent review PASS recorded 2026-12-18 after fixes; receipt in `plan-status.json` |
 | P0-02 | **Accepted** — [ADR-0001](docs/02-architecture/adr-0001-v5-platform-architecture.md) independent review PASS recorded 2026-12-18; receipt in `plan-status.json` |
 | P0-03 | **Accepted** — development environment validation independent review PASS recorded 2026-12-18 after fixes; receipt in `plan-status.json`, report in [P0-03 execution report](docs/07-plan/p0-03-execution-report.md) |
+| P0-04 | **Accepted** — minimal Docker Compose infrastructure baseline independent review PASS recorded 2026-12-18 after fixes (two rounds); receipt in `plan-status.json`, report in [P0-04 execution report](docs/07-plan/p0-04-execution-report.md) |
 | Repository visibility | **Public** now (owner decision); **must become private before P4** under `EXEC-02` |
 | Target architecture | Laravel 13.x / PHP >= 8.3, PHP-FPM + Nginx first, PostgreSQL, Redis, Docker Compose on a VPS, modular monolith ([ADR-0001](docs/02-architecture/adr-0001-v5-platform-architecture.md)) |
 | SMS engine | Replaceable, language-neutral contract; Rust is a later option, not part of the current phase |
-| Implemented in this baseline | Documentation, source classification, conflict/gap analysis, `.gitignore`, ADR-0001, and P0-03 environment validation (transient container probe only; removed); no product code or P0-04 stack |
+| Implemented in this baseline | Documentation, source classification, conflict/gap analysis, `.gitignore`, ADR-0001, P0-03 environment validation, and the P0-04 minimal Docker Compose infrastructure baseline (`infra/`: Nginx, PHP-FPM, PostgreSQL, Redis profiles, private network, limits, health checks, persistent-volume definitions); no Laravel/product code or P0-05 work |
 
 ## Start here
 
@@ -29,6 +30,7 @@ This repository is the public working repository for the ZeeNet V5 rebuild. This
 7. [V5 rebuild plan status](docs/07-plan/v5-rebuild-plan.md)
 8. [P0-01 execution report](docs/07-plan/p0-01-execution-report.md)
 9. [P0-03 execution report](docs/07-plan/p0-03-execution-report.md)
+10. [P0-04 execution report](docs/07-plan/p0-04-execution-report.md)
 
 ## What is in this baseline
 
@@ -37,7 +39,7 @@ This repository is the public working repository for the ZeeNet V5 rebuild. This
 - Explicit reconciliation of newer owner decisions against older RC11 details and V5 planning text.
 - A V5 privacy status update: the working status is now **public**, with a hard guardrail to make the repository **private before P4** and to keep sensitive material out while it is public.
 - A Laravel/Docker/public-repository `.gitignore`.
-- Accepted P0-01 documentation baseline, accepted P0-02 platform architecture ADR, and accepted P0-03 environment validation evidence (one transient container probe, fully cleaned up).
+- Accepted P0-01 documentation baseline, accepted P0-02 platform architecture ADR, accepted P0-03 environment validation evidence, and the accepted P0-04 minimal Docker Compose infrastructure baseline (`infra/compose.yaml`, profiles, lifecycle scripts, and verification).
 
 ## Publication guardrail
 
@@ -48,7 +50,7 @@ This repository is the public working repository for the ZeeNet V5 rebuild. This
 
 ## Evidence and non-claims
 
-P0-01, P0-02, and P0-03 are **accepted** after independent review with recorded receipts in `docs/07-plan/plan-status.json`; P0-01 and P0-03 required two review rounds after fixes, and P0-02 passed round 1 with no defects. The remaining 115 plan rows are pending; this baseline does not authorize P0-04, product code, or P1 work. No acceptance checkmarks are recorded without evidence and independent review. See [delivery gates and evidence](docs/06-operations/delivery-gates-and-evidence.md) and the [P0-03 execution report](docs/07-plan/p0-03-execution-report.md).
+P0-01, P0-02, P0-03, and P0-04 are **accepted** after independent review with recorded receipts in `docs/07-plan/plan-status.json`; P0-01, P0-03, and P0-04 required two review rounds after fixes, and P0-02 passed round 1 with no defects. The remaining 114 plan rows are pending; this baseline does not authorize P0-05, Laravel/product code, or P1 work. P0-04 covers only the minimal Compose infrastructure baseline under `infra/`, with local stack containers stopped and named verification volumes retained outside Git. No acceptance checkmarks are recorded without evidence and independent review. See [delivery gates and evidence](docs/06-operations/delivery-gates-and-evidence.md), the [P0-03 execution report](docs/07-plan/p0-03-execution-report.md), and the [P0-04 execution report](docs/07-plan/p0-04-execution-report.md).
 
 ## Source basis
 

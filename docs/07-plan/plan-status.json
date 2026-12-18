@@ -6,11 +6,11 @@
   "snapshot_date": "2026-12-18",
   "active_phase": "P0",
   "total": 118,
-  "pending": 115,
+  "pending": 114,
   "working": 0,
   "blocked": 0,
-  "accepted": 3,
-  "accepted_percent": 2.54,
+  "accepted": 4,
+  "accepted_percent": 3.39,
   "completion_basis": "accepted rows only; machine gate is authoritative",
   "repository_visibility": {
     "current": "public",
@@ -46,7 +46,7 @@
   "notes": [
     "Refined English snapshot of archive-only v5-kit/PLAN.json; raw source is not copied into this repository and the archived source plan is not modified.",
     "Ten amendment rows have been reconciled in this refined snapshot; dependency rows reviewed separately.",
-    "P0-01, P0-02, and P0-03 are accepted after independent review PASS (P0-01 required two rounds after fixes; P0-02 passed with no defects; P0-03 passed on re-review after four evidence-quality fixes); all other rows remain pending until their gates and acceptance evidence are recorded.",
+    "P0-01, P0-02, P0-03, and P0-04 are accepted after independent review PASS (P0-01 and P0-03 required two rounds after fixes; P0-02 passed with no defects; P0-04 passed on re-review after fixing Linux secret-file readability and evidence-quality issues); all other rows remain pending until their gates and acceptance evidence are recorded.",
     "Open gates and blockers are tracked in docs/00-governance/gaps-and-missing-items.md and docs/06-operations/delivery-gates-and-evidence.md."
   ],
   "phases": [
@@ -55,8 +55,8 @@
       "title": "New infrastructure, Docker, collaboration, and VPS publication",
       "objective": "Reproducible Docker environment and real deployment of the versioned health page on a test VPS; successful handoff across two devices.",
       "row_count": 18,
-      "accepted": 3,
-      "pending": 15,
+      "accepted": 4,
+      "pending": 14,
       "rows": [
         {
           "id": "P0-01",
@@ -166,9 +166,35 @@
           "id": "P0-04",
           "role": "zn-devops",
           "task": "Build minimal Docker Compose and private network; define dev/test/staging profiles, pinned versions and digests, health checks, and persistent volumes.",
-          "status": "pending",
+          "status": "accepted",
           "evidence_required": "Compose config and real smoke test of Nginx, test PHP, PostgreSQL, and Redis; no product code or public database port.",
-          "receipt": null,
+          "receipt": {
+            "date": "2026-12-18",
+            "verdict": "accepted",
+            "basis": "owner instruction to execute P0-04 minimal Docker Compose infrastructure; independent reviewer PASS on re-review after fixing round-1 secret-permission and evidence issues",
+            "evidence": [
+              "docs/07-plan/p0-04-execution-report.md",
+              "docs/06-operations/delivery-gates-and-evidence.md",
+              "docs/07-plan/plan-status.json"
+            ],
+            "review": {
+              "independent": true,
+              "rounds": 2,
+              "initial_verdict": "FAIL",
+              "final_verdict": "PASS",
+              "defects": [
+                "Secret files were created as 0600 under a 0700 directory, so read-only file-secret bind mounts were unreadable by non-root Redis and PHP-FPM users on native Linux"
+              ],
+              "fixes": [
+                "Secret directory is validated as Git-ignored before changes, created 0700, and generated files are 0444; added non-root Redis/PHP-FPM read checks and Linux-only host-mode assertions",
+                "Verification script renamed infra/verify.sh; ambient ZN_* variables cleared for Compose; .gitignore narrowed to the three reviewed profiles; stopped-endpoint exception and report consistency issues fixed"
+              ],
+              "checks": [
+                "independent read-only re-review found no blocking defects; config matrix, ignore protection, secret metadata, staged diff/modes, report links, public-safety scan, stopped containers, preserved volumes, and 0B build cache verified",
+                "plan-status remained at 118 rows with 3 accepted / 115 pending at pre-review; no P0-05, product, Laravel, agent, Graphify, or template work present"
+              ]
+            }
+          },
           "compliance_note": null
         },
         {

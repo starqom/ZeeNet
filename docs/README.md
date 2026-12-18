@@ -6,8 +6,19 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 
 ```text
 .
+├── .gitattributes
 ├── .gitignore
 ├── README.md
+├── infra/
+│   ├── README.md
+│   ├── compose.yaml
+│   ├── env/
+│   ├── nginx/
+│   ├── php/
+│   ├── redis/
+│   ├── smoke/
+│   ├── stack.sh
+│   └── verify.sh
 └── docs/
     ├── README.md
     ├── 00-governance/
@@ -42,7 +53,8 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
     │   ├── v5-rebuild-plan.md
     │   ├── plan-status.json
     │   ├── p0-01-execution-report.md
-    │   └── p0-03-execution-report.md
+    │   ├── p0-03-execution-report.md
+    │   └── p0-04-execution-report.md
     └── 08-analysis/
         ├── requirements-extraction-matrix.md
         └── historical-and-superseded-material.md
@@ -53,6 +65,7 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 | Path | Purpose |
 |---|---|
 | `README.md` | Repository entry point, current status, guardrails, non-claims |
+| `infra/README.md` | P0-04 minimal Docker Compose infrastructure baseline: pinned images, environment profiles, networks, secrets, limits, commands, verification, non-claims |
 | `docs/README.md` | This map, reading order, and structure rationale |
 | `00-governance/authority-and-change-control.md` | Source precedence, status vocabulary, change and acceptance rules |
 | `00-governance/repository-visibility.md` | Public/private status, private-before-P4 guardrail, publishable vs forbidden material |
@@ -76,9 +89,10 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 | `06-operations/capacity-and-performance.md` | Capacity target, experiments, metrics, stop conditions, host constraints |
 | `06-operations/delivery-gates-and-evidence.md` | D6/D7/UI-BASE-01 gates, host blocks, acceptance and four-line reporting rules |
 | `07-plan/v5-rebuild-plan.md` | Refined V5 plan summary, phase counts, P0 queue, privacy status |
-| `07-plan/plan-status.json` | Machine-readable sanitized plan snapshot: 118 rows, 3 accepted (P0-01, P0-02, P0-03), 115 pending, public with guardrail |
+| `07-plan/plan-status.json` | Machine-readable sanitized plan snapshot: 118 rows, 4 accepted (P0-01, P0-02, P0-03, P0-04), 114 pending, public with guardrail |
 | `07-plan/p0-01-execution-report.md` | P0-01 scope, accepted evidence, independent review result, non-claims, four-line report |
 | `07-plan/p0-03-execution-report.md` | Accepted P0-03 environment validation: exact tool versions, resources, access, container probe, ADR-0001 compatibility, checklist, and review record |
+| `07-plan/p0-04-execution-report.md` | Accepted P0-04 minimal Docker Compose infrastructure baseline: pinned images, profiles, private network, volumes, secrets, resource limits, verification evidence, checklist, and review record |
 | `08-analysis/requirements-extraction-matrix.md` | Traceability from source documents to refined requirement topics |
 | `08-analysis/historical-and-superseded-material.md` | What is historical only and must not guide active implementation |
 

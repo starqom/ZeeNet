@@ -1,0 +1,164 @@
+# ZeeNet V5 P0-04 minimal stack.
+# One Compose definition serves dev/test/staging via infra/env/<name>.env for the ZeeNet product.
+# Only Nginx publishes a host port; PostgreSQL and Redis stay on the internal backend network.
+name: ${ZN_PROJECT_NAME:-zeenet-dev}
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  nginx:
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "${ZN_HTTP_BIND:-127.0.0.1}:${ZN_HTTP_PORT:-8080}:8080"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./smoke/public:/var/www/html/public:ro
+    networks:
+      - edge
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8080/healthz | grep -qx ok"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 48M
+    logging: *default-logging
+    stop_grace_period: 10s
+
+  app:
+    build:
+      context: ./php
+      dockerfile: Dockerfile
+    image: zeenet/php-fpm:8.5.14-p0.4
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${ZN_ENV:-dev}
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_DATABASE: ${ZN_DB_NAME:-zeenet}
+      DB_USERNAME: ${ZN_DB_USER:-zeenet}
+      DB_PASSWORD_FILE: /run/secrets/postgres_password
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD_FILE: /run/secrets/redis_password
+    volumes:
+      - ./smoke/public:/var/www/html/public:ro
+    secrets:
+      - postgres_password
+      - redis_password
+    networks:
+      - edge
+      - backend
+    healthcheck:
+      test: ["CMD", "php", "/usr/local/bin/zn-healthcheck.php"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 192M
+    logging: *default-logging
+    stop_grace_period: 15s
+
+  postgres:
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${ZN_DB_USER:-zeenet}
+      POSTGRES_DB: ${ZN_DB_NAME:-zeenet}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      PGDATA: /var/lib/postgresql/18/docker
+    command:
+      - postgres
+      - -c
+      - shared_buffers=64MB
+      - -c
+      - max_connections=50
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    secrets:
+      - postgres_password
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\" -h 127.0.0.1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+    logging: *default-logging
+    stop_grace_period: 30s
+
+  redis:
+    image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    restart: unless-stopped
+    # Run Redis directly as its non-root user; the official entrypoint auto-loads
+    # bundled Redis 8 modules that this minimal baseline does not need.
+    user: "redis"
+    entrypoint: ["/usr/local/bin/redis-server"]
+    command: ["/run/secrets/redis.conf"]
+    volumes:
+      - redis_data:/data
+    secrets:
+      - redis_password
+      - source: redis_config
+        target: redis.conf
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$(cat /run/secrets/redis_password)\" redis-cli --no-auth-warning ping | grep -qx PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 96M
+    logging: *default-logging
+    stop_grace_period: 15s
+
+networks:
+  edge:
+    driver: bridge
+  backend:
+    driver: bridge
+    internal: true
+
+volumes:
+  postgres_data:
+  redis_data:
+
+secrets:
+  postgres_password:
+    file: ${ZN_SECRETS_DIR:-./secrets/dev}/postgres_password
+  redis_password:
+    file: ${ZN_SECRETS_DIR:-./secrets/dev}/redis_password
+  redis_config:
+    file: ${ZN_SECRETS_DIR:-./secrets/dev}/redis.conf

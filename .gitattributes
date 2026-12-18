@@ -1,0 +1,9 @@
+# Keep line endings deterministic across Windows and Linux checkouts.
+* text=auto
+*.sh text eol=lf
+*.php text eol=lf
+*.conf text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.env text eol=lf
+Dockerfile text eol=lf

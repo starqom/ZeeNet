@@ -2,7 +2,7 @@
 
 ## Purpose and scope
 
-This document describes the target trust boundaries, data classification, privacy architecture, and test-data constraints for ZeeNet V5. It complements [security and access requirements](../01-requirements/security-and-access-requirements.md) (obligations) and [data and integration](data-and-integration.md) (data ownership). It is a design baseline; nothing here is implemented or independently verified.
+This document describes the target trust boundaries, data classification, privacy architecture, and test-data constraints for ZeeNet V5. It complements [security and access requirements](../01-requirements/security-and-access-requirements.md) (obligations) and [data and integration](data-and-integration.md) (data ownership). It is a design baseline; P0-04 provides only the minimal Compose network, resource-limit, and file-secret baseline under `infra/`, while application security controls, production hardening, and the rest of this design remain unimplemented and unverified until their later gates.
 
 **Primary source:** `owner-decisions/docs_addendum/Capacity_FA.md` (privacy/test constraints, stop conditions, and recovery boundaries). Related controls are refined in the security requirements and V5 architecture documents.
 
