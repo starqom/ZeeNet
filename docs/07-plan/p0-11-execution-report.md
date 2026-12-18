@@ -2,7 +2,7 @@
 
 ## Status
 
-**Pending — P0-11 implementation and local evidence are recorded; the row remains `pending` with `receipt: null` in [`plan-status.json`](plan-status.json) until independent review.** P0-11 covers the local release pipeline and local immutable image only. It does not publish to a registry, deploy to a VPS, create CI workflows, automate code synchronization, or start Laravel/product/P1 work.
+**Accepted 2026-12-19 — independent review PASS on the formal P0-11 evidence; the receipt is recorded in [`plan-status.json`](plan-status.json).** P0-11 covers the local release pipeline and local immutable image only. It does not publish to a registry, deploy to a VPS, create CI workflows, automate code synchronization, or start Laravel/product/P1 work.
 
 | Field | Value |
 |---|---|
@@ -12,7 +12,7 @@
 | Synced baseline before work | `main` at `b9892b4195adf3ad8ad4ce7a36b24524ff415190` (`origin/main` equal; clean worktree) |
 | Fixed implementation revision | `40eb10b9d67d251d7e3a5bbb69dc538c76c5bb8c` (`Add P0-11 immutable release pipeline and P0-17 template provenance tooling`) |
 | Report date | 2026-12-19 (+03:30) |
-| Plan counts when report written | `118` total / `5` accepted / `113` pending (P0-10 accepted after independent review; P0-11 pending independent review) |
+| Plan counts when report written | `118` total / `5` accepted / `113` pending at evidence capture; current counts are `118` total / `7` accepted / `111` pending after the P0-11 and P0-17 acceptances |
 | Repository visibility | **Public** by owner decision; refined public-safe material only; **must become private before P4** |
 | Scope | Local immutable-image release pipeline, hardened single runtime Dockerfile, lock file, deterministic local fixtures, and one local release manifest; no registry/VPS/CI/Git mutation, no product code |
 
@@ -50,7 +50,7 @@ Lock hash at `40eb10b9d67d251d7e3a5bbb69dc538c76c5bb8c`: `690350148ffd3b8fdd2abb
 
 `tools/zn_release.py` (standard library + local Git/Docker CLI) supports `inspect`, `release`, and `verify-manifest`; [`tools/zn_release.sh`](../../tools/zn_release.sh) is the shared Bash wrapper.
 
-1. **Source separation (`inspect` / `release` input):** reads files and lock bytes only from Git objects at the supplied full 40-hex revision; requires the revision to be `HEAD` and the worktree to be clean (no staged, modified, or untracked files). The tool never fetches, commits, pushes, merges, resets, or edits tracked files. Code sync/publication stays an external step.
+1. **Source separation (`inspect` / `release` input):** reads files and lock bytes only from Git objects at the supplied full 40-hex revision; requires the revision to be `HEAD` and the worktree to be clean (no staged, modified, or non-ignored untracked files; the intentionally ignored `.zeenet/local/` release state is allowed). The tool never fetches, commits, pushes, merges, resets, or edits tracked files. Code sync/publication stays an external step.
 2. **Lock gate:** strict JSON parsing, exact schema/key sets, digest-pinned base image, PECL/extension/healthcheck/path validation, and SHA-256 comparison of every locked context input against the fixed revision blobs.
 3. **Lint gate:** Dockerfile instruction allowlist; exactly one `FROM` equal to the locked digest; no remote/pipe `RUN`; PECL installs must equal `redis-6.3.0`; `COPY` sources must be locked context inputs without wildcards/`--from`; destination must be safe and must include the locked healthcheck path; no secret assignments; the release tool itself must compile at the fixed revision.
 4. **Build gate:** builds under a temporary tag with OCI/release labels (`org.opencontainers.image.revision`, `org.opencontainers.image.version`, `zeenet.release.base.digest`, `zeenet.release.build_version`, `zeenet.release.lock.sha256`), verifies the base image ID and labels, and verifies local image identity.
@@ -172,7 +172,7 @@ Local fixture results are not registry, CI, or VPS deployment evidence.
 | Minimal image and request resource budget | **Verified locally** | `38.43 MiB` image vs `192 MiB` lock budget; FPM pool limits remain in locked `zz-zn-fpm.conf`; P0-04 compose limits unchanged |
 | Code sync separated from release | **Verified locally** | Tool never runs network/registry/Git mutations; source snapshot from fixed Git objects; manifest records `code_sync: separate`, `git_*: false` |
 | No registry push / VPS deployment / CI run claimed | **Verified** | Manifest `registry_published: false`, `vps_deployed: false`; no registry/VPS/CI credentials or workflows used |
-| Independent review and acceptance | **Pending review** | Must be reviewed by a separate reviewer before any acceptance receipt; author cannot approve own work |
+| Independent review and acceptance | **Accepted** | Independent reviewer PASS on 2026-12-19; receipt recorded in [`plan-status.json`](plan-status.json); author did not approve own work |
 | Commit/push scope | **Scoped** | P0-11/P0-17 tooling, release lock/Dockerfile hardening, and reports only; no product/Laravel/P1 changes |
 
 ## Explicitly not done and non-claims
@@ -181,10 +181,12 @@ Local fixture results are not registry, CI, or VPS deployment evidence.
 - No VPS/staging deployment, TLS/DNS/firewall change, production release, or deploy-rollback evidence (P0-12..P0-16 remain blocked on a real host, G-04).
 - No automatic code synchronization inside the release pipeline; the pipeline refuses non-HEAD/dirty worktrees rather than pulling, committing, or pushing. Pushing code is not deployment.
 - No claim of bit-for-bit reproducible image builds: the base image is digest-pinned and all context inputs are locked, but Alpine packages and PECL `redis-6.3.0` are fetched during the build as in P0-04, so only the pipeline inputs/gates/manifest binding are deterministic in this local scope.
-- No P0-04 accepted evidence overwrite: `zeenet/php-fpm:8.5.14-p0.4` and its P0-04 report remain unchanged; the new local P0-11 image is versioned separately.
+- No P0-04 accepted evidence overwrite: `zeenet/php-fpm:8.5.14-p0.4`, its image/tag, and its acceptance evidence remain intact; only current-count wording in the P0-04 report was updated. The new local P0-11 image is versioned separately.
 - No Laravel/product code, UI, agents, D6/D7 resolution, real data, secrets, or P1 work.
 
 ## Independent review and acceptance evidence
 
-- **Current status:** **Pending** independent review. P0-11 remains `pending` with `receipt: null` in [`plan-status.json`](plan-status.json) until a separate reviewer returns a verdict on this report and the fixed revision.
-- **Review record:** to be recorded only from the independent reviewer's actual verdict; no acceptance is claimed in advance.
+- **Current status:** **Accepted** 2026-12-19 after independent review PASS. The receipt is recorded in [`plan-status.json`](plan-status.json).
+- **Review record:** A fresh, read-only reviewer who did not author the work reviewed `HEAD` `6a5ade304e7263f15180f53af94c0fd5bbfe7cb2` against the fixed implementation revision `40eb10b9d67d251d7e3a5bbb69dc538c76c5bb8c`. The implementation files were unchanged between those revisions; the reviewer verified the clean worktree, canonical manifest (`ff1e30a651ef1ce77c2024faa6f00e132c17512768751e9d7169baca824289f9`), image ID `sha256:351aac8681888d01729e14180a1fb3057ddbea275cfba0ac21265c9225ce0c77`, lock hash `690350148ffd3b8fdd2abb5d802955de26f10036a46e4ee0939ff0427861dbf5`, P0-04 Dockerfile assertions, all six gates, and the full deterministic fixture harness (all PASS). The reviewer also independently confirmed a mismatched-image manifest fails closed, the runtime healthcheck fails closed without services, no fixture tags remain, and the canonical witness/manifest were not altered.
+- **Non-blocking review observations recorded:** (1) the P0-04 report wording was clarified above (its image/tag and acceptance evidence were never changed); (2) the clean-worktree requirement means no non-ignored untracked files, since `.zeenet/local/` is intentionally ignored; (3) `verify-manifest` enforces the critical revision/lock/image/label/gate/source/mutation bindings but does not re-derive every descriptive field such as `os`/`architecture`/`size_mb` (future hardening); (4) the runtime image has no `USER` directive and retains `PHPIZE_DEPS` environment metadata while the binaries themselves are removed (future runtime hardening). None blocks acceptance.
+- **Acceptance scope:** local release pipeline and one local non-deployed image only; registry publication, CI execution, VPS deployment, signing/SBOM, and cross-environment reproducibility remain unclaimed.

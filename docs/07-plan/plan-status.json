@@ -6,11 +6,11 @@
   "snapshot_date": "2026-12-19",
   "active_phase": "P0",
   "total": 118,
-  "pending": 113,
+  "pending": 111,
   "working": 0,
   "blocked": 0,
-  "accepted": 5,
-  "accepted_percent": 4.24,
+  "accepted": 7,
+  "accepted_percent": 5.93,
   "completion_basis": "accepted rows only; machine gate is authoritative",
   "repository_visibility": {
     "current": "public",
@@ -46,7 +46,7 @@
   "notes": [
     "Refined English snapshot of archive-only v5-kit/PLAN.json; raw source is not copied into this repository and the archived source plan is not modified.",
     "Ten amendment rows have been reconciled in this refined snapshot; dependency rows reviewed separately.",
-    "P0-01, P0-02, P0-03, P0-04, and P0-10 are accepted after independent review (P0-01 and P0-03 required two rounds after fixes; P0-02 passed with no defects; P0-04 passed on re-review after fixing Linux secret-file readability and evidence-quality issues; P0-10 passed formal review with non-blocking dashboard documentation notes corrected); P0-11 and P0-17 deliver candidate tooling/evidence pending independent review; all other rows remain pending until their gates and acceptance evidence are recorded.",
+    "P0-01, P0-02, P0-03, P0-04, P0-10, P0-11, and P0-17 are accepted after independent review (P0-01 and P0-03 required two rounds after fixes; P0-02 passed with no defects; P0-04 passed on re-review after fixing Linux secret-file readability and evidence-quality issues; P0-10 passed formal review with non-blocking dashboard documentation notes corrected; P0-11 passed formal review with non-blocking wording/hardening observations; P0-17 passed formal review with non-blocking mirror/wording/hardening observations); all other rows remain pending until their gates and acceptance evidence are recorded.",
     "Open gates and blockers are tracked in docs/00-governance/gaps-and-missing-items.md and docs/06-operations/delivery-gates-and-evidence.md."
   ],
   "phases": [
@@ -55,8 +55,8 @@
       "title": "New infrastructure, Docker, collaboration, and VPS publication",
       "objective": "Reproducible Docker environment and real deployment of the versioned health page on a test VPS; successful handoff across two devices.",
       "row_count": 18,
-      "accepted": 5,
-      "pending": 13,
+      "accepted": 7,
+      "pending": 11,
       "rows": [
         {
           "id": "P0-01",
@@ -277,9 +277,36 @@
           "id": "P0-11",
           "role": "zn-devops",
           "task": "Pipeline building immutable images from a fixed revision and locks; separate code sync from release stage.",
-          "status": "pending",
+          "status": "accepted",
           "evidence_required": "Build, lint, scan, lock, and manifest tests; no development tools or incomplete builds sent to runtime.",
-          "receipt": null,
+          "receipt": {
+            "date": "2026-12-19",
+            "verdict": "accepted",
+            "basis": "independent reviewer PASS on the formal P0-11 evidence; non-blocking observations recorded",
+            "evidence": [
+              "docs/06-operations/delivery-gates-and-evidence.md",
+              "docs/07-plan/p0-11-execution-report.md",
+              "docs/07-plan/plan-status.json",
+              "infra/php/Dockerfile",
+              "release/runtime.lock.json",
+              "tools/zn_release.py",
+              "tools/verify_p0_11.py"
+            ],
+            "review": {
+              "independent": true,
+              "rounds": 1,
+              "initial_verdict": "PASS",
+              "final_verdict": "PASS",
+              "defects": [],
+              "checks": [
+                "independent reviewer PASS on the formal P0-11 evidence at HEAD 6a5ade304e7263f15180f53af94c0fd5bbfe7cb2 with the implementation fixed at 40eb10b9d67d251d7e3a5bbb69dc538c76c5bb8c",
+                "deterministic local fixture verification PASS for fixed-revision/dirty-worktree refusal, lock tamper, forbidden Dockerfile instruction, PECL/healthcheck drift, failing build/scan/health gates creating no immutable tag or manifest, immutable-tag conflict preservation, positive release, and manifest verification/tamper/revision mismatch/missing manifest",
+                "actual local release at the fixed revision passed all six gates; manifest and image ID verified (sha256:351aac8681888d01729e14180a1fb3057ddbea275cfba0ac21265c9225ce0c77); P0-04 Dockerfile assertions and accepted P0-04 image/tag remain intact",
+                "scope is the local release pipeline and one local non-deployed image only; registry publication, CI workflow execution, VPS deployment, image signing/SBOM, and cross-environment reproducibility are not claimed",
+                "non-blocking observations recorded: P0-04 report wording clarified (image/tag/acceptance evidence unchanged), untracked-file wording means non-ignored files, verify-manifest descriptive-field hardening opportunity, future runtime USER/ENV hardening"
+              ]
+            }
+          },
           "compliance_note": null
         },
         {
@@ -331,9 +358,35 @@
           "id": "P0-17",
           "role": "zn-frontend",
           "task": "Verify the original satnaing/shadcn-admin source at the approved commit and license; no product seed until P1.",
-          "status": "pending",
+          "status": "accepted",
           "evidence_required": "Upstream Git tree and IDs and valid license; witness snapshot, not an imitation UI.",
-          "receipt": null,
+          "receipt": {
+            "date": "2026-12-19",
+            "verdict": "accepted",
+            "basis": "independent reviewer PASS on the formal P0-17 evidence; non-blocking observations recorded",
+            "evidence": [
+              "docs/06-operations/delivery-gates-and-evidence.md",
+              "docs/07-plan/p0-17-execution-report.md",
+              "docs/07-plan/plan-status.json",
+              "docs/05-ui/ui-and-ux-standards.md",
+              "tools/zn_template.py",
+              "tools/verify_p0_17.py"
+            ],
+            "review": {
+              "independent": true,
+              "rounds": 1,
+              "initial_verdict": "PASS",
+              "final_verdict": "PASS",
+              "defects": [],
+              "checks": [
+                "independent reviewer PASS on the formal P0-17 evidence at HEAD 6a5ade304e7263f15180f53af94c0fd5bbfe7cb2; pinned satnaing/shadcn-admin v2.2.1 commit 0217f8cb73af66f3cbf4141d5e0d00e1c5c30434, tree c8e5f576543190e4f69d85ea27e2cfbc0935d1eb, parent 3e7d44e8ca0eaaa2f38719698d6c01e08601f50a, identity, 247 files, MIT license, and package/lock blobs verified read-only from the approved mirror",
+                "ignored witness snapshot verified with seed_performed false, source_writes none, web_dir_touched false; web/ and .zeenet/template/base.json remain absent; no template source copied, installed, built, or seeded",
+                "banned lock versions vite@7.1.11 and axios@1.12.2 recorded as P1 install/dependency-review blockers; no claim that the upstream dependency tree is installable or safe as-is",
+                "scope is provenance verification only; seeding remains forbidden until P1 and requires a separate base receipt, dependency review/replacement, and independent UI evidence",
+                "non-blocking observations recorded: approved mirror is a shallow single-commit snapshot (parent ID verified from the commit object), report wording on unchanged evidence clarified, wrapper Python-version claim, root-.env guard and witness-out path hardening opportunities"
+              ]
+            }
+          },
           "compliance_note": null
         },
         {

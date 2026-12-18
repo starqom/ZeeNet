@@ -2,7 +2,7 @@
 
 ## Status
 
-**Pending — read-only P0-17 provenance verification is recorded; the row remains `pending` with `receipt: null` in [`plan-status.json`](plan-status.json) until independent review.** P0-17 verifies the upstream source identity and license only. No template source was copied into this repository, no `web/` directory was seeded, and no install/build/UI work was performed. Seeding remains a P1 action.
+**Accepted 2026-12-19 — independent review PASS on the formal P0-17 evidence; the receipt is recorded in [`plan-status.json`](plan-status.json).** P0-17 verifies the upstream source identity and license only. No template source was copied into this repository, no `web/` directory was seeded, and no install/build/UI work was performed. Seeding remains a P1 action.
 
 | Field | Value |
 |---|---|
@@ -12,7 +12,7 @@
 | Synced baseline before work | `main` at `b9892b4195adf3ad8ad4ce7a36b24524ff415190` (`origin/main` equal; clean worktree) |
 | Fixed implementation revision | `40eb10b9d67d251d7e3a5bbb69dc538c76c5bb8c` (`Add P0-11 immutable release pipeline and P0-17 template provenance tooling`) |
 | Report date | 2026-12-19 (+03:30) |
-| Plan counts when report written | `118` total / `5` accepted / `113` pending (P0-10 accepted after independent review; P0-17 pending independent review) |
+| Plan counts when report written | `118` total / `5` accepted / `113` pending at evidence capture; current counts are `118` total / `7` accepted / `111` pending after the P0-11 and P0-17 acceptances |
 | Repository visibility | **Public** by owner decision; refined public-safe material only; **must become private before P4** |
 | Scope | Read-only provenance inspection of the pinned upstream commit from an approved local Git mirror and an ignored local witness snapshot; no copy/seed/install/build/UI work |
 
@@ -41,13 +41,13 @@
 | Install status | `blocked_before_P1_install_until_banned_versions_are_reviewed_and_replaced` |
 | Write/seed side effects | `source_writes: none`, `seed_performed: false`, `web_dir_touched: false` |
 
-The upstream source was read from an approved local Git mirror outside this repository. The mirror is read-only for this work: no checkout, copy, install, build, or write was performed against it. The pinned commit's banned dependency versions are recorded as a **P1 install/dependency-review blocker**, not a P0 provenance failure; P1 must replace/review them before install.
+The upstream source was read from an approved local Git mirror outside this repository. The mirror is read-only for this work: no checkout, copy, install, build, or write was performed against it. The approved mirror is a shallow single-commit bare snapshot: the parent object is not present, so the parent ID is verified from the pinned commit object itself, and provenance beyond the approved mirror is not independently re-established. The pinned commit's banned dependency versions are recorded as a **P1 install/dependency-review blocker**, not a P0 provenance failure; P1 must replace/review them before install.
 
 ## Inspector and witness snapshot
 
 `tools/zn_template.py inspect --repo <approved-mirror> --commit 0217f8cb73af66f3cbf4141d5e0d00e1c5c30434 [--json]` reads local Git objects only and fails closed on any mismatch. It verifies commit ID, tree ID, parent, author/committer identity, subject, required root paths, exact regular-blob IDs for `LICENSE`/`package.json`/`pnpm-lock.yaml`, exact file count, MIT license text, package name/version/metadata, lockfile version, absence of `.env`, and absence of install lifecycle scripts. It never checks out, installs, copies, or seeds the template; it does not create `web/` or `.zeenet/template/base.json`.
 
-The witness snapshot is written only to the Git-ignored path `.zeenet/local/template/witness.json` (ignored via `.zeenet/local/`), schema `zeenet-template-witness-v1`, method `read_only_local_git_objects`. At evidence capture it had `witness_generated_at: 2026-12-18T22:02:07Z` and file sha256 `f1bcf407d38fb46c4bfbaa463c3cff0f36d0df634ab570952b7e5d667902d3c3`. Re-running the verifier refreshes `witness_generated_at` and therefore the local file digest; the pinned Git facts above are deterministic and unchanged.
+The witness snapshot is written only to the Git-ignored path `.zeenet/local/template/witness.json` (ignored via `.zeenet/local/`); it records `witness_schema: zeenet-template-witness-v1`, method `read_only_local_git_objects`, and an embedded inspection `schema: zeenet-template-inspect-v1`. At evidence capture it had `witness_generated_at: 2026-12-18T22:02:07Z` and file sha256 `f1bcf407d38fb46c4bfbaa463c3cff0f36d0df634ab570952b7e5d667902d3c3`. Re-running the verifier refreshes `witness_generated_at` and therefore the local file digest; the pinned Git facts above are deterministic and unchanged.
 
 ## Deterministic verification
 
@@ -88,7 +88,7 @@ What each check proves:
 | Witness snapshot, not an imitation UI | **Verified** | Ignored `zeenet-template-witness-v1` snapshot; no template source copied; no UI shell/imitation created |
 | No seeding before P1 | **Verified** | `web/` absent; `.zeenet/template/base.json` absent; `seed_performed: false`; `source_writes: none`; inspector has no seed/write command |
 | Public-safe, no source copy in Git | **Verified** | Templates/source remain in the approved mirror only; public report contains metadata/IDs, not source code |
-| Independent review and acceptance | **Pending review** | Must be reviewed by a separate reviewer before any acceptance receipt; author cannot approve own work |
+| Independent review and acceptance | **Accepted** | Independent reviewer PASS on 2026-12-19; receipt recorded in [`plan-status.json`](plan-status.json); author did not approve own work |
 
 ## Explicitly not done and non-claims
 
@@ -96,9 +96,11 @@ What each check proves:
 - No inspection of any unapproved or newer version as a substitute; the verified source is only the pinned commit/tree/license metadata from the approved mirror.
 - No claim that the upstream dependency tree is installable/safe as-is: banned `vite@7.1.11` and `axios@1.12.2` are present and block P1 install until reviewed and replaced.
 - No claim of full application security audit, license compatibility review beyond the MIT `LICENSE` verification, real-device/browser evidence, or UI acceptance.
-- No change to P0-01/P0-03/P0-04 evidence, `web/`, agents, product code, or P1 scope.
+- No change to P0-01/P0-03/P0-04 acceptance evidence, `web/`, agents, product code, or P1 scope; only current-count/status wording in those reports was updated.
 
 ## Independent review and acceptance evidence
 
-- **Current status:** **Pending** independent review. P0-17 remains `pending` with `receipt: null` in [`plan-status.json`](plan-status.json) until a separate reviewer returns a verdict on this report, the verifier, and the pinned upstream evidence.
-- **Review record:** to be recorded only from the independent reviewer's actual verdict; no acceptance is claimed in advance.
+- **Current status:** **Accepted** 2026-12-19 after independent review PASS. The receipt is recorded in [`plan-status.json`](plan-status.json).
+- **Review record:** A fresh, read-only reviewer who did not author the work reviewed `HEAD` `6a5ade304e7263f15180f53af94c0fd5bbfe7cb2` against the fixed implementation revision `40eb10b9d67d251d7e3a5bbb69dc538c76c5bb8c`. The reviewer independently verified the pinned commit/tree/parent/author identity, `247` files, MIT license and exact blobs, package/lock metadata, dependency counts, banned versions, and absence of `.env`/install lifecycle scripts; re-ran the verifier (all PASS); confirmed the canonical witness sha256 `f1bcf407d38fb46c4bfbaa463c3cff0f36d0df634ab570952b7e5d667902d3c3` and its ignored status; confirmed `web/` and `.zeenet/template/base.json` are absent, no template source was copied, and the approved mirror remained read-only. The reviewer created only a temporary ignored witness and removed it; the canonical witness was unchanged.
+- **Non-blocking review observations recorded:** (1) the approved mirror is a shallow single-commit snapshot, so provenance beyond the approved mirror is not re-established (now stated above); (2) the report wording about P0-01/P0-03/P0-04 evidence was clarified above; (3) `tools/verify_p0_17.sh` advertises Python 3.8+ while the verifier uses `Path.is_relative_to` (Python 3.9+), with no impact on the Python 3.14.4 evidence; (4) the inspector's `.env` guard checks only the root tree while an independent full-tree scan found no `.env` anywhere (future hardening); (5) `--witness-out` accepts arbitrary paths and writes before checking Git-ignore status, while the default/canonical path is ignored (future hardening); (6) the report's witness "schema" wording was clarified above. None blocks acceptance.
+- **Acceptance scope:** read-only provenance verification only; seeding, dependency install/replacement, UI work, and P1 remain unauthorized.
