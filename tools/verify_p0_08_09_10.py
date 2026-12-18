@@ -5,11 +5,12 @@ Creates a temporary local bare Git remote seeded with this checkout's reviewed
 files, then exercises the local watcher/lease gate, debounce publication with
 affected checks, negative security scans using runtime-built synthetic data
 only, stale/worktree-change blocking, ignored local state, and the Persian A4
-dashboard generated from the single plan-status.json source.
+dashboard generated from `plan-status.json` (plus blocker labels from the
+canonical gaps register).
 
 No GitHub, VPS, or external service is contacted and the real repository is
-not mutated. Local fixture results are not acceptance evidence for the pending
-P0-08/P0-09/P0-10 rows.
+not mutated. Local fixture results exercise tooling behavior only; row
+acceptance remains a separate evidence-backed review act.
 """
 from __future__ import annotations
 
@@ -684,11 +685,27 @@ def verify(tmp):
     dash_stdout, _ = ops(member, ["dashboard", "--offline", "--output", str(dashboard_out)])
     summary = kv_line(dash_stdout.strip().splitlines()[-1])
     html = dashboard_out.read_text(encoding="utf-8")
+    source_plan = json.loads((member / "docs" / "07-plan" / "plan-status.json").read_text(encoding="utf-8"))
+    expected_total = len([row for phase in source_plan["phases"] for row in phase["rows"]])
+    expected_accepted = len([row for phase in source_plan["phases"] for row in phase["rows"] if row["status"] == "accepted"])
+    expected_pending = expected_total - expected_accepted
+    assert source_plan["total"] == expected_total, source_plan
+    assert source_plan["accepted"] == expected_accepted and source_plan["pending"] == expected_pending, source_plan
+    first_open = None
+    for phase in source_plan["phases"]:
+        if phase["id"] == source_plan.get("active_phase"):
+            for row in phase["rows"]:
+                if row["status"] != "accepted":
+                    first_open = row["id"]
+                    break
+            break
+    assert first_open is not None, source_plan
+    progress = "%.2f%%" % (expected_accepted * 100.0 / expected_total)
     assert summary.get("dashboard") == "generated", summary
     assert summary.get("phases") == "12" and summary.get("tasks") == "118", summary
-    assert summary.get("accepted") == "4" and summary.get("pending") == "114", summary
-    assert summary.get("progress") == "3.39%", summary
-    assert summary.get("current") == "P0-05", summary
+    assert summary.get("accepted") == str(expected_accepted) and summary.get("pending") == str(expected_pending), summary
+    assert summary.get("progress") == progress, summary
+    assert summary.get("current") == first_open, summary
     blockers_count = int(summary["blockers"])
     assert blockers_count > 0, summary
     assert summary.get("vps") == "unknown", summary
@@ -700,10 +717,10 @@ def verify(tmp):
     assert len(re.findall(r'data-phase="[^"]+"', html)) == 12
     assert len(re.findall(r'data-row="[^"]+"', html)) == 118
     assert html.count('type="checkbox"') == 118
-    assert html.count('type="checkbox" disabled checked') == 4
-    assert "3.39%" in html and "4 از 118" in html
+    assert html.count('type="checkbox" disabled checked') == expected_accepted
+    assert progress in html and ("%d از %d" % (expected_accepted, expected_total)) in html
     assert "چک‌لیست ۱۲ فاز و ۱۱۸ وظیفه" in html
-    assert 'data-section="current" data-current-task="P0-05"' in html
+    assert ('data-section="current" data-current-task="%s"' % first_open) in html
     assert 'data-section="blockers" data-blocker-count="%d"' % blockers_count in html
     assert 'data-version="local"' in html and 'data-version="github"' in html
     assert (
@@ -712,9 +729,9 @@ def verify(tmp):
     ) in html
     assert "plan-status.json" in html and "فایل وضعیت موازی" in html
     print(
-        "dashboard_generated=PASS phases=12 tasks=118 accepted=4 pending=114 progress=3.39%% "
-        "current=P0-05 blockers=%d versions_separate=yes vps=Unknown a4_rtl_print=yes"
-        % blockers_count
+        "dashboard_generated=PASS phases=12 tasks=118 accepted=%d pending=%d progress=%s "
+        "current=%s blockers=%d versions_separate=yes vps=Unknown a4_rtl_print=yes"
+        % (expected_accepted, expected_pending, progress, first_open, blockers_count)
     )
 
     # Auto-refresh after plan-status.json changes (temp copy only; no status duplication).
@@ -761,13 +778,13 @@ def verify(tmp):
             if not watch_html.is_file():
                 return False
             try:
-                return "3.39%" in watch_html.read_text(encoding="utf-8")
+                return progress in watch_html.read_text(encoding="utf-8")
             except OSError:
                 return False
 
         assert wait_for(initial_html, 5.0), "dashboard initial generation timed out"
         data = json.loads(plan_copy.read_text(encoding="utf-8"))
-        assert data["accepted"] == 4 and data["pending"] == 114, data
+        assert data["accepted"] == expected_accepted and data["pending"] == expected_pending, data
         target = None
         for phase in data["phases"]:
             for row in phase["rows"]:
@@ -775,9 +792,21 @@ def verify(tmp):
                     row["status"] = "accepted"
                     target = row
         assert target is not None
-        data["accepted"] = 5
-        data["pending"] = 113
-        data["accepted_percent"] = 4.24
+        new_accepted = expected_accepted + 1
+        new_pending = expected_pending - 1
+        next_open = None
+        for phase in data["phases"]:
+            if phase["id"] == data.get("active_phase"):
+                for row in phase["rows"]:
+                    if row["status"] != "accepted":
+                        next_open = row["id"]
+                        break
+                break
+        assert next_open == "P0-06", next_open
+        new_progress = "%.2f%%" % (new_accepted * 100.0 / expected_total)
+        data["accepted"] = new_accepted
+        data["pending"] = new_pending
+        data["accepted_percent"] = round(new_accepted * 100.0 / expected_total, 2)
         for phase in data["phases"]:
             rows = phase["rows"]
             phase_accepted = sum(1 for row in rows if row["status"] == "accepted")
@@ -797,9 +826,9 @@ def verify(tmp):
             except OSError:
                 return False
             return (
-                "4.24%" in text
+                new_progress in text
                 and '<tr data-row="P0-05" class="accepted">' in text
-                and 'data-current-task="P0-06"' in text
+                and ('data-current-task="%s"' % next_open) in text
             )
 
         assert wait_for(refreshed_html, 5.0), "dashboard auto-refresh timed out"
@@ -816,9 +845,10 @@ def verify(tmp):
         dash_handle.close()
     dash_out = dash_log.read_text(encoding="utf-8", errors="replace")
     assert dash_out.count("dashboard=generated") >= 2, dash_out
-    assert "progress=3.39% current=P0-05" in dash_out, dash_out
-    assert "progress=4.24% current=P0-06" in dash_out, dash_out
-    print("dashboard_auto_refresh=PASS initial=3.39% updated=4.24% current=P0-05->P0-06")
+    assert ("progress=%s current=%s" % (progress, first_open)) in dash_out, dash_out
+    assert ("progress=%s current=%s" % (new_progress, next_open)) in dash_out, dash_out
+    print("dashboard_auto_refresh=PASS initial=%s updated=%s current=%s->%s" % (
+        progress, new_progress, first_open, next_open))
 
     assert rev_parse(remote, "refs/heads/main") == published
     print("scope=local_temp_fixture_only github_mutation=no vps_deployment=no row_acceptance=not_claimed")

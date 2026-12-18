@@ -118,6 +118,6 @@ Phase B remains pending and requires separate owner authorization before changin
 | Real viewer test for second member | **Blocked** — no second member/account/device; not simulated |
 | Unauthorized-push rejection | **Blocked** — Phase A does not block normal pushes by a write-authorized second member; no second writer exists to test rejection; not claimed |
 | MFA per developer | **Pending onboarding verification**; API currently cannot confirm the owner's MFA state |
-| P0-05 plan row | Remains **`pending`** with `receipt: null`; counts remain 118 total / 4 accepted / 114 pending |
+| P0-05 plan row | Remains **`pending`** with `receipt: null`; current counts live in `docs/07-plan/plan-status.json` (`118` total / `5` accepted / `113` pending after P0-10 acceptance) |
 
 The shared commands, exit codes, recovery procedure, and agent protocol are in [writer lease and shared agent workflow](../06-operations/writer-lease-workflow.md).
