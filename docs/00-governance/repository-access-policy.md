@@ -4,7 +4,7 @@
 
 **Policy candidate recorded 2026-12-18 for P0-05; P0-05 remains `pending`.** This document is the canonical access policy for the ZeeNet V5 repository and five-developer team. The companion [writer-lease workflow](../06-operations/writer-lease-workflow.md) defines the shared command protocol, and the [P0-05 execution report](../07-plan/p0-05-execution-report.md) records the local lease verification, the read-only GitHub capability snapshot, and the evidence that is still blocked.
 
-This policy covers repository access, not product authentication or customer/admin application roles. It does not configure GitHub by itself. Unless the report records an executed and reviewed change, current GitHub settings remain the observed baseline: public repository, owner `starqom` as the only collaborator/admin, no branch protection, no rulesets, no additional members, and no server-side enforcement of the writer lease.
+This policy covers repository access, not product authentication or customer/admin application roles. It does not configure GitHub by itself. On 2026-12-18, after explicit owner confirmation (`starqom`), Phase A classic branch protection was applied to `main` through `tools/main_protection.py` and verified: force pushes and branch deletion are blocked, administrators are enforced, and linear history is required. The remaining baseline is unchanged: public repository, owner `starqom` as the only collaborator/admin, no rulesets, no additional members, no required PR review/status check or push-actor restriction, no CI lease check, and no server-side enforcement of the writer lease.
 
 Related authority: [repository visibility](repository-visibility.md) (public-now/refined-only and private-before-P4), [delivery gates and evidence](../06-operations/delivery-gates-and-evidence.md) (single writer lease, Git safety, acceptance evidence), [conflicts register](conflicts-register.md) (C-02), and [gaps and missing items](gaps-and-missing-items.md).
 
@@ -75,7 +75,7 @@ Onboarding and access-grant rules:
 | Session/device binding | `renew`, `release`, and `guard` require the local session and device id recorded in the leased commit | A second clone/session—even under the same owner handle—cannot act as holder without acquiring/recovering | Local files can be copied; not cryptographic authentication against a hostile push-authorized user |
 | Stale-base guard | `guard` confirms active lease, matching holder, non-expired TTL, and `origin/main == lease.base_sha` | A writer whose base is stale is blocked before publication; renewal to a new base requires explicit `--base-sha` equal to current `origin/main` | Advisory unless called by the publisher; race window remains between guard and push |
 | Git fast-forward | Normal push to `main` rejects a non-descendant commit as non-fast-forward | Stale/divergent local histories cannot fast-forward silently | Does not block a descendant commit made without the guard, force-push, or unauthorized push when unprotected |
-| GitHub server-side controls | Protect `main`/rulesets, required PR/status checks, force-push/deletion blocks, restricted pushers, org roles/MFA where applicable | Actual server rejection of unauthorized or stale/bypassing pushes | **Not configured or verified now**; availability/behavior must be probed after choosing the repository/plan model |
+| GitHub server-side controls | Protect `main`/rulesets, required PR/status checks, force-push/deletion blocks, restricted pushers, org roles/MFA where applicable | Actual server rejection of unauthorized or stale/bypassing pushes | **Phase A applied 2026-12-18** (force-push/deletion blocked, admins enforced, linear history); PR/status checks, restricted pushers, lease enforcement, and org/MFA controls remain **not configured/verified** |
 | Real second-member evidence | Second developer/viewer attempts with their own account on their own device; owner observes GitHub result | Required viewer/unauthorized-push evidence for P0-05 acceptance | **Blocked:** second member/device is unavailable; local fixtures are not a substitute |
 
 Target server-side minimum before granting a second writer or accepting P0-05:
@@ -85,6 +85,26 @@ Target server-side minimum before granting a second writer or accepting P0-05:
 3. Keep write grants temporary and least-privilege; verify a real viewer cannot push while the lease is held and cannot acquire while another lease is active.
 4. Record server-side evidence (API snapshot plus real member/device results) in the P0-05 report; only then may P0-05 acceptance be considered.
 
+### Phase A applied (2026-12-18; owner-confirmed) and Phase B gates
+
+The owner confirmed applying only the non-disruptive Phase A protections on the current personal public repository. `tools/main_protection.py` (read-only plan by default; `--apply` requires `--confirm-owner`) applied classic branch protection on `main` with exactly:
+
+```json
+{
+  "required_status_checks": null,
+  "enforce_admins": true,
+  "required_pull_request_reviews": null,
+  "restrictions": null,
+  "required_linear_history": true,
+  "allow_force_pushes": false,
+  "allow_deletions": false
+}
+```
+
+The script's follow-up GET verification passed for `enforce_admins`, linear history, blocked force-push, and blocked deletion, with no PR/status-check or push-restriction requirements. The read-only probe at `2026-12-18T18:53:11Z` reports `main_protected=yes protection_detail=present`, still public, one collaborator (`starqom:admin`), zero rulesets/invitations/keys/webhooks/environments/Actions secrets/variables, and no remote mutation during probing. This does **not** close P0-05: it blocks force pushes and deletion but does not stop a write-authorized member's normal push, enforce the writer lease, or prove unauthorized-push rejection.
+
+Phase B remains pending and requires separate owner authorization before changing: required PR review and required CI status check (with a server-side validation of the active lease holder/base), and/or an eligible organization/plan with restricted pushers, teams, and organization MFA; onboarding four personal accounts with MFA/credential attestation; real second-member viewer/unauthorized-push rejection evidence; and re-probing availability after any visibility change (public to private before P4) or plan change.
+
 ## Enforcement and evidence status
 
 | Requirement | Current status |
@@ -93,9 +113,10 @@ Target server-side minimum before granting a second writer or accepting P0-05:
 | Public-now refined-only publication and private-before-P4 checklist | **Guardrail recorded; private transition not executed/evidenced** |
 | Central writer lease with expiry/recovery, stale-base and concurrent acquisition controls | **Tooling built and locally verified** in a temporary local Git fixture; no remote lease branch created |
 | Shared OpenCode/Claude Code/Codex mechanism | **Agent-agnostic CLI, wrapper, and protocol delivered**; OpenCode available locally and wrapper exercised; Claude Code/Codex CLIs absent, so their execution is not claimed |
-| GitHub server-side capability probe | **Read-only probe executed**; current snapshot recorded in the [P0-05 report](../07-plan/p0-05-execution-report.md) |
+| GitHub server-side capability probe | **Read-only probe executed**; current snapshot recorded in the [P0-05 report](../07-plan/p0-05-execution-report.md) and [delivery gates](../06-operations/delivery-gates-and-evidence.md); follow-up read-only snapshot after Phase A recorded in [delivery gates](../06-operations/delivery-gates-and-evidence.md) |
+| GitHub server-side `main` protection | **Phase A applied 2026-12-18 after owner confirmation**: classic branch protection blocks force-push/deletion, enforces admins, requires linear history; no PR review, status check, or push-actor restriction; no rulesets; no lease enforcement. Phase B remains pending |
 | Real viewer test for second member | **Blocked** — no second member/account/device; not simulated |
-| Unauthorized-push rejection | **Blocked** — `main` unprotected and no second writer; not tested/claimed |
+| Unauthorized-push rejection | **Blocked** — Phase A does not block normal pushes by a write-authorized second member; no second writer exists to test rejection; not claimed |
 | MFA per developer | **Pending onboarding verification**; API currently cannot confirm the owner's MFA state |
 | P0-05 plan row | Remains **`pending`** with `receipt: null`; counts remain 118 total / 4 accepted / 114 pending |
 

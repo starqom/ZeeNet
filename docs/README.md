@@ -24,7 +24,12 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 │   ├── zn_lease.sh
 │   ├── verify_p0_05.py
 │   ├── verify_p0_05.sh
-│   └── probe_github_access.py
+│   ├── probe_github_access.py
+│   ├── main_protection.py
+│   ├── zn_shift.py
+│   ├── zn_shift.sh
+│   ├── verify_p0_06_07.py
+│   └── verify_p0_06_07.sh
 └── docs/
     ├── README.md
     ├── 00-governance/
@@ -78,10 +83,13 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 | `tools/zn_lease.py`, `tools/zn_lease.sh` | P0-05 agent-agnostic writer-lease CLI + shared Bash wrapper (row pending acceptance; cooperative client-side control) |
 | `tools/verify_p0_05.py`, `tools/verify_p0_05.sh` | Deterministic local P0-05 lease verification against a temporary bare remote; no GitHub or Docker dependency |
 | `tools/probe_github_access.py` | Read-only GitHub server-side access-control state/capability probe; GET requests only |
+| `tools/main_protection.py` | Owner-confirmed Phase A classic branch-protection plan/apply helper for `main`; read-only by default, explicit `--apply --confirm-owner` required for the single PUT mutation |
+| `tools/zn_shift.py`, `tools/zn_shift.sh` | Independent P0-06/P0-07 agent-agnostic team bootstrap/shift CLI + shared Bash wrapper: `bootstrap`, `sync`/`sync --check`, `validate`, `status`, shared `launch` for OpenCode/Claude Code/Codex |
+| `tools/verify_p0_06_07.py`, `tools/verify_p0_06_07.sh` | Deterministic local P0-06/P0-07 fixture verification (bootstrap, wrapper/launcher, sync/stale, network loss, conflicts, crashed lock expiry, corrupt lock); no GitHub mutation, force-push, auto-stash, or container start |
 | `docs/README.md` | This map, reading order, and structure rationale |
 | `00-governance/authority-and-change-control.md` | Source precedence, status vocabulary, change and acceptance rules |
 | `00-governance/repository-visibility.md` | Public/private status, private-before-P4 guardrail, publishable vs forbidden material |
-| `00-governance/repository-access-policy.md` | P0-05 access policy (pending row): five-developer seats, MFA/personal credentials, least privilege, writer-lease/viewer rules, server-side enforcement targets |
+| `00-governance/repository-access-policy.md` | P0-05 access policy (pending row): five-developer seats, MFA/personal credentials, least privilege, writer-lease/viewer rules, owner-confirmed Phase A `main` protection, remaining Phase B server-side targets |
 | `00-governance/source-register.md` | Human-readable classification of all 67 sources, archive integrity summary |
 | `00-governance/source-register.json` | Machine-readable source inventory with hashes, classes, authority, disposition |
 | `00-governance/conflicts-register.md` | Older/current conflicts and how each is resolved or still open |
@@ -100,7 +108,7 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 | `04-sms-engine/inbox-and-monitoring.md` | Inbound inbox ACL, monitoring domains, incident handling, reports/exports |
 | `05-ui/ui-and-ux-standards.md` | Template pin, Iranian RTL/Jalali/rial UI rules, tables, cards, modal, privacy projection |
 | `06-operations/capacity-and-performance.md` | Capacity target, experiments, metrics, stop conditions, host constraints |
-| `06-operations/delivery-gates-and-evidence.md` | D6/D7/UI-BASE-01 gates, host blocks, acceptance and four-line reporting rules |
+| `06-operations/delivery-gates-and-evidence.md` | D6/D7/UI-BASE-01 gates, host blocks, acceptance and four-line reporting rules, P0-05 Phase A protection evidence, P0-06/P0-07 independent local tooling evidence and blockers |
 | `06-operations/writer-lease-workflow.md` | P0-05 shared writer-lease commands, exit codes, shift/viewer/recovery procedures, and OpenCode/Claude Code/Codex protocol |
 | `07-plan/v5-rebuild-plan.md` | Refined V5 plan summary, phase counts, P0 queue, privacy status |
 | `07-plan/plan-status.json` | Machine-readable sanitized plan snapshot: 118 rows, 4 accepted (P0-01, P0-02, P0-03, P0-04), 114 pending, public with guardrail |
