@@ -29,7 +29,11 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 │   ├── zn_shift.py
 │   ├── zn_shift.sh
 │   ├── verify_p0_06_07.py
-│   └── verify_p0_06_07.sh
+│   ├── verify_p0_06_07.sh
+│   ├── zn_ops.py
+│   ├── zn_ops.sh
+│   ├── verify_p0_08_09_10.py
+│   └── verify_p0_08_09_10.sh
 └── docs/
     ├── README.md
     ├── 00-governance/
@@ -86,6 +90,8 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 | `tools/main_protection.py` | Owner-confirmed Phase A classic branch-protection plan/apply helper for `main`; read-only by default, explicit `--apply --confirm-owner` required for the single PUT mutation |
 | `tools/zn_shift.py`, `tools/zn_shift.sh` | Independent P0-06/P0-07 agent-agnostic team bootstrap/shift CLI + shared Bash wrapper: `bootstrap`, `sync`/`sync --check`, `validate`, `status`, shared `launch` for OpenCode/Claude Code/Codex |
 | `tools/verify_p0_06_07.py`, `tools/verify_p0_06_07.sh` | Deterministic local P0-06/P0-07 fixture verification (bootstrap, wrapper/launcher, sync/stale, network loss, conflicts, crashed lock expiry, corrupt lock); no GitHub mutation, force-push, auto-stash, or container start |
+| `tools/zn_ops.py`, `tools/zn_ops.sh` | Independent P0-08/P0-09/P0-10 local ops CLI + shared Bash wrapper: debounced lease-guarded watcher with affected checks, receipt, fast-forward commit/push (no force-push/auto-stash/deletion); secret/sensitive/private-data scanner; single-source Persian RTL A4 dashboard generator with `--watch` refresh and **Unknown** VPS version |
+| `tools/verify_p0_08_09_10.py`, `tools/verify_p0_08_09_10.sh` | Deterministic local P0-08/P0-09/P0-10 fixture verification (single watcher lock, lease/session block, debounce reset, affected-test failure/worktree-change/stale-base blocks, receipt/commit/push/lease checkpoint, synthetic secret/sensitive-data negatives, A4/RTL dashboard counts/blocks/versions, `--watch` auto-refresh); no GitHub/VPS mutation or row acceptance |
 | `docs/README.md` | This map, reading order, and structure rationale |
 | `00-governance/authority-and-change-control.md` | Source precedence, status vocabulary, change and acceptance rules |
 | `00-governance/repository-visibility.md` | Public/private status, private-before-P4 guardrail, publishable vs forbidden material |
@@ -108,7 +114,7 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 | `04-sms-engine/inbox-and-monitoring.md` | Inbound inbox ACL, monitoring domains, incident handling, reports/exports |
 | `05-ui/ui-and-ux-standards.md` | Template pin, Iranian RTL/Jalali/rial UI rules, tables, cards, modal, privacy projection |
 | `06-operations/capacity-and-performance.md` | Capacity target, experiments, metrics, stop conditions, host constraints |
-| `06-operations/delivery-gates-and-evidence.md` | D6/D7/UI-BASE-01 gates, host blocks, acceptance and four-line reporting rules, P0-05 Phase A protection evidence, P0-06/P0-07 independent local tooling evidence and blockers |
+| `06-operations/delivery-gates-and-evidence.md` | D6/D7/UI-BASE-01 gates, host blocks, acceptance and four-line reporting rules, P0-05 Phase A protection evidence, and P0-06..P0-10 independent local tooling evidence and blockers |
 | `06-operations/writer-lease-workflow.md` | P0-05 shared writer-lease commands, exit codes, shift/viewer/recovery procedures, and OpenCode/Claude Code/Codex protocol |
 | `07-plan/v5-rebuild-plan.md` | Refined V5 plan summary, phase counts, P0 queue, privacy status |
 | `07-plan/plan-status.json` | Machine-readable sanitized plan snapshot: 118 rows, 4 accepted (P0-01, P0-02, P0-03, P0-04), 114 pending, public with guardrail |
