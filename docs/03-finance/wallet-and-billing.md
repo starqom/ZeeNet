@@ -26,7 +26,7 @@ Nothing in this document is implemented or approved for live financial operation
 
 - **Ownership:** each customer account has one wallet/billing identity. Legacy organization/subuser/shared-wallet or Act-As wallet projections are removed from the active product model (C-03, G-08). Wallet/report queries remain scoped to the owning customer or authorized admin.
 - **Creation and activation:** a wallet is created with the account (RC11 retained/P5-01), independent of KYC completion, so financial history and state exist; however, real charging, sending, gifts, and panel purchase follow the owner lifecycle after document review. No financial entitlement or real credit is activated from an incomplete KYC state.
-- **Balances:** separate **cash** and **gift/promotional** credit sources at minimum, with a spendable total subject to active eligibility. Customer UI shows current cash balance, current gift balance, and current total balance from current snapshots, not filtered sums. Gift expiry/use priority and mixed-source spending order remain open (C-06, G-10).
+- **Balances:** one wallet balance, also called credit. Track gift issuance internally for seven-day expiry. Never expire ordinary deposits. See [ADR-0004](../02-architecture/adr-0004-local-account-boundaries.md).
 - **No cash-out/transfer:** customer-to-customer credit transfer and cash withdrawal to a bank account are forbidden (retained RC11 rules). Refunds return to the original wallet source (cash or gift), never automatically converted to cash (C-07).
 - **Inactive account:** spending stops for disabled/inactive accounts, while historical balance/ledger and valid refund processing are preserved. Historical financial records are never deleted when account status changes.
 - **Negative internal/system account:** customer negative balance is forbidden. The old RC11 "mother account" exception for OTP/system fallback is not confirmed for V5; default is **no negative balance** for any account until an explicit owner exception is approved (C-12).
@@ -52,14 +52,14 @@ Nothing in this document is implemented or approved for live financial operation
 4. On approval, in one transaction: record verified actual amount, compute net credit `floor(actual * 10 / 11)` and tax difference, credit the wallet's cash bucket, record ledger/tax entries, mark the request approved, and write notification/outbox records. Repeated approval or duplicate callbacks cannot credit twice.
 5. In-panel notification is created after approval/rejection. Optional SMS notification is customer-funded and subject to credit/eligibility rules; payment success does not depend on SMS or PDF generation. Failed notifications are tracked independently.
 6. Receipts/invoices are private to the customer and authorized admins; no sensitive bank data, purchase cost, or profit is exposed in unauthorized reports/exports.
-7. Payment reports provide server-filtered/sorted searchable lists and authorized Excel/PDF export. Accounting/tax invoice format, legal requirements, bank verification methods, file type/size limits, and whether a bank-card field is required remain open (G-10, G-11).
+7. Payment reports provide server-filtered/sorted searchable lists and authorized Excel/PDF export. Accounting/tax invoice format, legal requirements, bank verification methods, file type/size limits, and retention remain open (G-10, G-11).
 
 ## Gifts, offers, and plan/panel purchase
 
 - **Panel purchase gift:** after a confirmed successful panel purchase, a cash gift applies once per same panel. Base gift value is editable by authorized admin configuration and excluded from this public doc.
 - **Free-plan gift:** after identity approval, the free-plan gift applies under the approved eligibility rule. It is distinct from the panel-purchase gift and from the old RC11 single KYC "offer" model (C-06).
 - **No quota conversion:** gifts are rial wallet credit, not converted into an SMS-count quota.
-- **Idempotency/abuse:** partial KYC, repeated approval, two concurrent sessions, or repeated purchase confirmation must not double-issue a gift. Gift eligibility, expiry, usage priority, funding source, and multiple-panel behavior remain open and must be settled before commercial launch.
+- **Idempotency/abuse:** partial KYC, repeated approval, two concurrent sessions, or repeated purchase confirmation must not double-issue a gift. Allocation and funding source remain open and must be settled before commercial launch.
 - **Old "offer" model:** RC11 temporary/tariff-based offer sizing, expiry, and refund-to-cash rules are superseded or open; do not implement them as active rules without a new owner decision.
 
 ## Tariffs, plans, pricing, and campaign cost snapshots
@@ -104,6 +104,6 @@ Nothing in this document is implemented or approved for live financial operation
 - G-02: D6 commercial contract/approved provider tariff and plan catalog.
 - G-06: provider cost granularity, numeric delivery mapping, provider contract/rate behavior.
 - G-10: tax/invoice/legal accounting treatment, payment/bank verification, KYC retention, exact plan/gift configuration.
-- C-06/G-10: gift expiry/funding/use priority/multiple panels and whether any old offer survives.
+- C-06/G-10: gift funding and consumption allocation.
 - C-12/G-11: no-negative rule for any internal system account, parameters/bounds.
 - G-13: backup/restore/security evidence; G-16: independent review. No live financial operation or acceptance is claimed.

@@ -131,7 +131,7 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 | `release/runtime.lock.json` | P0-11 release lock: pinned base digest, image version, PECL `redis-6.3.0`, required/forbidden extensions, SHA-256 of locked `infra/php` context inputs, healthcheck path, runtime scan policy and size budget |
 | `docs/README.md` | This map, reading order, and structure rationale |
 | `00-governance/authority-and-change-control.md` | Source precedence, status vocabulary, change and acceptance rules |
-| `00-governance/repository-visibility.md` | Public/private status, private-before-P4 guardrail, publishable vs forbidden material |
+| `00-governance/repository-visibility.md` | Public/private status, publication checks, publishable vs forbidden material |
 | `00-governance/repository-access-policy.md` | P0-05 access policy (pending row): five-developer seats, MFA/personal credentials, least privilege, writer-lease/viewer rules, owner-confirmed Phase A `main` protection, deferred Phase B server-side targets, suspended second-member/device evidence |
 | `00-governance/source-register.md` | Human-readable classification of all 67 sources, archive integrity summary |
 | `00-governance/source-register.json` | Machine-readable source inventory with hashes, classes, authority, disposition |

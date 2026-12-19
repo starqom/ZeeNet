@@ -244,7 +244,7 @@ def parse_status_z(data):
 
 
 def status_entries(repo):
-    data = git(repo, "status", "--porcelain=v1", "-z", "--untracked-files=all").stdout.decode("utf-8", "replace")
+    data = git(repo, "status", "--porcelain=v1", "--no-renames", "-z", "--untracked-files=all").stdout.decode("utf-8")
     return parse_status_z(data)
 
 
@@ -262,7 +262,7 @@ def tracked_paths(repo):
 
 
 def staged_paths(repo):
-    data = git(repo, "diff", "--cached", "--name-only", "-z").stdout.decode("utf-8", "replace")
+    data = git(repo, "diff", "--cached", "--no-renames", "--name-only", "-z").stdout.decode("utf-8")
     return sorted(item for item in data.split("\0") if item)
 
 
@@ -277,12 +277,14 @@ def hash_file(path):
     return digest
 
 
-def worktree_signature(repo, entries=None):
+def worktree_signature(repo, entries=None, *, content_only=False):
     if entries is None:
         entries = status_entries(repo)
     digest = hashlib.sha256()
-    for code, path in sorted(entries):
-        digest.update(code.encode("utf-8"))
+    # Staging changes status codes and can reorder a mix of new and modified files.
+    for code, path in sorted(entries, key=lambda entry: (entry[1], entry[0])):
+        if not content_only:
+            digest.update(code.encode("utf-8"))
         digest.update(b"\0")
         digest.update(path.encode("utf-8", "surrogateescape"))
         digest.update(b"\0")
@@ -476,6 +478,39 @@ def print_findings(findings):
         print("finding=%s" % token)
 
 
+def scan_index(repo, paths):
+    """Scan exact index objects, including files modified after staging."""
+    wanted = set(paths)
+    findings = []
+    files = 0
+    for record in git(repo, "ls-files", "--stage", "-z").stdout.split(b"\0"):
+        if not record:
+            continue
+        meta, raw = record.split(b"\t", 1)
+        path = raw.decode("utf-8")
+        if path not in wanted:
+            continue
+        mode, oid, stage = meta.decode("ascii").split()
+        rule = path_rule(path)
+        if stage != "0" or mode not in {"100644", "100755"}:
+            findings.append((path, "unsafe-index-entry"))
+        elif rule:
+            findings.append((path, rule))
+        elif int(git_text(repo, "cat-file", "-s", oid)) > MAX_SCAN_BYTES:
+            findings.append((path, "large-file"))
+        else:
+            files += 1
+            data = git(repo, "cat-file", "blob", oid).stdout
+            if b"\0" in data[:4096]:
+                findings.append((path, "binary-file"))
+                continue
+            try:
+                scan_text(path, data.decode("utf-8"), findings)
+            except UnicodeDecodeError:
+                findings.append((path, "non-utf8"))
+    return files, findings
+
+
 def cmd_scan(args):
     repo = repo_root(args.repo)
     if args.all:
@@ -487,7 +522,7 @@ def cmd_scan(args):
     else:
         paths = changed_paths(repo)
         mode = "worktree"
-    files, findings = scan_paths(repo, paths)
+    files, findings = scan_index(repo, paths) if mode == "staged" else scan_paths(repo, paths)
     if findings:
         print_findings(findings)
         print("scan=FAIL mode=%s files=%d findings=%d" % (mode, files, len(findings)))
@@ -497,13 +532,14 @@ def cmd_scan(args):
 
 
 def find_bash():
-    candidates = [shutil.which("bash")]
+    candidates = []
     if os.name == "nt":
         program_files = os.environ.get("ProgramFiles", r"C:\Program Files")
         for rel in ("Git/bin/bash.exe", "Git/usr/bin/bash.exe"):
             candidate = Path(program_files) / rel
             if candidate.exists():
                 candidates.append(str(candidate))
+    candidates.append(shutil.which("bash"))
     for candidate in candidates:
         if not candidate:
             continue
@@ -544,15 +580,12 @@ def check_markdown_links(repo, paths):
 
 def run_affected_tests(repo, paths, override=None):
     names = []
-    if override:
-        proc = run(override, cwd=repo, timeout=300)
-        if proc.returncode != 0:
-            raise OpsError(EXIT_CONFLICT, "custom affected test failed (exit %d)" % proc.returncode)
-        return ["custom"]
-
     python_paths = [p for p in paths if p.endswith(".py") and (repo / p).is_file()]
     if python_paths:
-        compile_python(python_paths)
+        try:
+            compile_python(repo / path for path in python_paths)
+        except (SyntaxError, UnicodeError) as exc:
+            raise OpsError(EXIT_CONFLICT, "Python syntax check failed") from exc
         names.append("python-syntax")
 
     shell_paths = [p for p in paths if p.endswith(".sh") and (repo / p).is_file()]
@@ -560,9 +593,10 @@ def run_affected_tests(repo, paths, override=None):
         bash = find_bash()
         if not bash:
             raise OpsError(EXIT_CONFLICT, "Bash is required to validate changed shell scripts")
-        proc = run([bash, "-n"] + shell_paths, cwd=repo, timeout=60)
-        if proc.returncode != 0:
-            raise OpsError(EXIT_CONFLICT, "shell syntax check failed")
+        for path in shell_paths:
+            proc = run([bash, "-n", "--", path], cwd=repo, timeout=60)
+            if proc.returncode != 0:
+                raise OpsError(EXIT_CONFLICT, "shell syntax check failed")
         names.append("bash-syntax")
 
     markdown_paths = [p for p in paths if p.endswith(".md")]
@@ -588,6 +622,11 @@ def run_affected_tests(repo, paths, override=None):
         if proc.returncode != 0:
             raise OpsError(EXIT_CONFLICT, "git diff --check failed")
         names.append("git-diff-check")
+    if override:
+        proc = run(override, cwd=repo, timeout=300)
+        if proc.returncode != 0:
+            raise OpsError(EXIT_CONFLICT, "custom affected test failed (exit %d)" % proc.returncode)
+        names.append("custom")
     return names
 
 
@@ -703,13 +742,22 @@ def write_receipt(repo, data):
 
 
 def commit_paths(repo, base, diff_hash, tests, paths):
-    git(repo, "add", "-A", "--", *paths)
+    if (repo / git_text(repo, "rev-parse", "--git-path", "MERGE_HEAD")).exists():
+        raise OpsError(EXIT_CONFLICT, "pending merge; staging and publication blocked")
+    git(repo, "--literal-pathspecs", "add", "-A", "--", *paths)
+    tree = git_text(repo, "write-tree")
     staged = staged_paths(repo)
     if sorted(staged) != sorted(paths):
         raise OpsError(EXIT_CONFLICT, "staged paths do not match scanned paths; publication blocked")
     current_entries = status_entries(repo)
-    if worktree_signature(repo, current_entries) != diff_hash:
+    if worktree_signature(repo, current_entries, content_only=True) != diff_hash:
         raise OpsError(EXIT_CONFLICT, "worktree changed while staging; publication blocked")
+    _, findings = scan_index(repo, staged)
+    if findings:
+        print_findings(findings)
+        raise OpsError(EXIT_ERROR, "index safety scan rejected publication")
+    if git_text(repo, "write-tree") != tree:
+        raise OpsError(EXIT_CONFLICT, "index changed during scan")
     message = "watcher: publish %d file%s\n\nbase: %s\ndiff_sha256: %s\ntests: %s\nscan: PASS\n" % (
         len(staged),
         "" if len(staged) == 1 else "s",
@@ -732,9 +780,11 @@ def commit_paths(repo, base, diff_hash, tests, paths):
     if proc.returncode != 0:
         raise OpsError(EXIT_CONFLICT, "automatic commit failed; no push attempted")
     head = git_text(repo, "rev-parse", "HEAD")
-    parent = git_text(repo, "rev-parse", "HEAD^")
-    if parent != base:
-        raise OpsError(EXIT_CONFLICT, "new commit is not based directly on origin/main")
+    if git_text(repo, "rev-parse", head + "^{tree}") != tree:
+        raise OpsError(EXIT_CONFLICT, "committed tree differs from scanned index; push blocked")
+    ancestry = git_text(repo, "--no-replace-objects", "rev-list", "--parents", "-n", "1", head)
+    if ancestry.split() != [head, base]:
+        raise OpsError(EXIT_CONFLICT, "publication requires origin/main as the sole parent")
     return head, staged
 
 
@@ -749,6 +799,7 @@ def publish_once(repo, remote, branch, push_mode, test_command=None):
     if findings:
         print_findings(findings)
         raise OpsError(EXIT_ERROR, "safety scan rejected publication (%d finding(s))" % len(findings))
+    digest = worktree_signature(repo, entries, content_only=True)
     before = worktree_signature(repo, entries)
     tests = run_affected_tests(repo, paths, test_command)
     after_entries = status_entries(repo)
@@ -767,7 +818,7 @@ def publish_once(repo, remote, branch, push_mode, test_command=None):
     if recheck_findings:
         print_findings(recheck_findings)
         raise OpsError(EXIT_ERROR, "safety scan rejected publication before commit (%d finding(s))" % len(recheck_findings))
-    head, staged = commit_paths(repo, base, after, tests, paths)
+    head, staged = commit_paths(repo, base, digest, tests, paths)
     receipt = {
         "schema": "zeenet-watch-receipt-v1",
         "status": "committed",
@@ -775,7 +826,7 @@ def publish_once(repo, remote, branch, push_mode, test_command=None):
         "base": base,
         "head": head,
         "files": len(staged),
-        "diff_sha256": after,
+        "diff_sha256": digest,
         "tests": tests,
         "scan": "PASS",
         "push": "not_attempted",
@@ -788,7 +839,13 @@ def publish_once(repo, remote, branch, push_mode, test_command=None):
             receipt["push"] = "blocked"
             write_receipt(repo, receipt)
             raise OpsError(EXIT_CONFLICT, "origin/%s moved before push; commit kept locally" % branch)
-        proc = git(repo, "push", "--porcelain", remote, "HEAD:%s" % branch, check=False, timeout=120)
+        try:
+            lease_guard(repo, remote)
+        except OpsError:
+            receipt.update(status="push_blocked_lease", push="blocked", lease="guard_failed")
+            write_receipt(repo, receipt)
+            raise
+        proc = git(repo, "push", "--porcelain", remote, "%s:refs/heads/%s" % (head, branch), check=False, timeout=120)
         if proc.returncode != 0:
             receipt["status"] = "push_failed"
             receipt["push"] = "rejected"
@@ -989,6 +1046,8 @@ def render_dashboard(repo, data, blockers, offline=False):
     accepted = data["accepted"]
     pending = data["pending"]
     percent = (accepted * 100.0 / total) if total else 0.0
+    local_rows = [row for phase in phases if phase["id"] in {"P0", "P1", "P2", "P3"} for row in phase["rows"]]
+    local_accepted = sum(row["status"] == "accepted" for row in local_rows)
     active_phase = data.get("active_phase") or phases[0]["id"]
     current = None
     for phase in phases:
@@ -1065,7 +1124,9 @@ def render_dashboard(repo, data, blockers, offline=False):
     out.append('<p class="meta">تولید خودکار از <code>docs/07-plan/plan-status.json</code> — تاریخ snapshot: %s — تولید: %s</p>' % (esc(plan_snapshot), esc(generated)))
     out.append('<button class="no-print" onclick="window.print()">چاپ A4</button>')
     out.append('<div class="cards">')
-    out.append('<div class="card" data-card="progress"><span>درصد پیشرفت</span><strong>%.2f%%</strong><small>%d از %d ردیف</small></div>' % (percent, accepted, total))
+    out.append('<div class="card" data-card="progress"><span>پیشرفت رسمی کل پروژه</span><strong>%.2f%%</strong><small>%d از %d ردیف</small></div>' % (percent, accepted, total))
+    if local_rows:
+        out.append('<div class="card" data-card="local-progress"><span>پیشرفت مأموریت محلی P0 تا P3</span><strong>%.2f%%</strong><small>%d از %d ردیف پذیرفته‌شده</small></div>' % (100.0 * local_accepted / len(local_rows), local_accepted, len(local_rows)))
     out.append('<div class="card" data-card="phases"><span>فازها</span><strong>%d</strong><small>۱۲ فاز برنامه</small></div>' % len(phases))
     out.append('<div class="card" data-card="pending"><span>در انتظار</span><strong>%d</strong><small>ردیف‌های باقی‌مانده</small></div>' % pending)
     out.append('<div class="card" data-card="blockers"><span>موانع</span><strong>%d</strong><small>موانع مستند باز</small></div>' % len(blockers))
@@ -1257,7 +1318,7 @@ def build_parser():
     watch.add_argument("--debounce", type=float, default=15.0, help="Seconds of quiet before publication (default: 15)")
     watch.add_argument("--interval", type=float, default=0.5, help="Polling interval in seconds (default: 0.5)")
     watch.add_argument("--push-mode", choices=("direct", "none"), default="direct", help="Fast-forward push or commit locally only")
-    watch.add_argument("--test-command", help="Trusted custom command replacing affected-test selection (local use)")
+    watch.add_argument("--test-command", help="Trusted additional command after mandatory affected tests (local use)")
     watch.set_defaults(func=cmd_watch)
 
     dashboard = sub.add_parser("dashboard", help="Generate the Persian A4 dashboard from plan-status.json")

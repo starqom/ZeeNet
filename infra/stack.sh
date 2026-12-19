@@ -13,7 +13,7 @@ usage() {
 Usage: infra/stack.sh [--env dev|test|staging] <command> [args...]
 
 Environment profiles (single compose.yaml, separate project/volumes/secrets):
-  dev      local development, 127.0.0.1:8080 (default)
+  dev      local development, 127.0.0.1:8282 (default)
   test     deterministic tests, 127.0.0.1:18080
   staging  shared staging definition, 0.0.0.0:8080 (not deployed in P0-04)
 
@@ -99,6 +99,11 @@ compose() {
     (
         # Profile files are the single source of truth; ambient ZN_* shell values must not override them.
         unset ZN_ENV ZN_PROJECT_NAME ZN_HTTP_BIND ZN_HTTP_PORT ZN_SECRETS_DIR ZN_DB_NAME ZN_DB_USER
+        ZN_SOURCE_REVISION="$(git -C "$REPO_DIR" rev-parse --verify HEAD 2>/dev/null || echo unknown)"
+        if [[ "$ZN_SOURCE_REVISION" != unknown ]] && ! git -C "$REPO_DIR" diff --quiet HEAD -- infra; then
+            ZN_SOURCE_REVISION+="-modified"
+        fi
+        export ZN_SOURCE_REVISION
         cd "$INFRA_DIR" && docker compose --env-file "env/${ENV_NAME}.env" -f compose.yaml "$@"
     )
 }

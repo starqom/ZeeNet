@@ -6,9 +6,9 @@
 
 This policy covers repository access, not product authentication or customer/admin application roles. It does not configure GitHub by itself. On 2026-12-18, after explicit owner confirmation (`starqom`), Phase A classic branch protection was applied to `main` through `tools/main_protection.py` and verified: force pushes and branch deletion are blocked, administrators are enforced, and linear history is required. The remaining baseline is unchanged: public repository, owner `starqom` as the only collaborator/admin, no rulesets, no additional members, no required PR review/status check or push-actor restriction, no CI lease check, and no server-side enforcement of the writer lease. Phase B remains deferred; no Phase B setting is applied.
 
-A separate draft [Phase B protection and CI plan](../06-operations/phase-b-protection-and-ci-plan.md) records the proposed required PR review/status checks, lease-validation boundary, organization/private options, onboarding/MFA, temporary write grants, rollout, and evidence steps. It is planning only: no Phase B GitHub, CI, collaborator, ruleset, organization, or visibility setting has been applied or authorized. Under the owner sequencing decision, Phase B is not a local `P0-LDG-01` blocker; second-device testing is suspended until the next developer joins.
+A separate draft [Phase B protection and CI plan](../06-operations/phase-b-protection-and-ci-plan.md) records the proposed required PR review/status checks, lease-validation boundary, organization options, onboarding/MFA, temporary write grants, rollout, and evidence steps. It is planning only: no Phase B GitHub, CI, collaborator, ruleset, organization, or visibility setting has been applied or authorized. Under the owner sequencing decision, Phase B is not a local `P0-LDG-01` blocker; second-device testing is suspended until the next developer joins.
 
-Related authority: [repository visibility](repository-visibility.md) (public-now/refined-only and private-before-P4), [delivery gates and evidence](../06-operations/delivery-gates-and-evidence.md) (single writer lease, Git safety, acceptance evidence), [conflicts register](conflicts-register.md) (C-02), and [gaps and missing items](gaps-and-missing-items.md).
+Related authority: [repository visibility](repository-visibility.md) (public-safe publication), [delivery gates and evidence](../06-operations/delivery-gates-and-evidence.md) (single writer lease, Git safety, acceptance evidence), [conflicts register](conflicts-register.md) (C-02), and [gaps and missing items](gaps-and-missing-items.md).
 
 ## Five-developer access structure
 
@@ -16,7 +16,7 @@ Five developers use five distinct personal GitHub accounts. Seat 1 (owner `starq
 
 | Seat | V5 role coverage (examples) | Baseline GitHub access | Write eligibility | Separation-of-duty rule |
 |---|---|---|---|---|
-| 1 — owner/admin | Repository owner (`starqom` account and admin role verified), emergency admin, visibility authority | Admin; personal MFA required and direct attestation pending; phishing-resistant second factor preferred | Break-glass administration and lease recovery only; not a routine writer while another member holds the lease | Approves membership, visibility transition, and forced recovery; does not review their own changes |
+| 1 — owner/admin | Repository owner (`starqom` account and admin role verified), emergency admin, visibility authority | Admin; personal MFA required and direct attestation pending; phishing-resistant second factor preferred | Break-glass administration and lease recovery only; not a routine writer while another member holds the lease | Approves membership and forced recovery; does not review their own changes |
 | 2 — delivery writer | `zn-conductor`, with `zn-devops` as needed | View-only outside shift | Active shift holder only; primary `main` publisher | Another member reviews before acceptance; no self-approval |
 | 3 — infrastructure writer | `zn-devops`, `zn-backend` as assigned | View-only outside shift | Active shift holder only for assigned infrastructure rows | Does not approve their own infrastructure evidence |
 | 4 — product/analysis writer | `zn-analyst`, `zn-product-manager`, frontend/domain as assigned | View-only outside shift | Active shift holder only for assigned docs/specification rows | Requirements/evidence changes require independent review |
@@ -25,7 +25,7 @@ Five developers use five distinct personal GitHub accounts. Seat 1 (owner `starq
 Onboarding and access-grant rules:
 
 1. Invite the developer's own GitHub account; never create or share a common team account. Record the mapping of seat to public GitHub handle once onboarding is approved; do not invent handles.
-2. Grant the minimum baseline: read-only on a private repository (or default public read). Do not give repository-wide write permission to all five members. On a personal-account repository, collaborator `write` is repository-wide, not branch-scoped; granting it requires the server-side protections in this policy first.
+2. Grant the minimum baseline: default public read. Do not give repository-wide write permission to all five members. On a personal-account repository, collaborator `write` is repository-wide, not branch-scoped; granting it requires the server-side protections in this policy first.
 3. Only the active shift holder may hold a write-capable credential or be granted `write` for that shift. Remove or downgrade temporary write access at shift end. Viewers keep read-only access.
 4. Repository-owner/admin is an emergency role. The owner must not push directly to `main` while another developer holds an active lease except for recorded break-glass recovery, and admin bypass must be disabled where server-side protection supports it.
 5. Repository transfer to an organization, if chosen later, must retain equivalent or stronger controls: organization-level MFA requirement, teams, rulesets, restricted push actors, and no shared roles. Current account has zero organizations, so those controls do not exist yet.
@@ -34,23 +34,16 @@ Onboarding and access-grant rules:
 
 - **Personal identity:** every developer authenticates with their own GitHub account. Shared passwords, shared personal access tokens, copied SSH keys, and shared agent sessions are forbidden.
 - **MFA/2FA:** every developer enables MFA on their own account before receiving write eligibility. Prefer passkeys or hardware security keys for the owner/admin and for members who can recover leases. Store recovery codes offline outside the repository.
-- **MFA evidence:** the GitHub probe cannot observe the authenticated account's MFA state (`viewer_2fa_observed=unknown` with the current token). MFA must be checked directly in GitHub account security settings during onboarding and before the private-before-P4 transition. Record only the verification date/result, never recovery codes or secrets.
+- **MFA evidence:** the GitHub probe cannot observe the authenticated account's MFA state (`viewer_2fa_observed=unknown` with the current token). MFA must be checked directly in GitHub account security settings during onboarding and access reviews. Record only the verification date/result, never recovery codes or secrets.
 - **Per-developer credentials:** use personal SSH keys (protected by a passphrase/OS keychain, with GPG/SSH signing where available) or a fine-grained personal access token limited to the required repository and permissions. Do not commit tokens, key material, credential-helper caches, or `.env` files. No long-lived classic token with broad scopes.
 - **Per-device state:** each clone/device gets its own local lease device id under ignored `.zeenet/local/lease/`. Do not copy local lease state between devices; it is a session convenience, not an authentication secret. A second session on the same account is still blocked from treating itself as the holder.
 - **Deploy keys, GitHub Apps, and CI credentials:** if added later, each must be least-privilege, separately documented, and never reuse a developer's personal credential. Deploy keys get write access only if publishing requires it; prefer read-only or short-lived scoped credentials. Current baseline has zero deploy keys, webhooks, Actions secrets/variables, and environments.
 - **Offboarding/emergency:** revoke the member's collaborator access and personal credentials/keys for this repository, rotate any shared operational secret they could access (without placing secrets in Git), recover or release any lease they hold with a public-safe reason, and audit recent pushes and lease history.
 
-## Publication visibility and private-before-P4 guardrail
+## Public repository access
 
 - **Public now, refined-only:** the repository is currently public by owner decision. Only refined, public-safe material may be published. Never commit secrets or credentials; raw archive/private source copies; exact commercial prices, plan rates, gift values, provider costs, or margins; real customer, recipient, KYC, payment, invoice, or bank data; raw screenshots; database dumps/backups; or local Docker volumes. Use the full rules and publication matrix in [repository visibility](repository-visibility.md) rather than duplicating value lists here.
-- **Must become private before P4:** public visibility is not permission for P4 or sensitive work. Before any P4 work or P4-dependent preparation, the owner executes the [private-before-P4 checklist](repository-visibility.md#private-before-p4-checklist) and records date, approver, and evidence:
-  1. Explicit owner confirmation of the visibility change and effective date.
-  2. GitHub visibility changed to private and confirmed by an authorized maintainer.
-  3. Collaborator access, deploy keys, tokens, CI secrets, and runner permissions reviewed for least privilege.
-  4. Full history and all open branches/tags checked for accidental sensitive material, recognizing that private visibility does not retract cloned/cached public history.
-  5. Fresh public-safety scan on the would-be P4 branch before push or deployment.
-  6. P0-05 access/lease evidence and P4 gate evidence updated to reflect the private state.
-- Until that transition is executed and evidenced, the repository stays public and only public-safe material may be merged. The private transition is **not executed** as of this policy date.
+- Follow the [publication checklist](repository-visibility.md#publication-checklist) across all phases. Public visibility grants no authority to deploy or start P4.
 
 ## `main` as the reference and Git safety
 
@@ -82,7 +75,7 @@ Onboarding and access-grant rules:
 
 Target server-side minimum before granting a second writer or accepting P0-05:
 
-1. Protect `main` against force pushes and deletion; require independent review/checks or restrict who may update it; apply protection to administrators where supported. Confirm exact GitHub feature availability for this personal public repository and after any private transition/plan change.
+1. Protect `main` against force pushes and deletion; require independent review/checks or restrict who may update it; apply protection to administrators where supported. Confirm exact GitHub feature availability for this personal public repository and after any plan change.
 2. Decide and configure how the lease is enforced at publication (for example, a required server-side check validating the lease holder/base before a PR can merge, or a restricted merge path). Native GitHub permissions are repo-wide for collaborators on a personal account; branch-level actor restriction, team bypass, custom roles, and organization-level MFA requirements require an organization/eligible plan, and push rulesets are for private/internal repositories. Do not describe these as active until configured and evidenced.
 3. Keep write grants temporary and least-privilege; verify a real viewer cannot push while the lease is held and cannot acquire while another lease is active.
 4. Record server-side evidence (API snapshot plus real member/device results) in the P0-05 report; only then may P0-05 acceptance be considered.
@@ -105,14 +98,14 @@ The owner confirmed applying only the non-disruptive Phase A protections on the 
 
 The script's follow-up GET verification passed for `enforce_admins`, linear history, blocked force-push, and blocked deletion, with no PR/status-check or push-restriction requirements. The read-only probe at `2026-12-18T18:53:11Z` reports `main_protected=yes protection_detail=present`, still public, one collaborator (`starqom:admin`), zero rulesets/invitations/keys/webhooks/environments/Actions secrets/variables, and no remote mutation during probing. This does **not** close P0-05: it blocks force pushes and deletion but does not stop a write-authorized member's normal push, enforce the writer lease, or prove unauthorized-push rejection.
 
-Phase B remains pending. The draft [Phase B protection and CI plan](../06-operations/phase-b-protection-and-ci-plan.md) records the proposed sequence: read-only capability/state probe, owner choice between the current personal repository with required PR/lease checks and an eligible organization/private path, onboarding of at least two additional personal accounts with MFA attestation, temporary write grants, protection of both `main` and `zeenet/lease`, a read-only lease-validation CI check, negative real second-member/device tests, and independent evidence review. Every step requires separate explicit owner authorization; no Phase B setting, workflow, invitation, organization, or visibility change has been applied. Re-probe availability after any visibility or plan change. Phase B and second-device testing are deferred by the owner sequencing decision and do not block local development or `P0-LDG-01`.
+Phase B remains pending. The draft [Phase B protection and CI plan](../06-operations/phase-b-protection-and-ci-plan.md) records the proposed sequence: read-only capability/state probe, owner choice between the current personal repository with required PR/lease checks and an eligible organization, onboarding of at least two additional personal accounts with MFA attestation, temporary write grants, protection of both `main` and `zeenet/lease`, a read-only lease-validation CI check, negative real second-member/device tests, and independent evidence review. Every step requires separate explicit owner authorization; no Phase B setting, workflow, invitation, organization, or visibility change has been applied. Re-probe availability after any visibility or plan change. Phase B and second-device testing are deferred by the owner sequencing decision and do not block local development or `P0-LDG-01`.
 
 ## Enforcement and evidence status
 
 | Requirement | Current status |
 |---|---|
 | Policy covering five developers, MFA/personal credentials, least privilege | **Policy recorded; provisioning pending** (only owner exists) |
-| Public-now refined-only publication and private-before-P4 checklist | **Guardrail recorded; private transition not executed/evidenced** |
+| Public repository controls | ADR-0003 recorded. Access and scan evidence remain separate. |
 | Central writer lease with expiry/recovery, stale-base and concurrent acquisition controls | **Tooling built and locally verified** in a temporary local Git fixture; no remote lease branch created |
 | Shared OpenCode/Claude Code/Codex mechanism | **Agent-agnostic CLI, wrapper, and protocol delivered**; OpenCode available locally and wrapper exercised; Claude Code/Codex CLIs absent, so their execution is not claimed |
 | GitHub server-side capability probe | **Read-only probe executed**; current snapshot recorded in the [P0-05 report](../07-plan/p0-05-execution-report.md) and [delivery gates](../06-operations/delivery-gates-and-evidence.md); follow-up read-only snapshot after Phase A recorded in [delivery gates](../06-operations/delivery-gates-and-evidence.md) |

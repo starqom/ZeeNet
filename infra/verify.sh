@@ -78,7 +78,7 @@ expected_names = {
     "staging": "zeenet-staging",
 }
 expected_ports = {
-    "dev": ("127.0.0.1", "8080"),
+    "dev": ("127.0.0.1", "8282"),
     "test": ("127.0.0.1", "18080"),
     "staging": ("0.0.0.0", "8080"),
 }
@@ -340,6 +340,18 @@ with urllib.request.urlopen(base + "/", timeout=10) as response:
     assert data["postgres"] == "ok", data
     assert data["redis"] == "ok", data
     assert data["postgres_database"] == "zeenet", data
+with urllib.request.urlopen(base + "/api/v1/health", timeout=10) as response:
+    assert response.status == 200 and response.headers.get_content_type() == "application/json"
+    assert response.headers.get("Cache-Control") == "no-store"
+    health = json.load(response)
+    revision = health.pop("revision_at_start")
+    assert revision and health == {"version": 1, "ok": True, "postgres": "ok", "redis": "ok"}
+with urllib.request.urlopen(base + "/status", timeout=10) as response:
+    assert response.status == 200 and response.headers.get_content_type() == "text/html"
+    assert response.headers.get("Cache-Control") == "no-store"
+    page = response.read().decode("utf-8")
+    assert all(s in page for s in (revision, 'dir="rtl"', 'PostgreSQL', 'Redis', '/api/v1/health'))
+    assert all(s not in page for s in ("postgres_database", "password", "/run/secrets", "fpm-fcgi"))
 try:
     urllib.request.urlopen(base + "/missing", timeout=5)
 except urllib.error.HTTPError as error:

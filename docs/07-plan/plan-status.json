@@ -14,7 +14,7 @@
   "completion_basis": "accepted rows only; machine gate is authoritative",
   "repository_visibility": {
     "current": "public",
-    "guardrail": "must become private before P4",
+    "guardrail": "remain public across phases with mandatory public-safety checks (ADR-0003)",
     "decision_basis": "owner confirmation recorded in docs/00-governance/repository-visibility.md"
   },
   "phase_counts": {
@@ -204,11 +204,11 @@
         {
           "id": "P0-05",
           "role": "zn-governance",
-          "task": "Define repository access policy for the current public/refined-only state and the required private-before-P4 transition: MFA/personal keys, `main` as reference, writer lease, and view-only access for other members during an active shift.",
+          "task": "Define repository access policy for the public repository under ADR-0003: MFA/personal keys, `main` as reference, writer lease, and view-only access for other members during an active shift.",
           "status": "pending",
-          "evidence_required": "Owner/repo access policy covering public-now refined-only publication, mandatory private-before-P4 checklist, viewer test for the second member, lease expiry, and unauthorized-push rejection.",
+          "evidence_required": "Owner/repo access policy covering public-safe publication, mandatory access and history checks, viewer test for the second member, lease expiry, and unauthorized-push rejection.",
           "receipt": null,
-          "compliance_note": "Applied in refined snapshot (C-02): replaces private-now wording with public-now/refined-only and mandatory private-before-P4 guardrail. Access tests remain pending."
+          "compliance_note": "Applied in refined snapshot (C-02): replaces private-now wording with public-safe publication under ADR-0003. Access tests remain pending."
         },
         {
           "id": "P0-06",
@@ -706,16 +706,16 @@
           "status": "pending",
           "evidence_required": "Tests for two customer/admin accounts, two role/permission sets, permission change during a live session, direct-ID access denial across accounts, and denial of removed legacy organization/subuser paths.",
           "receipt": null,
-          "compliance_note": "Applied in refined snapshot (C-03): organization/subuser model replaced by customer + admin with independent admin permissions. Tenant/account scope semantics remain open (G-08)."
+          "compliance_note": "Applied in refined snapshot (C-03): organization/subuser model replaced by customer + admin with independent admin permissions. Use account scope per ADR-0004. Verify line and inbox permissions separately (G-08)."
         },
         {
           "id": "P3-05",
           "role": "zn-governance",
-          "task": "Remove Act-As impersonation from the active model; ensure admin actions are attributable and audited, and any future support-access mechanism requires explicit owner authorization, least privilege, and full actor/target/action logging.",
+          "task": "Provide a permission-gated customer-panel button for administrators with time-bounded support access and full actor/target/action auditing.",
           "status": "pending",
-          "evidence_required": "Tests prove no Act-As/login-as-customer path exists, admin actions record the real actor, private data cannot be accessed by bypassing user restrictions, and any authorized support access is audited and time-bounded.",
+          "evidence_required": "Tests prove customer-panel access never replaces the actual actor, admin actions record the real actor, private data cannot be accessed by bypassing user restrictions, and any authorized support access is audited and time-bounded.",
           "receipt": null,
-          "compliance_note": "Applied in refined snapshot (C-03): Act-As layer removed. Do not build or assume a replacement support-access mechanism without an explicit owner decision."
+          "compliance_note": "Applied in refined snapshot (C-03): Act-As layer removed. Owner authorized scoped administrative entry on 2026-12-20 under ADR-0004."
         },
         {
           "id": "P3-06",
@@ -724,7 +724,7 @@
           "status": "pending",
           "evidence_required": "Permitted create/edit/soft delete/restore, phone search preserving leading zeros, shared-profile behavior across notebooks, no row/column leakage in browser, and tests for cross-notebook duplicate handling (G-09).",
           "receipt": null,
-          "compliance_note": "Applied in refined snapshot (C-05): groups removed; shared profile across notebooks. Profile field ownership/custom fields and conflict rules remain open (G-09)."
+          "compliance_note": "Applied in refined snapshot (C-05): groups removed; shared profile across notebooks. Use shared core fields and notebook-specific custom values per ADR-0004 (G-09)."
         },
         {
           "id": "P3-07",
@@ -751,7 +751,7 @@
           "status": "pending",
           "evidence_required": "Test contract covers incomplete identity, identity approval, confirmed panel purchase, repeat purchase, multiple panels, and race conditions; no real gift or automatic credit before the conditions are met; values come from secured configuration, not public docs.",
           "receipt": null,
-          "compliance_note": "Applied in refined snapshot (C-06): old pre-purchase single-offer wording separated into free-plan and panel-purchase gifts. Exact values remain archive-only; expiry/funding/priority details remain open (G-10)."
+          "compliance_note": "Applied in refined snapshot (C-06): old pre-purchase single-offer wording separated into free-plan and panel-purchase gifts. Exact values remain archive-only; gifts expire in seven days within the single balance, funding and allocation rules remain open (G-10)."
         }
       ]
     },
@@ -861,7 +861,7 @@
           "status": "pending",
           "evidence_required": "Tests for incomplete verification, repeated approval, two concurrent sessions, repeated panel purchase, and multiple panels; no duplicate gift, no premature credit, and successful panel-purchase gift recorded once per same panel.",
           "receipt": null,
-          "compliance_note": "Applied in refined snapshot (C-06): eligibility and timing reconciled. Exact gift values remain archive-only; open expiry/funding/use-priority details (G-10)."
+          "compliance_note": "Applied in refined snapshot (C-06): eligibility and timing reconciled. Exact gift values remain archive-only; seven-day expiry, open funding and allocation details (G-10)."
         },
         {
           "id": "P5-04",
@@ -1503,10 +1503,10 @@
       "P0-18 and multi-device parts of P0-05/P0-06/P0-07: second-device handoff and viewer evidence; target next developer",
       "P0-05/P0-09 and Phase B: GitHub server-side protection/CI, onboarding, lease enforcement, and unauthorized-push evidence; owner authorization required",
       "D6 and live provider access: commercial/provider contracts; required before commercial implementation or live use",
-      "D7 Graphify: mandatory before product code (P1-05+); owner-approved `graphifyy 0.9.118` installed offline with real local GF-01..GF-04 evidence PASS and independent read-only review PASS at candidate revision e2178c88169d8ec98b98588920dfbcaa6240e5be; GF-05/17-skill/`H01`-`H06` benchmark blocked on a second member; `.zeenet/reports/Graphify.json` and P1-02..P1-04 receipts absent",
-      "UI-BASE-01 seeding and private-before-P4: unchanged P1/P4 gates; read-only dependency review identified `vite 7.3.8`/`axios 1.22.0` candidates with no install, lock edit, seed, or UI work"
+      "D7 Graphify: mandatory before product code (P1-05+); owner-approved `graphifyy 0.9.118` installed offline with real local GF-01..GF-04 evidence PASS and independent read-only review PASS at candidate revision e2178c88169d8ec98b98588920dfbcaa6240e5be; local comparison reviewed separately under the 2026-12-20 token exception, human handoff deferred; `.zeenet/reports/Graphify.json` and P1-02..P1-04 receipts absent",
+      "UI-BASE-01 seeding: unchanged P1 gate; read-only dependency review identified `vite 7.3.8`/`axios 1.22.0` candidates with no install, lock edit, seed, or UI work"
     ],
-    "next_action": "Continue P1 in local Docker scope with P1-01 accepted 2026-12-20 for bounded local capacity measurement only (non-blocking review observations recorded); keep P1-02..P1-04 pending until GF-05 and the real Graphify report exist, keep P1-05+ blocked by D7, and keep P1-06/P1-07 behind UI-BASE-01 seeding/dependency replacement; accept later rows only after their required evidence and independent review",
+    "next_action": "Continue P1 in local Docker scope with P1-01 accepted 2026-12-20 for bounded local capacity measurement only (non-blocking review observations recorded); keep P1-02..P1-04 pending until GF-05 and the real Graphify report exist, use the reviewed local D7 exception for development only, and keep P1-06/P1-07 behind UI-BASE-01 seeding/dependency replacement; accept later rows only after their required evidence and independent review",
     "owner_decision_note": "Owner approval of P0-LDG-01 for local development was recorded 2026-12-19; independent read-only review PASS was recorded 2026-12-19 at revision eee1def1b369412b40bb2e12db991f4146936220; P1 entered in local Docker scope with all 14 P1 rows pending at entry. P1-01 was accepted 2026-12-20 after independent read-only review PASS at candidate revision e2178c88169d8ec98b98588920dfbcaa6240e5be; the remaining 13 P1 rows are pending.",
     "blocker_gap": null,
     "closure_gap": "G-18",

@@ -15,7 +15,7 @@ This document describes the target trust boundaries, data classification, privac
 | Engine zone | SMS worker/processors and provider adapters | Private network; holds provider runtime secrets; communicates with provider via approved HTTPS/SMPP destinations; shares only versioned, minimal durable protocol with Laravel |
 | Data zone | PostgreSQL, Redis, volumes, backups | Private network; PostgreSQL authoritative; encrypted off-VPS backups; no public port; Redis never sole truth |
 | External zone | SMS providers, customer API callers, monitoring channels | Treated as untrusted; verified webhooks, allowlisted egress, minimal payloads, no customer/provider credentials leakage |
-| Engineering zone | Git repositories, CI runners, local Docker, Graphify/tooling, load generators | Repository public currently but refined-only (private before P4); no real data/secrets; least-privilege runner/VPS access; local-only AI/graph processing |
+| Engineering zone | Git repositories, CI runners, local Docker, Graphify/tooling, load generators | Repository public currently but refined-only (ADR-0003); no real data/secrets; least-privilege runner/VPS access; local-only AI/graph processing |
 
 Trust boundary rules:
 
@@ -101,4 +101,4 @@ Additional rules:
 
 ## Open items and non-claims
 
-Open architecture/security/privacy items: G-02 (D6), G-06 (provider contract/mapping), G-08 (tenant/scope), G-10 (legal/accounting/privacy), G-11 (parameters/retention), G-13 (encryption, KMS, backup/recovery, incident response), G-15 (private-before-P4). No security certification, privacy compliance, penetration-test pass, or acceptance claim is made by this baseline.
+Open architecture/security/privacy items: G-02 (D6), G-06 (provider contract/mapping), G-08 (tenant/scope), G-10 (legal/accounting/privacy), G-11 (parameters/retention), G-13 (encryption, KMS, backup/recovery, incident response). No security certification, privacy compliance, penetration-test pass, or acceptance claim is made by this baseline.

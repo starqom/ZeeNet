@@ -17,7 +17,7 @@ The machine-readable status is stored only in [`plan-status.json`](plan-status.j
 | Reviewed revision | `eee1def1b369412b40bb2e12db991f4146936220` (`HEAD = origin/main`, clean worktree before review) |
 | Acceptance scope | Local Docker/test profile and synthetic data only; no VPS, registry, GitHub mutation, second device, or external provider |
 | Effect on plan rows at gate acceptance | None; the gate accepted no plan row. P1 entered in local Docker scope with P1-01..P1-14 pending and no receipts at entry (later, on 2026-12-20, P1-01 was separately accepted for bounded local capacity measurement only after independent review; 13 P1 rows remain pending) |
-| Deferred gates | Not waived; VPS/second-device/Phase B/D6/D7/UI-BASE-01/private-before-P4 gates remain in force where applicable |
+| Deferred gates | Not waived; VPS/second-device/Phase B/D6/D7/UI-BASE-01 gates remain in force where applicable |
 | Non-blocking review observations | Stale owner-approval wording corrected; ignored dashboard artifact regenerated from the single status source; P0-14/P0-16 retained-transcript traceability note acknowledged (local candidate evidence remains bounded and both rows stay pending); starting-SHA citation replaced by reviewed revision |
 | Publication verification | Clean, synced, secret-free publication verified after the acceptance record was pushed to `main` (see delivery gates and final commit status) |
 
@@ -71,9 +71,9 @@ These gates are deferred by owner decision and are **not** blockers for `P0-LDG-
 | GitHub Phase B protection/CI, five-developer onboarding, server-side lease enforcement, viewer/unauthorized-push evidence | P0-05/P0-09 and the [Phase B plan](../06-operations/phase-b-protection-and-ci-plan.md) | Owner authorization; pre-release / next developer |
 | D6 provider/commercial contracts and live provider access | P3+ commercial work and live operations | Before commercial implementation/live use |
 | D7 Graphify evidence | P1 product code (P1-05+) | Before product code; P1-01..P1-04 may prepare/evaluate |
-| Private-before-P4 transition | P4 | Before P4 |
+| Repository visibility | Public across phases under ADR-0003 | Continuous publication checks |
 
-D6, D7, UI-BASE-01, private-before-P4, and all row-specific evidence requirements remain in force. Deferral does not waive them.
+D6, D7, UI-BASE-01, and all row-specific evidence requirements remain in force. Deferral does not waive them.
 
 ## P1 start condition
 
@@ -93,7 +93,7 @@ All P1 start conditions are satisfied and recorded:
 - [x] Lifecycle transcripts and local watcher/scanner/recovery transcripts are bounded as local candidate evidence; P0-14/P0-16 verifier/transcript match and Docker state corroborates the recorded bounded run (retained standalone transcript remains a non-blocking traceability improvement).
 - [x] Dashboard is generated from `plan-status.json` plus the canonical gaps register and contains no parallel status file.
 - [x] Gate is `accepted` with owner approval recorded 2026-12-19 and the independent PASS verdict recorded 2026-12-19; P1 entered in local scope with all rows pending at entry (P1-01 later separately accepted 2026-12-20 for bounded local capacity measurement only); G-18 closed.
-- [x] Deferred VPS, second-device, GitHub Phase B, D6, D7, and private-before-P4 gates are explicitly listed and not waived.
+- [x] Deferred VPS, second-device, GitHub Phase B, D6 and D7 gates are explicitly listed and not waived.
 - [x] No test was performed only in a document or simulated as real VPS/GitHub/second-device evidence.
 
 ## Non-claims

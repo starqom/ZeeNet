@@ -43,6 +43,8 @@ try {
     if ($row !== false && (string) $row['ok'] === '1') {
         $result['postgres'] = 'ok';
         $result['postgres_database'] = (string) $row['db'];
+    } else {
+        $result['ok'] = false;
     }
 } catch (Throwable $e) {
     $result['ok'] = false;
@@ -70,4 +72,34 @@ try {
 }
 
 http_response_code($result['ok'] ? 200 : 503);
+if (isset($_SERVER['ZN_HEALTH_API']) || isset($_SERVER['ZN_STATUS_PAGE'])) {
+    $result = [
+        'version' => 1,
+        'revision_at_start' => getenv('SOURCE_REVISION') ?: 'unknown',
+        'ok' => $result['ok'],
+        'postgres' => $result['postgres'],
+        'redis' => $result['redis'],
+    ];
+}
+if (isset($_SERVER['ZN_STATUS_PAGE'])) {
+    header('Content-Type: text/html; charset=utf-8');
+    header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+    $label = static fn(string $state): string => $state === 'ok' ? 'متصل' : 'قطع';
+    ?>
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وضعیت زیرساخت زی‌نت</title>
+<main>
+<h1>وضعیت زیرساخت زی‌نت</h1>
+<p>پایگاه داده PostgreSQL — <?= $label($result['postgres']) ?></p>
+<p>حافظهٔ Redis — <?= $label($result['redis']) ?></p>
+<p>نسخه هنگام راه‌اندازی <bdi dir="ltr"><?= htmlspecialchars($result['revision_at_start'], ENT_QUOTES, 'UTF-8') ?></bdi></p>
+<a href="/api/v1/health">خروجی JSON</a>
+</main>
+</html>
+    <?php
+    exit;
+}
 echo json_encode($result, JSON_UNESCAPED_SLASHES), PHP_EOL;

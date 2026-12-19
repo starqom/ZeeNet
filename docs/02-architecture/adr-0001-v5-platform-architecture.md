@@ -15,7 +15,7 @@
 
 ## Context
 
-ZeeNet V5 replaces the historical Django/DRF/cPanel/Passenger architecture with a public-safe, reproducible target suitable for a VPS and a staged rebuild. The repository is public by owner decision now for refined public-safe material only and must become private before P4. Product code, Laravel, Docker services, agents, template seeding, and live provider/payment operations are not authorized in P0-01 or P0-02.
+ZeeNet V5 replaces the historical Django/DRF/cPanel/Passenger architecture with a public-safe, reproducible target suitable for a VPS and a staged rebuild. The repository is public by owner decision now for refined public-safe material only under ADR-0003. Product code, Laravel, Docker services, agents, template seeding, and live provider/payment operations are not authorized in P0-01 or P0-02.
 
 The architecture must keep financial correctness in PostgreSQL, keep Redis non-authoritative, use the genuine upstream `satnaing/shadcn-admin` source in full, and define an SMS-engine boundary that can later be replaced by a Rust engine without changing API, ledger, or UI behavior. The P0/P1 boundary, open gates, and evidence separation must be explicit so documentation is never mistaken for implementation or legacy acceptance evidence.
 
@@ -88,7 +88,7 @@ Starting, smoke-testing, or deploying this stack is P0-04/later work, not part o
 - TLS terminates at public ingress only; PostgreSQL, Redis, workers, scheduler, and SMS engine remain on private networks with no public ports.
 - Secrets are injected at runtime from outside Git; images contain no secrets. Code runs as non-root where practical with resource limits and health/readiness checks.
 - Authorization is deny-by-default with explicit permissions/scopes and audit. Sensitive records and KYC documents are private to the owning customer and authorized admins only.
-- Repository commits exclude raw private sources, exact commercial values, gift values, provider cost/margin data, credentials, real customer/KYC/payment data, backups, raw screenshots, and local volumes. Public visibility is limited to refined public-safe material and ends before P4.
+- Repository commits exclude raw private sources, exact commercial values, gift values, provider cost/margin data, credentials, real customer/KYC/payment data, backups, raw screenshots, and local volumes. Public visibility is limited to refined public-safe material across phases.
 - Provider numeric delivery mapping, tax/accounting details, tenant/account scope, and other open gates remain unresolved; fail closed or quarantine to manual review rather than inventing defaults.
 
 ### 8. Plan generation and evidence separation
@@ -120,14 +120,14 @@ The P0/P1 scope row above records the P0-02 acceptance position. ADR-0002 later 
 | D7 Graphify | Mandatory before product code; `graphifyy 0.9.118` was owner-approved and installed offline in an isolated Git-ignored environment; GF-01..GF-04 real local evidence PASS, GF-05/`H01`-`H06` benchmark is blocked on an independent second member, and `.zeenet/reports/Graphify.json` is absent. D7 is not complete. |
 | UI-BASE-01 | Exact upstream source/commit/license was verified read-only at P0-17 before UI work; the pinned source must be used in full, and seeding/dependency review is P1 work with 13 P1 rows pending (`P1-01` accepted only for local capacity measurement). Read-only review identified compatible `vite 7.3.8`/`axios 1.22.0` candidates with no install or lock edit; see the [P1 dependency review](../07-plan/p1-dependency-review.md). |
 | Host/VPS and second device | Deferred external gates: P0-12..P0-16 and host-dependent P10/P11 work move to pre-official-release; P0-18 and second-device/member evidence are suspended until the next developer joins. They do not block local development or `P0-LDG-01`; rows remain pending with no receipt. |
-| Private-before-P4 | Repository is public now for refined public-safe material only and must become private before P4; transition is not yet executed/evidenced. |
+| Public repository | [ADR-0003](adr-0003-public-repository.md) supersedes the visibility deadline. Public-safety checks remain mandatory. |
 | Other open inputs | Tenant/account scope (G-08), shared contact-profile semantics (G-09), legal/accounting/tax (G-10), operational parameters (G-11), provider contract/numeric mapping (G-06), and legacy skill/role replacement (G-14). |
 
 ## Consequences and risks
 
 - **Positive:** one authoritative transactional store and explicit module boundaries protect money and audit state; Redis can be discarded or replaced without losing accepted work; the SMS engine can later move to Rust without changing API, ledger, or UI; the real upstream UI source avoids lookalike reimplementation; Docker Compose on a VPS makes local and staging behavior reproducible.
 - **Costs and constraints:** explicit contracts, migrations, outbox/inbox, idempotency, and tests are required; PHP-FPM is the first serving target; automatic database rollback is forbidden; real VPS and second-device evidence is deferred to pre-official-release/next developer and does not block local `P0-LDG-01`; Graphify and UI provenance gates delay product code until satisfied.
-- **Risks:** provider numeric mapping, tenant scope, and tax/accounting rules remain open and can block dependent work; a public repository requires continuous public-safety scanning and must become private before P4; SMS-engine replaceability must be proven with non-PHP contract fixtures and fencing tests before any Rust migration.
+- **Risks:** provider numeric mapping, tenant scope, and tax/accounting rules remain open and can block dependent work; a public repository requires continuous public-safety scanning under ADR-0003; SMS-engine replaceability must be proven with non-PHP contract fixtures and fencing tests before any Rust migration.
 
 ## Review and acceptance evidence
 
@@ -137,4 +137,4 @@ The P0/P1 scope row above records the P0-02 acceptance position. ADR-0002 later 
 
 ## Non-claims
 
-This ADR is an architecture decision record, not an implementation or deployment. It does not claim Laravel, PostgreSQL, Redis, Docker services, migrations, queues, UI source, Graphify, provider integrations, live SMS, payments, or production readiness exist. It does not itself accept P0-03 or later rows (separate acceptance is recorded in [`plan-status.json`](../07-plan/plan-status.json)), authorize P1 product code, or relax D6, D7, UI-BASE-01, private-before-P4, or production gates. [ADR-0002](adr-0002-local-docker-development-first.md) amends sequencing only; `P0-LDG-01` was accepted 2026-12-19 and P1 entered in local Docker scope (at entry all P1 rows pending; P1-01 is accepted 2026-12-20 for bounded local capacity measurement only, with 13 P1 rows pending), while deferred VPS/second-device evidence remains required at its gates.
+This ADR is an architecture decision record, not an implementation or deployment. It does not claim Laravel, PostgreSQL, Redis, Docker services, migrations, queues, UI source, Graphify, provider integrations, live SMS, payments, or production readiness exist. It does not itself accept P0-03 or later rows (separate acceptance is recorded in [`plan-status.json`](../07-plan/plan-status.json)), authorize P1 product code, or relax D6, D7, UI-BASE-01, publication safeguards, or production gates. [ADR-0002](adr-0002-local-docker-development-first.md) amends sequencing only; `P0-LDG-01` was accepted 2026-12-19 and P1 entered in local Docker scope (at entry all P1 rows pending; P1-01 is accepted 2026-12-20 for bounded local capacity measurement only, with 13 P1 rows pending), while deferred VPS/second-device evidence remains required at its gates.

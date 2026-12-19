@@ -11,7 +11,7 @@ This document states the current product obligations for ZeeNet V5. It is a refi
 - ZeeNet is a Persian-first web panel for managing SMS contacts, campaigns, sender lines, wallet/finance operations, delivery reports, and inbound messages. Web comes first; Android follows only after web approval; PWA and Windows packaging are later V5 phases (P8-P9), not part of P0.
 - The active business model has **two role families only**:
   - **Customer:** owns their account, wallet, contact notebooks/profiles, campaigns, inbox-visible messages, and customer API access.
-  - **Admin:** ZeeNet operator with independent, explicitly granted permissions. There is no collaborator/branch hierarchy, no customer organization layer, no subuser layer, and no Act-As impersonation layer in the current model. Legacy organization/subuser/Act-As material is superseded (C-03); the meaning of `tenant_id` and account scoping must be finalized before dependent API/event schemas (G-08).
+  - **Admin:** ZeeNet operator with independent, explicitly granted permissions. There is no collaborator/branch hierarchy, no customer organization layer, no subuser layer, and no identity substitution. [ADR-0004](../02-architecture/adr-0004-local-account-boundaries.md) governs authorized administrative access through the customer-panel button. Legacy organization/subuser/Act-As material is superseded (C-03); the meaning of `tenant_id` and account scoping must be finalized before dependent API/event schemas (G-08).
 - Product behavior is implemented on the V5 Laravel/Docker/VPS target described in [V5 architecture](../02-architecture/v5-architecture.md). RC11 module catalogs remain useful as domain inventory, not as an approved API contract or stack decision.
 - No real customer data, real payment, or real SMS send is used during P0-P10 test work. Synthetic data and simulated providers are mandatory until separate explicit authorization.
 
@@ -27,25 +27,25 @@ Owner-confirmed lifecycle order:
 
 Current requirements:
 
-- **Mandatory profile fields:** first name, family name, mobile number, national ID, birth-certificate number, address, and birth date. Business license and undertaking are optional.
+- **Mandatory profile fields:** first name, family name, mobile number, national ID, birth-certificate number, address, birth date and bank card number. Business license and undertaking are optional.
 - **Identity documents:** national ID card and birth certificate are required; administrative approval of these documents gates financial activity and sending activation. Mobile/OTP verification proves mobile control only; it is not full identity verification.
-- **Mobile number:** verified by OTP; the primary account mobile is immutable in the retained RC11 account rules. OTP codes are short-lived, single-use, rate-limited, and must never be logged.
+- **Mobile number:** verified by OTP; the primary account mobile is immutable in the retained RC11 account rules. OTP codes allow three failed attempts and are short-lived, single-use, rate-limited, and must never be logged.
 - **Duplicate identity:** retained RC11 requirements treat national ID as unique even against disabled accounts and prohibit creating a second account for the same identity; any exception is a separate auditable management process. The account is disabled, not hard-deleted, preserving financial and audit history; administrative restore is allowed subject to audit (owner soft-delete/restore rule).
 - **Activation gates:** an account with only a verified mobile number must not access operations requiring complete identity/document approval. KYC documents are private files visible only to the owning customer and authorized admins.
-- **Open details:** file formats/size limits, bank-card requirements (if any), document retention, and the exact permission set for document review remain to be finalized (C-11, G-10, G-11). D6/commercial launch approval is still required.
+- **Open details:** file formats/size limits, document retention, and the exact permission set for document review remain to be finalized (C-11, G-10, G-11). D6/commercial launch approval is still required.
 
 ## Wallet, gifts, and commercial activation
 
 - A customer wallet exists independently of the KYC review, so the account can receive and track financial state; spending/sending remains gated by document approval and the other rules in the finance documents. Insufficient credit stops operations; a negative balance is forbidden.
 - **Panel purchase:** one-time and tax-free. Exact plan prices are archive-only. The provisional owner default is that a plan upgrade costs the full destination plan price; no prorated difference or upgrade discount exists unless a new owner decision creates one (C-14).
-- **Gifts:** a cash gift after a confirmed successful panel purchase applies once per same panel; a free-plan gift applies after identity approval. Base gift values are editable and excluded from public docs. Old RC11 single-offer rules and pre-purchase KYC gift semantics are superseded (C-06). Expiry, funding source, multiple-panel behavior, and use priority remain open.
+- **Gifts:** a cash gift after a confirmed successful panel purchase applies once per same panel; a free-plan gift applies after identity approval. Base gift values are editable and excluded from public docs. Old RC11 single-offer rules and pre-purchase KYC gift semantics are superseded (C-06). Gifts expire in seven days within one wallet balance. Funding and allocation remain open.
 - **Charge tax rule:** for a wallet charge, net credited amount is `floor(payment * 10 / 11)` in integer rial and the difference is recorded as tax. This replaces the older tax-added-on-top position (C-09). Accounting/legal confirmation of invoice presentation and formal tax treatment is still open.
 - Detailed wallet, ledger, tariff, reservation, settlement, and refund rules live in [wallet and billing](../03-finance/wallet-and-billing.md) and [refunds and settlement](../03-finance/refunds-and-settlement.md).
 
 ## Contacts, notebooks, and recipient handling
 
 - Contacts live in ZeeNet's internal PostgreSQL data model. Provider-side address-book/customer features are not used, and the customer never receives provider DB information.
-- A contact profile is **shared within the customer account across notebooks** (owner rule; C-05). This supersedes the RC11 model where each notebook held an independent profile for the same number. Which fields are profile-level versus notebook-membership level, custom-field behavior, and conflict rules remain to be specified (G-09).
+- A contact profile is **shared within the customer account across notebooks** (owner rule; C-05). This supersedes the RC11 model where each notebook held an independent profile for the same number. Custom values belong to the notebook membership. See ADR-0004 for import conflicts (G-09).
 - Supported recipient sources are notebooks, file import, and manual entry. Import must validate type/size, preview rows, reject/flag invalid numbers, report per-row acceptance/rejection, and never execute uploaded spreadsheet formulas.
 - Phone numbers are canonicalized before dedupe and send. The owner target representation is canonical `+989...` format. Leading zeros in identifiers and UI search inputs must be preserved where the identifier is not a phone number.
 - A **duplicate recipient inside one campaign is counted once** (owner rule; C-04). Legacy intentional-duplicate-occurrence rules are superseded, and `PLAN.json` rows P3-08/P6-02 are reconciled in the refined plan snapshot; archived `PLAN.json` is unchanged. A deliberate resend requires a new campaign with fresh pricing/approval unless the owner changes this rule.
@@ -101,4 +101,4 @@ Current requirements:
 
 - No product implementation, Laravel installation, Docker service deployment, agent installation, or live integration is authorized by this requirements document.
 - No real payment, real bank integration, real SMS send, real customer data, or live provider call is allowed before its own gate and written authorization.
-- No claims of legal, tax, accounting, or regulatory compliance are made here. Open items are tracked in [gaps and missing items](../00-governance/gaps-and-missing-items.md), especially G-02 (D6), G-03 (D7), G-06 (provider contract), G-07 (plan amendments), G-08 (tenant/scope), G-09 (shared contact profile), G-10 (legal/accounting), G-11 (operational parameters), and G-15 (private-before-P4).
+- No claims of legal, tax, accounting, or regulatory compliance are made here. Open items are tracked in [gaps and missing items](../00-governance/gaps-and-missing-items.md), especially G-02 (D6), G-03 (D7), G-06 (provider contract), G-07 (plan amendments), G-08 (tenant/scope), G-09 (shared contact profile), G-10 (legal/accounting), and G-11 (operational parameters).

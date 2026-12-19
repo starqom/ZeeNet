@@ -328,6 +328,11 @@ def remove_bad_files(repo, payloads):
 def verify(tmp):
     remote, remote_url, seed, base0 = make_fixture(tmp)
     print("fixture_setup=PASS local_bare_remote=yes seed_commit_valid=yes")
+    from zn_ops import worktree_signature
+    before = [(" M", "README.md"), ("??", "new.md")]
+    staged = [("A ", "new.md"), ("M ", "README.md")]
+    assert worktree_signature(seed, before, content_only=True) == worktree_signature(seed, staged, content_only=True)
+    assert worktree_signature(seed, before) != worktree_signature(seed, staged)
 
     member = clone_member(tmp, remote_url, "member-a")
     assert rev_parse(member, "HEAD") == base0
@@ -381,6 +386,14 @@ def verify(tmp):
 
     # P0-09: synthetic negative tests for secrets, sensitive files, and private data.
     payloads = synthetic_payloads()
+    draft.write_text(payloads["notes/synthetic-token.txt"], encoding="utf-8")
+    git(member, "add", "--", draft.name)
+    draft.write_text("clean worktree\n", encoding="utf-8")
+    stdout, _ = ops(member, ["scan", "--staged"], expect=EXIT_ERROR)
+    assert "finding=draft.txt:github-token" in stdout, stdout
+    git(member, "rm", "--cached", "-f", "--", draft.name)
+    draft.unlink()
+    print("index_secret_hidden_by_clean_worktree=PASS")
     write_bad_files(member, payloads)
     stdout, _ = ops(member, ["scan", "--all"], expect=EXIT_ERROR)
     expected_findings = (
@@ -485,6 +498,21 @@ def verify(tmp):
     sample_content = "def sample_value():\n    return 1\n"
     note.write_text(note_content, encoding="utf-8", newline="\n")
     sample.write_text(sample_content, encoding="utf-8", newline="\n")
+
+    first, second = member / "a.sh", member / "b.sh"
+    first.write_text("true\n", encoding="utf-8")
+    second.write_text("if true; then\n", encoding="utf-8")
+    marker = markers / "custom-skip.txt"
+    custom = ["watch", "--once", "--test-command", test_command(helper, "pass", marker)]
+    _, err = ops(member, custom, expect=EXIT_CONFLICT)
+    assert "shell syntax check failed" in err and not marker.exists(), err
+    first.unlink()
+    second.unlink()
+    sample.write_text("def broken(:\n", encoding="utf-8")
+    _, err = ops(member, custom, expect=EXIT_CONFLICT)
+    assert "Python syntax check failed" in err and not marker.exists(), err
+    sample.write_text(sample_content, encoding="utf-8", newline="\n")
+    print("mandatory_checks_before_custom=PASS second_shell_script=yes python=yes")
 
     marker = markers / "test-fail.txt"
     _, err = ops(
@@ -863,7 +891,52 @@ def verify(tmp):
     print("dashboard_auto_refresh=PASS initial=%s updated=%s current=%s->%s" % (
         progress, new_progress, first_open, next_open))
 
+    # Both pre-existing merges and a second parent introduced during commit
+    # must fail before publication, even when the resulting tree is identical.
+    merge_repo = clone_member(tmp, str(remote), "merge-member")
+    lease_json(merge_repo, ["acquire", "--owner", "merge-writer", "--ttl", "600"])
+    side = git_stdout(merge_repo, "commit-tree", "HEAD^{tree}", "-p", published, "-m", "fixture")
+    merge_head = merge_repo / ".git" / "MERGE_HEAD"
+    merge_head.write_text(side + "\n", encoding="ascii", newline="\n")
+    (merge_repo / "draft.txt").write_text("merge check\n", encoding="utf-8")
+    _, err = ops(merge_repo, ["watch", "--once"], expect=EXIT_CONFLICT)
+    assert "pending merge" in err and merge_head.exists(), err
+    assert not git_stdout(merge_repo, "diff", "--cached", "--name-only")
+    assert rev_parse(merge_repo, "HEAD") == published
+    merge_head.unlink()
+    late_hook = merge_repo / ".git" / "hooks" / "post-commit"
+    late_hook.parent.mkdir(exist_ok=True)
+    late_hook.write_text(
+        "#!/bin/sh\nset -e\n"
+        f"merged=$(git commit-tree HEAD^{{tree}} -p {published} -p {side} -m fixture)\n"
+        'git update-ref HEAD "$merged"\n',
+        encoding="utf-8", newline="\n",
+    )
+    late_hook.chmod(0o755)
+    _, err = ops(merge_repo, ["watch", "--once"], expect=EXIT_CONFLICT)
+    assert "sole parent" in err, err
+    assert rev_parse(merge_repo, "HEAD^2") == side
     assert rev_parse(remote, "refs/heads/main") == published
+    lease_json(merge_repo, ["release"])
+    print("watch_merge_blocked=PASS before_staging=yes late_second_parent=yes")
+
+    # A local commit can finish after the writer session has been lost.
+    lease_json(member, ["acquire", "--owner", "writer-a", "--ttl", "600"])
+    hook = member / ".git" / "hooks" / "post-commit"
+    hook.parent.mkdir(exist_ok=True)
+    hook.write_text(
+        "#!/bin/sh\nmv .zeenet/local/lease/session.json .zeenet/local/lease/session.saved\n",
+        encoding="utf-8", newline="\n",
+    )
+    hook.chmod(0o755)
+    draft.write_text("test session loss\n", encoding="utf-8")
+    _, err = ops(member, ["watch", "--once"], expect=EXIT_SESSION)
+    assert "writer session/lease guard failed" in err, err
+    blocked = json.loads(receipt_path.read_text(encoding="utf-8"))
+    assert blocked["status"] == "push_blocked_lease" and blocked["push"] == "blocked"
+    assert rev_parse(member, "HEAD") == blocked["head"] != published
+    assert rev_parse(remote, "refs/heads/main") == published
+    print("watch_final_lease_guard=PASS local_commit_preserved=yes push_blocked=yes")
     print("scope=local_temp_fixture_only github_mutation=no vps_deployment=no row_acceptance=not_claimed")
 
 

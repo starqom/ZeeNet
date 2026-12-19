@@ -21,7 +21,7 @@ This register draws the boundary between current ZeeNet V5 rules and older mater
 | Topic | Historical/superseded position | Governing V5 position | Conflict |
 |---|---|---|---|
 | Runtime/deployment | Python/Django/DRF on cPanel/Passenger; Django adapter assumptions; old host operations | Laravel 13.x/PHP >= 8.3, PHP-FPM+Nginx first, PostgreSQL, Redis, Docker Compose on VPS, modular monolith; language-neutral SMS engine | C-01 |
-| Repository visibility | Private-first sequence in V5 plan/source text | Public now for refined public-safe material only; **must become private before P4** | C-02 |
+| Repository visibility | Private-first sequence in V5 plan/source text | Public across phases under ADR-0003, reviewed material only | C-02 |
 | Organizations/roles | Organizations, subusers, shared organization wallet, roles, Secure Act-As | Customer and admin only; independent revocable admin permissions; no collaborator/branch/Act-As; `tenant_id` scope to be defined | C-03 |
 | Duplicate recipients | Intentional duplicate occurrences counted separately | Canonical numbers; duplicate recipient in one campaign counted once; deliberate resend needs a new campaign unless owner changes | C-04 |
 | Contact profile | Independent entry per notebook; groups mentioned in one plan row | Shared profile across notebooks within the account; no groups unless restored | C-05 |

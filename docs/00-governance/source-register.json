@@ -95,7 +95,7 @@
       "authority": "current-owner",
       "public_disposition": "archive-only; refined summary and metadata only, raw file not copied",
       "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
-      "summary": "Execution scope: shared main is the reference, second member is view-only during active shift, real data/payment/SMS are out of scope, and the owner makes the repository private before P4.",
+      "summary": "Execution scope: shared main is the reference, second member is view-only during active shift, real data/payment/SMS are out of scope, and ADR-0003 supersedes the archived visibility deadline.",
       "used_in": [
         "docs/00-governance/repository-visibility.md",
         "docs/00-governance/authority-and-change-control.md",

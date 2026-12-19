@@ -48,7 +48,7 @@ This is a sequencing decision, not a waiver of architecture, security, privacy, 
 ### 4. External dependencies do not block local development
 
 - External provider contracts, live SMS/payment access, GitHub Phase B settings, organization/ruleset changes, and VPS availability do not block local synthetic development.
-- Existing gates remain explicit: D6 is still unresolved for commercial work; D7 Graphify remains required before product code; UI-BASE-01 provenance is accepted but seeding remains a P1 action with its own receipt; private-before-P4 remains mandatory.
+- Existing gates remain explicit: D6 is still unresolved for commercial work; D7 Graphify remains required before product code; UI-BASE-01 provenance is accepted but seeding remains a P1 action with its own receipt; [ADR-0003](adr-0003-public-repository.md) supersedes the visibility deadline.
 - Deferral changes the order of work, not the acceptance criteria of the deferred rows.
 
 ### 5. P0 local development readiness gate: `P0-LDG-01`

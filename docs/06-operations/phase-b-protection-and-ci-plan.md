@@ -38,13 +38,9 @@ GitHub capabilities differ by repository owner type, visibility, and plan. The l
 
 ### Option B — Organization-owned repository with teams and rulesets
 
-- Transfer or create the repository under an owner-approved organization; require organization-level MFA, teams for viewer/writer/reviewer/owner roles, rulesets with restricted push/merge actors, and team-based review separation. Keep public/refined-only until the private-before-P4 transition, or move private earlier only with explicit owner approval of that change and its cost/plan implications.
+- Transfer or create the repository under an owner-approved organization; require organization-level MFA, teams for viewer/writer/reviewer/owner roles, rulesets with restricted push/merge actors, and team-based review separation. Preserve public visibility under ADR-0003.
 - Benefits: organization MFA enforcement, team-scoped permissions, rulesets that can target `main` and `zeenet/lease`, bypass lists that exclude routine writers, and cleaner onboarding/offboarding.
 - Requirements: owner decision on account/organization ownership and billing/plan; GitHub plan capability verification; visibility decision; migration of existing Phase A protection state; refresh of the access policy, probe output, and all P0-05 evidence. This plan does not create an organization or transfer the repository.
-
-### Option C — Private repository earlier than P4
-
-- The standing owner decision is public-now/refined-only and private-before-P4. Early private visibility is not authorized by this plan. If the owner chooses it to obtain stronger ruleset/push protections, record a separate authorization, cost/plan check, visibility checklist, access review, and evidence update; private visibility alone is not a substitute for required PR review, lease checks, MFA, or real member tests.
 
 **Recommendation:** authorize a read-only capability/state probe first, then choose the smallest path that satisfies objectives 1-6. Option A is the least disruptive pilot if the live probe confirms required PR review, required status checks, admin enforcement, and workflow/lease-branch protection are available and if at least two additional members can be onboarded. Move to Option B if the current plan lacks the required controls or if organization MFA/team separation is required for P0-05 acceptance.
 
