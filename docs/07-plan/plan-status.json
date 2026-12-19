@@ -47,7 +47,10 @@
     "Refined English snapshot of archive-only v5-kit/PLAN.json; raw source is not copied into this repository and the archived source plan is not modified.",
     "Ten amendment rows have been reconciled in this refined snapshot; dependency rows reviewed separately.",
     "P0-01, P0-02, P0-03, P0-04, P0-10, P0-11, and P0-17 are accepted after independent review (P0-01 and P0-03 required two rounds after fixes; P0-02 passed with no defects; P0-04 passed on re-review after fixing Linux secret-file readability and evidence-quality issues; P0-10 passed formal review with non-blocking dashboard documentation notes corrected; P0-11 passed formal review with non-blocking wording/hardening observations; P0-17 passed formal review with non-blocking mirror/wording/hardening observations); all other rows remain pending until their gates and acceptance evidence are recorded.",
-    "Open gates and blockers are tracked in docs/00-governance/gaps-and-missing-items.md and docs/06-operations/delivery-gates-and-evidence.md."
+    "Open gates and blockers are tracked in docs/00-governance/gaps-and-missing-items.md and docs/06-operations/delivery-gates-and-evidence.md.",
+    "Owner sequencing decision 2026-12-19 (ADR-0002): local Docker development continues until the final stage; VPS deployment/restore/rollback and staging publication move to pre-official-release; second-device testing is suspended until the next developer joins; external dependencies do not block local development. P0-LDG-01 is defined but pending owner approval and independent acceptance; P1 has not started.",
+    "P0-LDG-01 status is stored only in this file; the human-readable gate report is docs/07-plan/p0-local-development-gate-report.md. No pending plan row is accepted by the gate definition.",
+    "G-18 tracks pending P0-LDG-01 owner approval and independent acceptance. No plan row status was changed by the sequencing amendment; counts remain 118 total / 7 accepted / 111 pending."
   ],
   "phases": [
     {
@@ -1433,5 +1436,46 @@
       "P6-11": "Refund entitlement/settlement must preserve unknown status and return to the original source; aligned with C-07/C-13.",
       "P10-05": "100,000 synthetic occurrence inputs are a load-generator volume, not campaign recipient count; report unique-recipient capacity and event throughput separately; dedupe-once applies to campaign recipients (C-04)."
     }
+  },
+  "development_gate": {
+    "id": "P0-LDG-01",
+    "title": "Local Docker Development Readiness Gate",
+    "status": "pending",
+    "owner_decision_date": "2026-12-19",
+    "owner_approval": "pending",
+    "independent_review": "pending",
+    "scope": "local Docker/test profile and synthetic data only; no VPS, registry, GitHub mutation, second device, or external provider",
+    "criteria": [
+      "Repository synchronized with origin/main, clean worktree, and valid secret-free publication",
+      "P0-03 toolchain and P0-04 local Docker test stack available and healthy",
+      "P0-11 local immutable-image release and manifest verification usable",
+      "P0-06/P0-07 local shift lifecycle, stop/end-shift, and unexpected-stop recovery checks pass",
+      "P0-08/P0-09 local watcher and safety-scanner checks pass",
+      "P0-14/P0-16 local synthetic PostgreSQL/Redis backup-restore, restart, release-failure, and rollback checks pass",
+      "P0-10 dashboard derives from the single plan-status source and shows gate/deferred scope",
+      "Owner approval and independent acceptance review recorded"
+    ],
+    "evidence": [
+      "docs/07-plan/p0-local-development-gate-report.md",
+      "docs/06-operations/delivery-gates-and-evidence.md",
+      "docs/02-architecture/adr-0002-local-docker-development-first.md",
+      "docs/07-plan/plan-status.json",
+      "tools/verify_p0_06_07.py",
+      "tools/verify_p0_08_09_10.py",
+      "tools/verify_p0_11.py",
+      "tools/verify_p0_14_16.py"
+    ],
+    "deferred_external_gates": [
+      "P0-12..P0-16, P1-14, and host-dependent P10 rows: VPS provisioning, staging deployment, real restore/failure, and rollback evidence; target pre-official-release",
+      "P0-18 and multi-device parts of P0-05/P0-06/P0-07: second-device handoff and viewer evidence; target next developer",
+      "P0-05/P0-09 and Phase B: GitHub server-side protection/CI, onboarding, lease enforcement, and unauthorized-push evidence; owner authorization required",
+      "D6 and live provider access: commercial/provider contracts; required before commercial implementation or live use",
+      "D7 Graphify: required before product code; P1-01..P1-04 may prepare/evaluate after gate acceptance",
+      "UI-BASE-01 seeding and private-before-P4: unchanged P1/P4 gates"
+    ],
+    "next_action": "Obtain owner approval and independent acceptance review; do not start P1 before both are recorded",
+    "owner_decision_note": "The 2026-12-19 owner sequencing instruction is policy direction, not approval of P0-LDG-01.",
+    "blocker_gap": "G-18",
+    "plan_row_status_changed": false
   }
 }

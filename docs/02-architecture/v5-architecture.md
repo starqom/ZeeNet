@@ -2,7 +2,7 @@
 
 ## Status and authority
 
-This is the target architecture for ZeeNet V5. It is a design baseline, **not an implementation or deployment claim**. No Laravel application, Docker service, database, queue, UI build, or SMS engine exists in this repository yet. The architecture decision is recorded and accepted in [ADR-0001](adr-0001-v5-platform-architecture.md) (P0-02, 2026-12-18).
+This is the target architecture for ZeeNet V5. It is a design baseline, **not an implementation or deployment claim**. No Laravel application, Docker service, database, queue, UI build, or SMS engine exists in this repository yet. The architecture decision is recorded and accepted in [ADR-0001](adr-0001-v5-platform-architecture.md) (P0-02, 2026-12-18). Sequencing is amended by [ADR-0002](adr-0002-local-docker-development-first.md): local Docker is the development environment through the final stage; VPS/staging and second-device evidence are deferred, and P1 starts only after owner approval and independent acceptance of `P0-LDG-01`.
 
 Architecture authority order: current owner decisions, then `v5-kit/REBUILD_FA.md` and `v5-kit/PLAN.json`, then retained RC11 requirements where not superseded. The old Django/DRF/cPanel/Passenger runtime is superseded (C-01) and retained only as historical/provenance material. Repository visibility is currently **public for refined public-safe material only**, with the hard guardrail to become **private before P4** (C-02; see [repository visibility](../00-governance/repository-visibility.md)).
 
@@ -18,8 +18,8 @@ Architecture authority order: current owner decisions, then `v5-kit/REBUILD_FA.m
 | Primary database | PostgreSQL: authoritative store, schema/migrations, ledger, outbox/inbox, recipient snapshots, events |
 | Cache/queues | Redis: cache/rate limiter and Laravel queue/Horizon support; never the sole source of truth or financial correctness |
 | SMS engine | Separate container/processor with a versioned, language-neutral durable contract; replaceable later by Rust without changing API/ledger/UI |
-| Runtime packaging | Docker Compose on a VPS |
-| Environments | Per-member independent local dev/test data; shared staging on VPS; production separately authorized at P11 |
+| Runtime packaging | Docker Compose on local Docker during development; VPS at the deferred pre-official-release stage |
+| Environments | Per-member independent local Docker dev/test; shared staging on VPS deferred to pre-official-release; production separately authorized at P11 |
 | Product roles | Customer and admin only; independent admin permissions; no collaborator/branch/Act-As layer |
 
 ## Compose service topology
@@ -100,11 +100,12 @@ The canonical detail is in [data and integration](data-and-integration.md). At t
 | Environment | Location/data | Rules |
 |---|---|---|
 | Local dev/test | Each member's Docker Desktop/WSL2 with independent PostgreSQL/Redis volumes | Synthetic fixtures only; volumes never auto-synced or committed; no real data/secrets |
-| Shared test/staging | VPS | Only after P0 host provisioning and test receipt; synthetic data only; stable environment after first machine shutdown; never local developer volumes on server |
+| Shared test/staging | VPS (deferred) | Only at the pre-official-release stage after host provisioning and test receipt; synthetic data only; stable environment after first machine shutdown; never local developer volumes on server. Not a local P1 prerequisite. |
 | Production | Separate VPS/environment, P11 only | Separate written owner authorization; tests never connect to it; manual deploy; no automatic zn deploy path |
 
 Deployment rules:
 
+0. Local Docker development and the `P0-LDG-01` gate do not depend on VPS, registry, CI, or second-device availability. VPS deployment and second-device handoff are deferred to pre-official-release and the next developer respectively.
 1. CI builds/tests/scans from a fixed commit with locked dependencies; artifact/image is immutable with digest/SHA.
 2. Staging deployment occurs only after test receipt and release authorization for that exact artifact. Pushing files is not deployment. Deploy permission is separate from author permission; runner access is minimal.
 3. VPS receives only runtime image, required runtime files, and volumes, never dev dependencies, source secrets, or agent tools.
@@ -113,7 +114,7 @@ Deployment rules:
 
 ## Constraints and non-goals for the current phase
 
-- **P0 scope:** P0 does not authorize Laravel installation, product code, agent builds, template seeding, or provider calls; P1 starts only after the full P0 gate is accepted. P0-04 contributes only the minimal Docker Compose infrastructure baseline under `infra/`.
-- **Gates:** D6 commercial contracts remain `release-ready=false`; D7 Graphify must be run with real evidence before product code; UI-BASE-01 template provenance is pending; host/VPS and second-device evidence are unavailable (G-02, G-03, G-04, G-05).
+- **P0 scope:** P0 does not authorize Laravel installation, product code, agent builds, template seeding, or provider calls; P1 starts only after owner approval and independent acceptance of `P0-LDG-01`, in local Docker scope. P0-04 contributes only the minimal Docker Compose infrastructure baseline under `infra/`.
+- **Gates:** D6 commercial contracts remain `release-ready=false`; D7 Graphify must be run with real evidence before product code; UI-BASE-01 template provenance is verified read-only (P0-17) and seeding remains P1; host/VPS and second-device evidence are deferred (G-02, G-03, G-04, G-05).
 - **Historical stack:** Django/DRF, cPanel, Passenger, FTPS, old cron runner, old hosting profiles, and historical runtime documentation are not part of the active architecture. No connections to the old host are authorized.
 - **Private-before-P4:** before P4 the repository must be made private with access/history review evidenced (G-15).

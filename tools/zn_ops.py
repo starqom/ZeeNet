@@ -1085,6 +1085,39 @@ def render_dashboard(repo, data, blockers, offline=False):
         ))
     else:
         out.append('<section data-section="current" data-current-task="none"><h2>وظیفه جاری</h2><div class="notice">همه ردیف‌ها پذیرفته شده‌اند.</div></section>')
+    gate = data.get("development_gate") or {}
+    if gate:
+        gate_status = STATUS_FA.get(gate.get("status"), gate.get("status", ""))
+        approval = STATUS_FA.get(gate.get("owner_approval"), gate.get("owner_approval", ""))
+        review = STATUS_FA.get(gate.get("independent_review"), gate.get("independent_review", ""))
+        out.append('<section data-section="development-gate" data-gate-id="%s" data-gate-status="%s" data-owner-approval="%s" data-independent-review="%s">' % (
+            esc(gate.get("id", "")),
+            esc(gate.get("status", "")),
+            esc(gate.get("owner_approval", "")),
+            esc(gate.get("independent_review", "")),
+        ))
+        out.append('<h2>دروازه آمادگی توسعه محلی P0</h2>')
+        out.append('<div class="notice"><b>%s — %s</b><br><small>وضعیت دروازه: %s — تأیید مالک: %s — بازبینی مستقل: %s</small></div>' % (
+            esc(gate.get("id", "")),
+            esc(gate.get("title", "")),
+            esc(gate_status),
+            esc(approval),
+            esc(review),
+        ))
+        out.append('<p><b>دامنه:</b> %s</p>' % esc(gate.get("scope", "")))
+        out.append('<p><b>معیارهای پذیرش:</b></p><ul>')
+        for item in gate.get("criteria", []):
+            out.append('<li>%s</li>' % esc(item))
+        out.append('</ul>')
+        deferred = gate.get("deferred_external_gates", [])
+        if deferred:
+            out.append('<p><b>گیت‌های خارجی به‌تعویق‌افتاده (بدون ادعای انجام):</b></p><ul>')
+            for item in deferred:
+                out.append('<li>%s</li>' % esc(item))
+            out.append('</ul>')
+        out.append('<p><b>اقدام بعدی:</b> %s</p>' % esc(gate.get("next_action", "")))
+        out.append('<p class="notice">P1 تا ثبت تأیید مالک و بازبینی مستقل این دروازه آغاز نمی‌شود.</p>')
+        out.append('</section>')
     out.append('<section data-section="blockers" data-blocker-count="%d"><h2>موانع</h2>' % len(blockers))
     if blockers:
         out.append('<div class="notice"><ul>')

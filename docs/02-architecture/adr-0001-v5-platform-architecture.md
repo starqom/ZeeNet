@@ -8,6 +8,7 @@
 | Plan row | `P0-02` (`zn-conductor`) — finalize architecture ADR; define the new plan generation and zero progress baseline |
 | Decision owner | ZeeNet owner; plan generation `laravel-docker-vps-01` |
 | Supersedes | Django/DRF, cPanel, Passenger, FTPS, and old hosting assumptions for active V5 work (C-01) |
+| Amended by | [ADR-0002](adr-0002-local-docker-development-first.md) — local-Docker-first sequencing (2026-12-19); target architecture unchanged |
 | Related | [V5 architecture](v5-architecture.md), [data and integration](data-and-integration.md), [security and privacy](security-and-privacy.md), [SMS engine contract](../04-sms-engine/sms-engine-contract.md), [delivery gates and evidence](../06-operations/delivery-gates-and-evidence.md), [plan status](../07-plan/plan-status.json) |
 
 **Primary sources:** `owner-decisions/DECISIONS.md`, `owner-decisions/DECISIONS_FA_0.1.6.2.md`, `owner-decisions/EXEC-02.md`, `owner-decisions/docs_addendum/09_Template_First_FA.md`, `owner-decisions/docs_addendum/Capacity_FA.md`, `owner-decisions/docs_addendum/Graphify_FA.md`, `v5-kit/OpenCode_Rebuild_FA.txt`, `v5-kit/PLAN.json`, `v5-kit/REBUILD_FA.md`.
@@ -17,6 +18,10 @@
 ZeeNet V5 replaces the historical Django/DRF/cPanel/Passenger architecture with a public-safe, reproducible target suitable for a VPS and a staged rebuild. The repository is public by owner decision now for refined public-safe material only and must become private before P4. Product code, Laravel, Docker services, agents, template seeding, and live provider/payment operations are not authorized in P0-01 or P0-02.
 
 The architecture must keep financial correctness in PostgreSQL, keep Redis non-authoritative, use the genuine upstream `satnaing/shadcn-admin` source in full, and define an SMS-engine boundary that can later be replaced by a Rust engine without changing API, ledger, or UI behavior. The P0/P1 boundary, open gates, and evidence separation must be explicit so documentation is never mistaken for implementation or legacy acceptance evidence.
+
+### Sequencing amendment (2026-12-19)
+
+[ADR-0002](adr-0002-local-docker-development-first.md) amends sequencing only. Development runs on local Docker through the final stage; real VPS provisioning/deployment, restore/failure testing, and staging publication move to the pre-official-release stage; second-device testing is suspended until the next developer joins; external dependencies do not block local development. The P0 local-development readiness gate `P0-LDG-01` must be approved by the owner and independently accepted before P1 starts. Architecture, security, privacy, and evidence rules in this ADR remain in force.
 
 ## Decision
 
@@ -72,9 +77,9 @@ Starting, smoke-testing, or deploying this stack is P0-04/later work, not part o
 ### 6. Environments, release, and recovery
 
 - **Local dev/test:** each member's Docker Desktop/WSL2 environment uses independent PostgreSQL/Redis volumes and synthetic data only; local volumes are never committed or auto-synced.
-- **Shared staging:** runs on a provisioned VPS after host evidence and test receipt; staging uses synthetic data only and is stable across member machine shutdowns.
+- **Shared staging (deferred):** runs on a provisioned VPS only at the pre-official-release stage, after host evidence and test receipt; staging uses synthetic data only and is stable across member machine shutdowns. It is not a P0 or local-P1 prerequisite.
 - **Production:** separate environment requiring explicit written owner authorization at P11; tests and CI never connect to production. No real sends, payments, or customer data without specific authorization.
-- CI builds immutable artifacts from a fixed commit with locked dependencies. Pushing code is not deployment. Staging deploy uses a release authorization and release lock; VPS receives only the runtime image, required runtime files, and volumes, never source secrets, development dependencies, or agent tools.
+- CI builds immutable artifacts from a fixed commit with locked dependencies. Pushing code is not deployment. Local Docker development does not wait for CI, registry, or VPS availability. Staging deploy uses a release authorization and release lock at the deferred pre-official-release stage; VPS receives only the runtime image, required runtime files, and volumes, never source secrets, development dependencies, or agent tools.
 - The versioned health endpoint reports the exact artifact/commit and dependency state. Image rollback to the prior healthy version is supported; automatic database rollback is forbidden. Migrations use expand/contract compatibility and are tested before release.
 - Backups are off-VPS, encrypted, and restore-tested. Do not claim an RPO/RTO, retention period, or encryption design as approved until owner/security evidence exists.
 
@@ -103,23 +108,25 @@ Starting, smoke-testing, or deploying this stack is P0-04/later work, not part o
 | D6, D7, and UI-BASE-01 gates | D6 unresolved (`release-ready=false`, reconstructed 159-operation OpenAPI is not approved); D7 Graphify mandatory before product code with no install/run/evidence; UI-BASE-01 pinned source provenance pending and seeding forbidden in P0 | Accepted evidence — independently verified |
 | Legacy-receipt separation | Historical RC11 evidence, checkmarks, receipts, scores, operation approvals, verification files, and old architecture are archive-only or historical; none is used as V5 acceptance evidence; `.gitignore` and public-safety rules protect the public baseline | Accepted evidence — independently verified |
 
+The P0/P1 scope row above records the P0-02 acceptance position. ADR-0002 later amended timing only: local Docker is the development environment, P1 starts after `P0-LDG-01`, and VPS/second-device evidence is deferred.
+
 ## P0/P1 scope and open gates
 
 | Gate/scope | Recorded position |
 |---|---|
-| P0 scope | Documentation, architecture ADR, reproducible environment, host/staging prerequisites, access/evidence rules, and P0 gate; no product code. |
-| P1 scope | Only after complete P0 acceptance: Laravel/PostgreSQL/Redis foundation, D7 Graphify evidence before product code, pinned `shadcn-admin` seeding/provenance, and staging deployment. |
+| P0 scope | Documentation, architecture ADR, reproducible local Docker environment, local readiness gate `P0-LDG-01`, access/evidence rules, and deferred host/staging prerequisites; no product code. |
+| P1 scope | Only after owner approval and independent acceptance of `P0-LDG-01`: local Laravel/PostgreSQL/Redis foundation, D7 Graphify evidence before product code, and pinned `shadcn-admin` seeding/provenance. Staging deployment is deferred to pre-official-release. |
 | D6 commercial/API contract | Unresolved; reconstructed 159-operation catalog/OpenAPI remains `release-ready=false`, not approved. Required before commercial implementation from P3 onward and before live provider use. |
 | D7 Graphify | Mandatory before product code; `graphifyy` 0.9.118 is only a candidate. No install/run/evidence exists; GF-01..GF-05 and H01..H06 are required. |
 | UI-BASE-01 | Exact upstream source/commit/license must be verified at P0-17 before UI work; the pinned source must be used in full; seeding is P1. |
-| Host/VPS and second device | Unavailable; P0-12..P0-16 and P0-18 remain blocked until a real VPS and second device/member exist. |
+| Host/VPS and second device | Deferred external gates: P0-12..P0-16 and host-dependent P10/P11 work move to pre-official-release; P0-18 and second-device/member evidence are suspended until the next developer joins. They do not block local development or `P0-LDG-01`; rows remain pending with no receipt. |
 | Private-before-P4 | Repository is public now for refined public-safe material only and must become private before P4; transition is not yet executed/evidenced. |
 | Other open inputs | Tenant/account scope (G-08), shared contact-profile semantics (G-09), legal/accounting/tax (G-10), operational parameters (G-11), provider contract/numeric mapping (G-06), and legacy skill/role replacement (G-14). |
 
 ## Consequences and risks
 
 - **Positive:** one authoritative transactional store and explicit module boundaries protect money and audit state; Redis can be discarded or replaced without losing accepted work; the SMS engine can later move to Rust without changing API, ledger, or UI; the real upstream UI source avoids lookalike reimplementation; Docker Compose on a VPS makes local and staging behavior reproducible.
-- **Costs and constraints:** explicit contracts, migrations, outbox/inbox, idempotency, and tests are required; PHP-FPM is the first serving target; automatic database rollback is forbidden; a real VPS and second device are prerequisites for blocked P0 rows; Graphify and UI provenance gates delay product code until satisfied.
+- **Costs and constraints:** explicit contracts, migrations, outbox/inbox, idempotency, and tests are required; PHP-FPM is the first serving target; automatic database rollback is forbidden; real VPS and second-device evidence is deferred to pre-official-release/next developer and does not block local `P0-LDG-01`; Graphify and UI provenance gates delay product code until satisfied.
 - **Risks:** provider numeric mapping, tenant scope, and tax/accounting rules remain open and can block dependent work; a public repository requires continuous public-safety scanning and must become private before P4; SMS-engine replaceability must be proven with non-PHP contract fixtures and fencing tests before any Rust migration.
 
 ## Review and acceptance evidence
@@ -130,4 +137,4 @@ Starting, smoke-testing, or deploying this stack is P0-04/later work, not part o
 
 ## Non-claims
 
-This ADR is an architecture decision record, not an implementation or deployment. It does not claim Laravel, PostgreSQL, Redis, Docker services, migrations, queues, UI source, Graphify, provider integrations, live SMS, payments, or production readiness exist. It does not itself accept P0-03 or later rows (separate acceptance is recorded in [`plan-status.json`](../07-plan/plan-status.json)), authorize P1 product code, or relax D6, D7, UI-BASE-01, host, private-before-P4, or production gates.
+This ADR is an architecture decision record, not an implementation or deployment. It does not claim Laravel, PostgreSQL, Redis, Docker services, migrations, queues, UI source, Graphify, provider integrations, live SMS, payments, or production readiness exist. It does not itself accept P0-03 or later rows (separate acceptance is recorded in [`plan-status.json`](../07-plan/plan-status.json)), authorize P1 product code, or relax D6, D7, UI-BASE-01, private-before-P4, or production gates. [ADR-0002](adr-0002-local-docker-development-first.md) amends sequencing only; it does not accept `P0-LDG-01`, start P1, or waive deferred VPS/second-device evidence.

@@ -1,6 +1,6 @@
 # ZeeNet V5 — P0-04 Infrastructure Baseline
 
-This directory is the minimal Docker Compose baseline for the P0-04 environment row. It runs Nginx, PHP-FPM, PostgreSQL, and Redis on one private data network. It is infrastructure only: no Laravel application, product code, provider calls, or real data.
+This directory is the minimal Docker Compose baseline for the P0-04 environment row. It runs Nginx, PHP-FPM, PostgreSQL, and Redis on one private data network. It is the primary local Docker development baseline under the owner's 2026-12-19 sequencing decision ([ADR-0002](../docs/02-architecture/adr-0002-local-docker-development-first.md)); real VPS deployment testing is deferred to pre-official-release. It is infrastructure only: no Laravel application, product code, provider calls, or real data.
 
 ## What is pinned
 
@@ -23,7 +23,7 @@ There is one `compose.yaml` and three small non-secret profiles under `env/`:
 | `test` | `zeenet-test` | `127.0.0.1:18080` | Deterministic verification |
 | `staging` | `zeenet-staging` | `0.0.0.0:8080` | Staging definition only; not deployed in P0-04 |
 
-Only Nginx publishes a host port. PostgreSQL and Redis have no `ports` entries and are attached only to the internal `backend` network. The app is on `edge` and `backend`; Nginx is only on `edge`. Named volumes are project-scoped, so each environment keeps independent PostgreSQL and Redis data. Staging TLS termination and real host provisioning are later P0 gates.
+Only Nginx publishes a host port. PostgreSQL and Redis have no `ports` entries and are attached only to the internal `backend` network. The app is on `edge` and `backend`; Nginx is only on `edge`. Named volumes are project-scoped, so each environment keeps independent PostgreSQL and Redis data. Staging TLS termination and real host provisioning are deferred to the pre-official-release VPS stage and do not block local development or `P0-LDG-01`.
 
 ## Secrets
 
@@ -108,4 +108,4 @@ The `test` profile has a separate local helper for synthetic-data checks. It acc
 
 ## Non-claims
 
-This is a P0-04 infrastructure baseline, not a Laravel installation, deployment, production stack, capacity result, or security certification. The P0-14/P0-16 helper exercises local test-profile synthetic backup/restore, Redis protection, restart persistence, and image rollback only; it is not a real VPS restore, off-host encrypted backup, failed-install test, or production rollback. Staging/VPS deployment, TLS, CI image publication, off-host backup/restore, observability, and the full Laravel application remain later rows and gates.
+This is a P0-04 infrastructure baseline, not a Laravel installation, deployment, production stack, capacity result, or security certification. The P0-14/P0-16 helper exercises local test-profile synthetic backup/restore, Redis protection, restart persistence, and image rollback only; it is not a real VPS restore, off-host encrypted backup, failed-install test, or production rollback. Staging/VPS deployment, TLS, CI image publication, off-host backup/restore, observability, and the full Laravel application remain later rows and gates; VPS/second-device work is deferred by the owner sequencing decision and does not block local development or `P0-LDG-01`.

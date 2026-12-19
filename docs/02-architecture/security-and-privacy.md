@@ -23,7 +23,7 @@ Trust boundary rules:
 - Requests crossing from public edge to application are authenticated and authorized server-side; the UI is never a trust anchor.
 - Laravel represents the financial/commercial authority; the engine represents provider execution authority. Neither may bypass the other's ownership through direct writes. The future Rust engine must be able to consume the contract without PHP, without direct ledger access.
 - Secrets and provider credentials never cross into the public browser/client zone or appear in events/logs. Customer-facing projections exclude provider identity and internal cost.
-- Local development/test networks are separate per member and never shared/committed. Staging is a controlled shared environment on a VPS; production is isolated and separately authorized.
+- Local development/test networks are separate per member and never shared/committed. Local Docker is the development environment through the final stage; staging is a controlled shared environment on a VPS at the deferred pre-official-release stage; production is isolated and separately authorized. Second-device testing is suspended until the next developer joins and does not block local development or `P0-LDG-01`.
 
 ## Data classification and handling
 

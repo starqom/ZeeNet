@@ -728,9 +728,16 @@ def verify(tmp):
         "<b>نسخه VPS</b><code>Unknown</code>"
     ) in html
     assert "plan-status.json" in html and "فایل وضعیت موازی" in html
+    gate = source_plan.get("development_gate") or {}
+    assert gate.get("id") == "P0-LDG-01" and gate.get("status") == "pending", gate
+    assert 'data-section="development-gate" data-gate-id="P0-LDG-01"' in html
+    assert 'data-gate-status="pending"' in html
+    assert 'data-owner-approval="pending"' in html and 'data-independent-review="pending"' in html
+    assert "P0-LDG-01" in html and "P1 تا ثبت تأیید مالک" in html
     print(
         "dashboard_generated=PASS phases=12 tasks=118 accepted=%d pending=%d progress=%s "
-        "current=%s blockers=%d versions_separate=yes vps=Unknown a4_rtl_print=yes"
+        "current=%s blockers=%d versions_separate=yes vps=Unknown a4_rtl_print=yes "
+        "gate=P0-LDG-01/pending"
         % (expected_accepted, expected_pending, progress, first_open, blockers_count)
     )
 

@@ -2,9 +2,9 @@
 
 ## Status and authority
 
-**Planning draft recorded 2026-12-19. No Phase B GitHub, repository, branch, organization, Actions, CI, ruleset, collaborator, or visibility setting is applied or authorized by this document.** Phase A classic protection on `main` (applied 2026-12-18 after explicit owner confirmation) remains the only remote protection change. Everything below is a proposal that requires separate, explicit owner authorization and a read-only capability/state probe before any remote mutation.
+**Planning draft recorded 2026-12-19. No Phase B GitHub, repository, branch, organization, Actions, CI, ruleset, collaborator, or visibility setting is applied or authorized by this document.** Phase A classic protection on `main` (applied 2026-12-18 after explicit owner confirmation) remains the only remote protection change. Everything below is a proposal that requires separate, explicit owner authorization and a read-only capability/state probe before any remote mutation. The owner's 2026-12-19 sequencing decision ([ADR-0002](../02-architecture/adr-0002-local-docker-development-first.md)) defers Phase B and suspends second-device testing until the next developer joins; neither blocks local development or `P0-LDG-01`.
 
-This plan supports pending rows P0-05 (repository access and server-side lease enforcement), P0-07 (real fault/recovery evidence), P0-08/P0-09 (watcher/CI and least-privilege evidence), and P0-18 (two-device handoff). It does not accept any row, close G-17, or replace the [repository access policy](../00-governance/repository-access-policy.md), [writer-lease workflow](writer-lease-workflow.md), or [delivery gates and evidence](delivery-gates-and-evidence.md).
+This plan supports pending rows P0-05 (repository access and server-side lease enforcement), P0-07 (real fault/recovery evidence), P0-08/P0-09 (watcher/CI and least-privilege evidence), and P0-18 (two-device handoff). It does not accept any row, close G-17, or replace the [repository access policy](../00-governance/repository-access-policy.md), [writer-lease workflow](writer-lease-workflow.md), or [delivery gates and evidence](delivery-gates-and-evidence.md). No row is accepted and no G-17 closure is claimed by this draft; local `P0-LDG-01` does not depend on it.
 
 ## Recorded baseline (no new remote probe in this change)
 
@@ -85,8 +85,8 @@ Each step requires explicit owner approval for the exact next action; no step au
 
 - Before any change, capture the current read-only protection/probe snapshot and record the exact Phase A state; if a Phase B change causes unintended blocks, the owner can revert only to the recorded prior state after logging the incident. Never weaken protection silently to bypass a failing check.
 - Keep all secrets out of Git, workflow files, PR comments, and logs. Use only synthetic data in CI fixtures.
-- If a capability is unavailable, or onboarding/second-device testing is blocked, stop at that node, keep the repository on the last verified protection state, and report the blocker rather than simulating enforcement.
+- If a capability is unavailable, or onboarding/second-device testing is deferred (second-device testing is suspended until the next developer joins), stop at that node, keep the repository on the last verified protection state, and report the deferral rather than simulating enforcement.
 
 ## Non-claims
 
-This draft is a plan only. It does not create organizations, transfer repositories, invite members, change visibility, apply rulesets/branch protection/actions permissions, add workflow files, run CI on GitHub, publish images, deploy to a VPS, or provide unauthorized-push or second-member evidence. P0-05, P0-07, and the G-17 gap remain open until authorized real configuration and evidence exist.
+This draft is a plan only. It does not create organizations, transfer repositories, invite members, change visibility, apply rulesets/branch protection/actions permissions, add workflow files, run CI on GitHub, publish images, deploy to a VPS, or provide unauthorized-push or second-member evidence. P0-05, P0-07, and the G-17 gap remain open until authorized real configuration and evidence exist. Phase B is deferred and is not a `P0-LDG-01` blocker; no setting is applied.

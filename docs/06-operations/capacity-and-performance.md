@@ -12,7 +12,7 @@ This document is the canonical capacity, load-testing, queue admission, recovery
 - One campaign with `30,000` recipients is one API request plus up to `30,000` potential delivery tasks. HTTP request rate, SMS/s, and DLR/s are separate metrics and must be reported separately.
 - No fabricated numbers or capacity promises. Any figure in a report must be reproducible in an environment with identical hardware, dataset, workload, version, and duration.
 - Synthetic data only until separate written authorization. No live provider sends/payment or real customer data in capacity tests.
-- VPS/host-dependent tests (LB-A01..A06 at real topology) are blocked until a real host is available (G-04); no simulation result may be presented as host evidence.
+- VPS/host-dependent tests (LB-A01..A06 at real topology) are deferred to pre-official-release until a real host is available (G-04); they do not block local development or `P0-LDG-01`, and no simulation result may be presented as host evidence.
 
 ## Legacy shared-host section: retained constraints only
 
@@ -113,7 +113,7 @@ Each load/reliability experiment produces a reproducible report in the same envi
 | LB-A05 | Multiple processors + instance exit: prove shared capacity cap, safe ownership handoff/fencing, no automatic provider change |
 | LB-A06 | Concurrent connection cap with backup running: preserve emergency reserve, controlled exit, independent recovery, reconcile results |
 
-Success requires a reproducible report in the same environment, not a single screenshot or unverified chart. Host unavailable → mark blocked (G-04), not passed.
+Success requires a reproducible report in the same environment, not a single screenshot or unverified chart. Host unavailable → record as deferred to pre-official-release (G-04), not passed; it does not block local development or `P0-LDG-01`.
 
 ## Cost model and reporting
 
@@ -124,7 +124,7 @@ Success requires a reproducible report in the same environment, not a single scr
 
 ## Open items
 
-- G-04: VPS/host unavailable; LB-A01..A06, P0-12..P0-16, P10-05..P10-07 cannot be completed now.
+- G-04: VPS/host-dependent LB-A01..A06, P0-12..P0-16, and P10-05..P10-07 are deferred to pre-official-release until a real host is available; they are not local `P0-LDG-01` blockers.
 - G-02/G-06: provider throughput/limits/idempotency/callback behavior and D6 contracts.
 - G-11: SLO/SLA, alert thresholds, approved RPO/RTO (5 min data / 2 h technical is only a proposal), resource limits, and test pass thresholds.
 - G-13: backup/restore and fault-injection evidence.
