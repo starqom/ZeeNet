@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | ADR ID | `ADR-0002` |
-| Status | Owner sequencing decision recorded 2026-12-19; `P0-LDG-01` owner-approved 2026-12-19; **independent acceptance review pending** |
+| Status | Owner sequencing decision recorded 2026-12-19; `P0-LDG-01` owner-approved and independently accepted 2026-12-19 (PASS); P1 entered in local Docker scope with all P1 rows pending |
 | Date | 2026-12-19 |
 | Amends | [ADR-0001](adr-0001-v5-platform-architecture.md) sequencing and gate timing only; the Laravel/PostgreSQL/Redis/Docker/VPS target remains unchanged |
 | Supersedes | None |
@@ -64,18 +64,18 @@ Gate criteria:
 5. Local watcher and safety-scanner checks pass (P0-08/P0-09 local scope).
 6. Local synthetic PostgreSQL backup/restore, Redis protection/snapshot/restore, restart persistence, controlled release failure, and rollback checks pass (P0-14/P0-16 local scope).
 7. The Persian A4 dashboard derives counts and active step from the single `plan-status.json` source and shows the gate and deferred external scope without duplicate status data (P0-10).
-8. Deferred external gates are documented, no unperformed test is marked accepted, and owner approval plus independent acceptance review are recorded (owner approval recorded 2026-12-19; independent acceptance review pending).
+8. Deferred external gates are documented, no unperformed test is marked accepted, and owner approval plus independent acceptance review are recorded (owner approval recorded 2026-12-19; independent read-only review PASS recorded 2026-12-19 at revision `eee1def1b369412b40bb2e12db991f4146936220`).
 
-The first seven criteria have local candidate evidence only. The owner explicitly approved `P0-LDG-01` for local development on 2026-12-19; the gate remains `pending` until the independent acceptance review PASS is recorded for criterion 8. Local candidate checks do not change any plan row to `accepted`.
+The first seven criteria have local candidate evidence only. The owner explicitly approved `P0-LDG-01` for local development on 2026-12-19, and an independent read-only reviewer returned PASS on 2026-12-19; the gate is `accepted` for local Docker/test scope. Local candidate checks did not change any plan row to `accepted`.
 
 ### 6. P1 start rule
 
 P1 work may start only after:
 
 - owner approval of `P0-LDG-01` (recorded 2026-12-19), and
-- an independent acceptance PASS verdict recorded in the gate report and `plan-status.json` (pending).
+- an independent acceptance PASS verdict recorded in the gate report and `plan-status.json` (recorded 2026-12-19 at revision `eee1def1b369412b40bb2e12db991f4146936220`).
 
-P1 starts in local Docker scope. Its own gates still apply: D7 Graphify before product code, UI-BASE-01 seeding/dependency review, synthetic data only, and no live provider or production access. P1-14 staging publication remains deferred to pre-official-release.
+Both conditions were satisfied and P1 entered in local Docker scope on 2026-12-19 with `active_phase = "P1"` and all 14 P1 rows pending without receipts. P1's own gates still apply: D7 Graphify before product code, UI-BASE-01 seeding/dependency review, synthetic data only, and no live provider or production access. P1-14 staging publication remains deferred to pre-official-release.
 
 ### 7. Evidence discipline
 
@@ -87,8 +87,8 @@ P1 starts in local Docker scope. Its own gates still apply: D7 Graphify before p
 
 - **Positive:** local development can proceed without waiting for VPS, GitHub organization/ruleset changes, second-developer onboarding, or live provider access; the local gate makes the boundary explicit; external evidence remains auditable and deferred rather than fabricated.
 - **Costs and risks:** local-only evidence cannot prove production deployment, host recovery, server-side push rejection, or multi-device handoff. Deferred gates must be scheduled before official release. A local gate acceptance must not be reused as acceptance for deferred rows.
-- **P1 readiness:** P1 remains **not started** until the independent acceptance review of `P0-LDG-01` is recorded; owner approval was recorded 2026-12-19. This ADR does not authorize product code.
+- **P1 readiness:** `P0-LDG-01` was accepted 2026-12-19 after owner approval and independent review PASS; P1 entered in local Docker scope with all P1 rows pending and no receipts. This ADR does not authorize product code ahead of D7 or waive any P1 gate.
 
 ## Non-claims
 
-This ADR records a sequencing decision and a gate definition only. The owner approved `P0-LDG-01` for local development on 2026-12-19, but that approval and this ADR do not accept the gate before independent review, change any plan row to `accepted`, start P1, install Laravel/Graphify, seed the UI template, apply GitHub/CI settings, publish an image, deploy to a VPS, test a second device, or contact any external provider. All deferred external gates remain pending.
+This ADR records a sequencing decision and a gate definition only. The owner approved `P0-LDG-01` for local development on 2026-12-19, and independent review accepted the gate on 2026-12-19; acceptance permits P1 to begin in local Docker scope only. It does not change any plan row to `accepted`, install Laravel/Graphify, seed the UI template, apply GitHub/CI settings, publish an image, deploy to a VPS, test a second device, or contact any external provider. All deferred external gates remain pending.

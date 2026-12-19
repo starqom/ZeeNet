@@ -729,15 +729,17 @@ def verify(tmp):
     ) in html
     assert "plan-status.json" in html and "فایل وضعیت موازی" in html
     gate = source_plan.get("development_gate") or {}
-    assert gate.get("id") == "P0-LDG-01" and gate.get("status") == "pending", gate
+    assert gate.get("id") == "P0-LDG-01" and gate.get("status") == "accepted", gate
+    assert gate.get("owner_approval") == "approved" and gate.get("independent_review") == "accepted", gate
+    assert gate.get("independent_review_verdict") == "PASS", gate
     assert 'data-section="development-gate" data-gate-id="P0-LDG-01"' in html
-    assert 'data-gate-status="pending"' in html
-    assert 'data-owner-approval="approved"' in html and 'data-independent-review="pending"' in html
-    assert "P0-LDG-01" in html and "P1 تا ثبت PASS بازبینی مستقل" in html
+    assert 'data-gate-status="accepted"' in html
+    assert 'data-owner-approval="approved"' in html and 'data-independent-review="accepted"' in html
+    assert "P0-LDG-01" in html and "دروازه P0-LDG-01 پذیرفته شده است" in html
     print(
         "dashboard_generated=PASS phases=12 tasks=118 accepted=%d pending=%d progress=%s "
         "current=%s blockers=%d versions_separate=yes vps=Unknown a4_rtl_print=yes "
-        "gate=P0-LDG-01/pending"
+        "gate=P0-LDG-01/accepted"
         % (expected_accepted, expected_pending, progress, first_open, blockers_count)
     )
 
@@ -792,13 +794,17 @@ def verify(tmp):
         assert wait_for(initial_html, 5.0), "dashboard initial generation timed out"
         data = json.loads(plan_copy.read_text(encoding="utf-8"))
         assert data["accepted"] == expected_accepted and data["pending"] == expected_pending, data
-        target = None
+        active_pending = []
         for phase in data["phases"]:
-            for row in phase["rows"]:
-                if row["id"] == "P0-05":
-                    row["status"] = "accepted"
-                    target = row
-        assert target is not None
+            if phase["id"] == data.get("active_phase"):
+                active_pending = [row for row in phase["rows"] if row["status"] != "accepted"]
+                break
+        assert len(active_pending) >= 2, active_pending
+        target = active_pending[0]
+        target_id = target["id"]
+        assert target_id == first_open, (target_id, first_open)
+        target["status"] = "accepted"
+        expected_next_open = active_pending[1]["id"]
         new_accepted = expected_accepted + 1
         new_pending = expected_pending - 1
         next_open = None
@@ -809,7 +815,7 @@ def verify(tmp):
                         next_open = row["id"]
                         break
                 break
-        assert next_open == "P0-06", next_open
+        assert next_open == expected_next_open, next_open
         new_progress = "%.2f%%" % (new_accepted * 100.0 / expected_total)
         data["accepted"] = new_accepted
         data["pending"] = new_pending
@@ -834,7 +840,7 @@ def verify(tmp):
                 return False
             return (
                 new_progress in text
-                and '<tr data-row="P0-05" class="accepted">' in text
+                and ('<tr data-row="%s" class="accepted">' % target_id) in text
                 and ('data-current-task="%s"' % next_open) in text
             )
 

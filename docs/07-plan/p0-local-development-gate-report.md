@@ -2,9 +2,24 @@
 
 ## Status
 
-**PENDING — owner approval recorded 2026-12-19; independent acceptance review is not yet recorded.** This report defines the independent P0 local-development readiness gate required by the owner's 2026-12-19 sequencing decision. The owner has explicitly approved the local-Docker-first structure and `P0-LDG-01` for local development; that approval authorizes the independent review and remains insufficient to start P1 until the review PASS is recorded. The gate is not yet accepted, no plan row is accepted by this report, and P1 has not started.
+**ACCEPTED 2026-12-19 — owner-approved 2026-12-19; independent read-only review verdict PASS recorded.** This report defines the independent P0 local-development readiness gate required by the owner's 2026-12-19 sequencing decision. The owner explicitly approved the local-Docker-first structure and `P0-LDG-01` for local development; an independent read-only reviewer with no authorship role reviewed the evidence at revision `eee1def1b369412b40bb2e12db991f4146936220` and returned **PASS** with no blocking findings. The acceptance changes no plan row status: P1 entered in local Docker scope on 2026-12-19 with `active_phase = "P1"`, and all 14 P1 rows remain `pending` with `receipt: null`.
 
 The machine-readable status is stored only in [`plan-status.json`](plan-status.json) under `development_gate`; this report is the human-readable evidence record and must not become a parallel status source. Current plan counts remain **118 total / 7 accepted / 111 pending / 5.93%**.
+
+## Acceptance record
+
+| Field | Value |
+|---|---|
+| Gate ID | `P0-LDG-01` — Local Docker Development Readiness Gate |
+| Gate status | **`accepted`** (2026-12-19) |
+| Owner approval | **Approved 2026-12-19** — explicit approval of the local-Docker-first structure and `P0-LDG-01` for local development |
+| Independent review | **PASS 2026-12-19** — independent read-only reviewer in an isolated context, no authorship role, no file modification, no Docker/VPS/Git mutation |
+| Reviewed revision | `eee1def1b369412b40bb2e12db991f4146936220` (`HEAD = origin/main`, clean worktree before review) |
+| Acceptance scope | Local Docker/test profile and synthetic data only; no VPS, registry, GitHub mutation, second device, or external provider |
+| Effect on plan rows | None; no pending row was accepted. P1 entered in local Docker scope; P1-01..P1-14 remain pending with no receipts |
+| Deferred gates | Not waived; VPS/second-device/Phase B/D6/D7/UI-BASE-01/private-before-P4 gates remain in force where applicable |
+| Non-blocking review observations | Stale owner-approval wording corrected; ignored dashboard artifact regenerated from the single status source; P0-14/P0-16 retained-transcript traceability note acknowledged (local candidate evidence remains bounded and both rows stay pending); starting-SHA citation replaced by reviewed revision |
+| Publication verification | Clean, synced, secret-free publication verified after the acceptance record was pushed to `main` (see delivery gates and final commit status) |
 
 ## Owner sequencing decision
 
@@ -19,18 +34,18 @@ Recorded 2026-12-19 in [ADR-0002](../02-architecture/adr-0002-local-docker-devel
 
 This gate is deliberately independent of VPS, GitHub server-side enforcement, a second member/device, and live provider access. Those remain deferred external gates with their own evidence requirements.
 
-## Gate criteria and current evidence
+## Gate criteria and evidence
 
-| # | Criterion | Current status | Evidence |
+| # | Criterion | Final status | Evidence |
 |---:|---|---|---|
-| 1 | Repository synchronized with `origin/main`, clean worktree, valid secret-free publication | **PASS (local candidate)** | The change starts from `HEAD = origin/main = 37637a3dcf02cbdb5c3654111bc90b72b5f92cf1`; final publication is verified after the gate record is committed. Local safety scan, markdown-link checks, syntax checks, and `git diff --check` are required before publication. |
-| 2 | P0-03 toolchain and P0-04 local Docker test stack are available and healthy | **PASS (accepted evidence)** | P0-03 and P0-04 are accepted rows with independent review receipts in `plan-status.json`; reports: [P0-03](p0-03-execution-report.md), [P0-04](p0-04-execution-report.md). |
-| 3 | Local immutable-image release pipeline and manifest verification are usable | **PASS (accepted local scope)** | P0-11 accepted local pipeline and one local non-deployed image at fixed revision `40eb10b9d67d251d7e3a5bbb69dc538c76c5bb8c`; see [P0-11 report](p0-11-execution-report.md). No registry/VPS/CI claim. |
-| 4 | Local shift lifecycle, stop/end-shift, and unexpected-stop recovery checks pass | **PASS (local candidate)** | `tools/verify_p0_06_07.py --only lifecycle` local fixture PASS: stop preserves unpublished files and leaves the writer lease untouched; end-shift refuses dirty/behind/ahead/diverged states and cleanly releases the lease; expired lock recovery marks the session `unexpected_recovered`; corrupt session fails closed. Transcript recorded in [delivery gates](../06-operations/delivery-gates-and-evidence.md). |
-| 5 | Local watcher and safety-scanner checks pass | **PASS (local candidate)** | `tools/verify_p0_08_09_10.py` local fixture PASS for single-watcher lock, lease guard, debounce, affected-test/worktree/stale-base blocks, receipt/push, synthetic secret/sensitive-data negatives, safe-template positive, and dashboard refresh. Real GitHub/CI/VPS enforcement is not claimed. |
-| 6 | Local synthetic backup/restore, Redis protection, restart persistence, controlled release failure, and rollback checks pass | **PASS (local candidate)** | `tools/verify_p0_14_16.py` local `test`-profile PASS: PostgreSQL custom-format backup/restore with destructive-loss restore and negative refusals; Redis AOF/auth/noeviction check, RDB backup, isolated restore; restart persistence; unhealthy candidate auto-restores previous healthy image; stale/no-op/stale-state refusals; healthy rollback with data intact. Named volumes retained; stack stopped. |
-| 7 | Persian A4 dashboard derives from the single status source and shows gate/deferred scope | **PASS (local candidate)** | `tools/zn_ops.py dashboard --offline` generates 12 phases, 118 tasks, 7 accepted, 111 pending, 5.93%, current `P0-05`, 13 documented blockers (including G-18 for this pending gate), separate local/GitHub/VPS cards with VPS literal `Unknown`, and the `P0-LDG-01` section with pending owner-approval/independent-review status and deferred external gates from `plan-status.json`. Output remains ignored under `.zeenet/local/dashboard/`; `tools/verify_p0_08_09_10.py` checks the gate section. |
-| 8 | Owner approval and independent acceptance review are recorded | **PARTIAL — owner approved; independent review pending** | Owner explicitly approved the local-Docker-first structure and `P0-LDG-01` for local development on 2026-12-19 (recorded in `development_gate.owner_approval`). No independent acceptance verdict is recorded yet; this report is authored with the change and is not self-acceptance. G-18 records the open gate. |
+| 1 | Repository synchronized with `origin/main`, clean worktree, valid secret-free publication | **PASS** | Reviewed revision `eee1def1b369412b40bb2e12db991f4146936220` had `HEAD = origin/main`, a clean worktree, `git diff --check` clean, `tools/zn_ops.py scan --all` PASS (`80` files, `0` findings), and `567` relative Markdown links with `0` missing. Final clean/synced/secret-free publication is re-verified after the acceptance record is committed and pushed. |
+| 2 | P0-03 toolchain and P0-04 local Docker test stack are available and healthy | **PASS (accepted evidence)** | P0-03 and P0-04 are accepted rows with independent review receipts in `plan-status.json`; reports: [P0-03](p0-03-execution-report.md), [P0-04](p0-04-execution-report.md). Docker Server `29.6.1` and Compose `v5.3.0` are available; the local test-profile containers are stopped after verification with named volumes `zeenet-test_postgres_data` and `zeenet-test_redis_data` retained outside Git. No always-running or VPS service is claimed. |
+| 3 | Local immutable-image release pipeline and manifest verification are usable | **PASS (accepted local scope)** | P0-11 accepted local pipeline and one local non-deployed image at fixed revision `40eb10b9d67d251d7e3a5bbb69dc538c76c5bb8c`; see [P0-11 report](p0-11-execution-report.md). Independent read-only review ran `zn_release.py verify-manifest` PASS (manifest SHA-256 `ff1e30a651ef1ce77c2024faa6f00e132c17512768751e9d7169baca824289f9`), matching local image `zeenet/php-fpm:8.5.14-p0.11-40eb10b9d67d` and six PASS gates. No registry/VPS/CI/signing claim. |
+| 4 | Local shift lifecycle, stop/end-shift, and unexpected-stop recovery checks pass | **PASS (local candidate)** | `tools/verify_p0_06_07.py --only lifecycle` PASS transcript in [delivery gates](../06-operations/delivery-gates-and-evidence.md): stop preserves unpublished files and leaves the writer lease untouched; end-shift refuses dirty/behind/ahead/diverged states and cleanly releases the lease; expired lock recovery marks the session `unexpected_recovered`; corrupt session fails closed. P0-06/P0-07 remain pending with no receipts. |
+| 5 | Local watcher and safety-scanner checks pass | **PASS (local candidate)** | `tools/verify_p0_08_09_10.py` hermetic local fixture PASS for single-watcher lock, lease guard, debounce, affected-test/worktree/stale-base blocks, receipt/push, synthetic secret/sensitive-data negatives, safe-template positive, and dashboard refresh. Direct `tools/zn_ops.py scan --all` PASS. Real GitHub/CI/VPS enforcement is not claimed; P0-08/P0-09 remain pending with no receipts. |
+| 6 | Local synthetic backup/restore, Redis protection, restart persistence, controlled release failure, and rollback checks pass | **PASS (local candidate)** | `tools/verify_p0_14_16.py` implements real Docker Compose test-profile checks matching the retained transcript in [delivery gates](../06-operations/delivery-gates-and-evidence.md): PostgreSQL dump/restore with negative refusals and destructive-loss restore; Redis AOF/noeviction/auth check, RDB snapshot, isolated restore; restart persistence; unhealthy-candidate automatic restoration; stale/no-op/stale-state refusals; healthy rollback with data intact. The read-only reviewer inspected the verifier/transcript and corroborated stopped containers, retained volumes, and both images; the Docker-mutating verifier was not rerun during review. P0-14/P0-16 remain pending/deferred. |
+| 7 | Persian A4 dashboard derives from the single status source and shows gate/deferred scope | **PASS (local candidate)** | The generator reads rows, ticks, percentage, active step, and `development_gate` only from `plan-status.json`, plus blocker labels from the canonical gaps register. After acceptance, `tools/zn_ops.py dashboard --offline` regenerates ignored output under `.zeenet/local/dashboard/` with 12 phases, 118 tasks, 7 accepted, 111 pending, 5.93%, active phase `P1` and current task `P1-01`, separate local/GitHub/VPS cards with VPS literal `Unknown`, the accepted gate section (owner approval and independent review recorded), and deferred external gates. Output is ignored and is not a parallel status source. |
+| 8 | Owner approval and independent acceptance review are recorded | **PASS** | Owner approval was recorded 2026-12-19 in `development_gate.owner_approval` and matching documents. Independent reviewer verdict **PASS** was returned 2026-12-19 against revision `eee1def1b369412b40bb2e12db991f4146936220` with no blocking findings; it is recorded in `plan-status.json` (`status: accepted`, `independent_review: accepted`, `independent_review_verdict: PASS`) and this acceptance record. The author did not self-approve; the reviewer had no authorship role. |
 
 ## Local evidence boundary
 
@@ -43,11 +58,11 @@ The local candidate checks above prove only local Docker/fixture behavior. They 
 - live provider contracts, live SMS/payment behavior, or production readiness;
 - registry publication, CI execution, image signing/SBOM, or cross-environment reproducibility.
 
-The accepted rows retain only their recorded scopes: P0-01/P0-02 documentation and architecture; P0-03/P0-04 environment and infrastructure; P0-10 local dashboard tooling; P0-11 local pipeline and one image; P0-17 read-only provenance. P0-06, P0-07, P0-08, P0-09, P0-14, and P0-16 remain pending with no receipts.
+The accepted rows retain only their recorded scopes: P0-01/P0-02 documentation and architecture; P0-03/P0-04 environment and infrastructure; P0-10 local dashboard tooling; P0-11 local pipeline and one local image; P0-17 read-only provenance. P0-06, P0-07, P0-08, P0-09, P0-14, and P0-16 remain pending with no receipts.
 
 ## Deferred external gates
 
-These gates are deferred by owner decision and are **not** blockers for `P0-LDG-01` or local P1 work after this gate is accepted:
+These gates are deferred by owner decision and are **not** blockers for `P0-LDG-01` or local P1 work after this gate's acceptance:
 
 | Deferred scope | Rows/artifacts | Target |
 |---|---|---|
@@ -62,27 +77,25 @@ D6, D7, UI-BASE-01, private-before-P4, and all row-specific evidence requirement
 
 ## P1 start condition
 
-P1 may start only when all of the following are recorded:
+All P1 start conditions are satisfied and recorded:
 
-1. The owner explicitly approves `P0-LDG-01`. — **Satisfied 2026-12-19.**
-2. An independent reviewer records a PASS verdict against this gate's criteria and evidence. — **Pending.**
-3. The approval and review are reflected in `plan-status.json` and this report without changing any plan row to `accepted` unless that row's own receipt exists.
+1. The owner explicitly approved `P0-LDG-01` on 2026-12-19. — **Satisfied.**
+2. An independent reviewer recorded a PASS verdict against this gate's criteria and evidence on 2026-12-19. — **Satisfied.**
+3. The approval and review are reflected in `plan-status.json` and this report without changing any plan row to `accepted` unless that row's own receipt exists. — **Satisfied; no plan row status changed.**
 
-Until then, `active_phase` remains `P0`, P1 remains unauthorized, and no product code, Laravel installation, UI seeding, Graphify installation, or external deployment may start.
+`active_phase` is now `P1` in local Docker scope. P1's own gates still apply: D7 Graphify evidence before product code, UI-BASE-01 provenance/seeding/dependency review, synthetic data only, and no live provider or production access. P1-14 staging publication remains deferred to pre-official-release. Initial P1 environment assessment and prerequisite preparation are recorded in the [P1 start readiness assessment](p1-start-readiness-assessment.md); P1 rows remain pending until their own evidence and independent acceptance are recorded.
 
 ## Independent review checklist
 
-A reviewer should verify, without relying on this report's assertions alone:
-
-- [ ] `HEAD` equals `origin/main`; worktree is clean; no local state or secrets are tracked.
-- [ ] Plan counts and accepted receipts in `plan-status.json` match the stated 118/7/111 and no unperformed row is accepted.
-- [ ] P0-03/P0-04/P0-10/P0-11/P0-17 receipts and reports support only their stated scopes.
-- [ ] The lifecycle transcript and local watcher/scanner/recovery transcripts are reproducible or are accurately bounded as local candidate evidence.
-- [ ] The dashboard is generated from `plan-status.json` plus the canonical gaps register and contains no parallel status file.
-- [ ] The gate status is `pending`; owner approval is recorded 2026-12-19 and independent review is not yet recorded; P1 is not claimed as started; G-18 records the pending gate.
-- [ ] Deferred VPS, second-device, GitHub Phase B, D6, D7, and private-before-P4 gates are explicitly listed and not waived.
-- [ ] No test was performed only in a document or simulated as real VPS/GitHub/second-device evidence.
+- [x] `HEAD` equals `origin/main`; worktree is clean; no local state or secrets are tracked (`eee1def...`; `scan --all` and links PASS).
+- [x] Plan counts and accepted receipts in `plan-status.json` match 118/7/111 and no unperformed row is accepted.
+- [x] P0-03/P0-04/P0-10/P0-11/P0-17 receipts and reports support only their stated scopes.
+- [x] Lifecycle transcripts and local watcher/scanner/recovery transcripts are bounded as local candidate evidence; P0-14/P0-16 verifier/transcript match and Docker state corroborates the recorded bounded run (retained standalone transcript remains a non-blocking traceability improvement).
+- [x] Dashboard is generated from `plan-status.json` plus the canonical gaps register and contains no parallel status file.
+- [x] Gate is `accepted` with owner approval recorded 2026-12-19 and the independent PASS verdict recorded 2026-12-19; P1 entered in local scope with all rows pending; G-18 closed.
+- [x] Deferred VPS, second-device, GitHub Phase B, D6, D7, and private-before-P4 gates are explicitly listed and not waived.
+- [x] No test was performed only in a document or simulated as real VPS/GitHub/second-device evidence.
 
 ## Non-claims
 
-This gate record does not accept `P0-LDG-01` or any pending plan row, start P1, deploy to a VPS, publish an image, apply GitHub/CI settings, onboard a second member/device, install Graphify, seed the UI template, or contact an external provider. Owner approval is recorded 2026-12-19, but the gate remains pending a genuine independent PASS verdict. Local candidate evidence and the acceptance conditions are recorded for that review.
+This gate acceptance accepts only `P0-LDG-01` for local Docker/test scope and permits P1 to begin in that local scope. It does not accept any pending plan row, claim real VPS deployment, publish an image, apply GitHub/CI settings, onboard a second member/device, install Graphify, seed the UI template, or contact an external provider. D7 Graphify, UI-BASE-01 seeding gates, deferred external evidence, and all row-specific acceptance receipts remain required.
