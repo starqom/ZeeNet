@@ -2,7 +2,7 @@
 
 ## Status
 
-**Pending — independent P0-05 components delivered; required acceptance evidence is not complete.** P0-05 remains `pending` with `receipt: null` in [`plan-status.json`](plan-status.json); current plan counts live in `plan-status.json` (**`118` total / `7` accepted / `111` pending** after the P0-10/P0-11/P0-17 acceptances). This report does not mark P0-05 accepted and does not authorize Laravel/product code, broader P0-06+ rows, or P1 work.
+**Pending — independent P0-05 components delivered; required acceptance evidence is not complete.** P0-05 remains `pending` with `receipt: null` in [`plan-status.json`](plan-status.json); current plan counts live in `plan-status.json` (**`118` total / `8` accepted / `110` pending** after the P0-10/P0-11/P0-17/P1-01 acceptances). This report does not mark P0-05 accepted and does not authorize Laravel/product code, broader P0-06+ rows, or P1 work.
 
 | Field | Value |
 |---|---|
@@ -187,7 +187,7 @@ Residual limits remain as stated under Limits below: the local protocol is coope
 
 ## Four-line status (P0-05)
 
-- **Result:** Independent P0-05 policy and local writer-lease components delivered; Phase A `main` protection applied after owner confirmation; P0-05 remains `pending` (counts at delivery `118`/`4`/`114`; current counts live in `plan-status.json` as `118`/`7`/`111` after the P0-10/P0-11/P0-17 acceptances), public-now/refined-only and private-before-P4 guardrail preserved.
+- **Result:** Independent P0-05 policy and local writer-lease components delivered; Phase A `main` protection applied after owner confirmation; P0-05 remains `pending` (counts at delivery `118`/`4`/`114`; current counts live in `plan-status.json` as `118`/`8`/`110` after the P0-10/P0-11/P0-17/P1-01 acceptances), public-now/refined-only and private-before-P4 guardrail preserved.
 - **Evidence:** [Access policy](../00-governance/repository-access-policy.md), [writer-lease workflow](../06-operations/writer-lease-workflow.md), `tools/zn_lease.*`, `tools/verify_p0_05.*` (local PASS transcript above), `tools/main_protection.py` apply/verify output, and read-only `tools/probe_github_access.py` snapshots (`2026-12-18T18:26:02Z` pre-change, `2026-12-18T18:53:11Z` post-Phase A).
 - **Blocker:** Real second-member/device viewer test and unauthorized-push rejection evidence are unavailable; four developer seats/MFA are not provisioned; Phase A does not block normal pushes by a write-authorized member or enforce the lease, and no org/PR/status-check/restricted-pusher gate exists.
 - **Next step:** Complete owner-approved Phase B protection/onboarding with a real second member/device, capture real viewer/unauthorized-push rejection evidence, re-check capabilities after any visibility/plan change, and obtain independent review before marking P0-05 accepted. A draft sequence is recorded in the [Phase B protection and CI plan](../06-operations/phase-b-protection-and-ci-plan.md); it applies no setting.

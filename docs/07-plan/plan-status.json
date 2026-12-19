@@ -3,14 +3,14 @@
   "source_schema": "zeenet-plan-v5",
   "source_plan_sha256": "658bef83843654ef2a9e6d3c32eca537ff51cf03c1a25ec398490014bc80fefe",
   "generation": "laravel-docker-vps-01",
-  "snapshot_date": "2026-12-19",
+  "snapshot_date": "2026-12-20",
   "active_phase": "P1",
   "total": 118,
-  "pending": 111,
+  "pending": 110,
   "working": 0,
   "blocked": 0,
-  "accepted": 7,
-  "accepted_percent": 5.93,
+  "accepted": 8,
+  "accepted_percent": 6.78,
   "completion_basis": "accepted rows only; machine gate is authoritative",
   "repository_visibility": {
     "current": "public",
@@ -46,12 +46,12 @@
   "notes": [
     "Refined English snapshot of archive-only v5-kit/PLAN.json; raw source is not copied into this repository and the archived source plan is not modified.",
     "Ten amendment rows have been reconciled in this refined snapshot; dependency rows reviewed separately.",
-    "P0-01, P0-02, P0-03, P0-04, P0-10, P0-11, and P0-17 are accepted after independent review (P0-01 and P0-03 required two rounds after fixes; P0-02 passed with no defects; P0-04 passed on re-review after fixing Linux secret-file readability and evidence-quality issues; P0-10 passed formal review with non-blocking dashboard documentation notes corrected; P0-11 passed formal review with non-blocking wording/hardening observations; P0-17 passed formal review with non-blocking mirror/wording/hardening observations); all other rows remain pending until their gates and acceptance evidence are recorded.",
+    "P0-01, P0-02, P0-03, P0-04, P0-10, P0-11, P0-17, and P1-01 are accepted after independent review (P0-01 and P0-03 required two rounds after fixes; P0-02 passed with no defects; P0-04 passed on re-review after fixing Linux secret-file readability and evidence-quality issues; P0-10 passed formal review with non-blocking dashboard documentation notes corrected; P0-11 passed formal review with non-blocking wording/hardening observations; P0-17 passed formal review with non-blocking mirror/wording/hardening observations; P1-01 passed formal independent review with non-blocking observations recorded); all other rows remain pending until their gates and acceptance evidence are recorded.",
     "Open gates and blockers are tracked in docs/00-governance/gaps-and-missing-items.md and docs/06-operations/delivery-gates-and-evidence.md.",
-    "Owner sequencing decision 2026-12-19 (ADR-0002): local Docker development continues until the final stage; VPS deployment/restore/rollback and staging publication move to pre-official-release; second-device testing is suspended until the next developer joins; external dependencies do not block local development. Owner approval of P0-LDG-01 for local development was recorded 2026-12-19; independent read-only review PASS was recorded 2026-12-19 at revision eee1def1b369412b40bb2e12db991f4146936220; P1 entered in local Docker scope with all 14 P1 rows pending and no receipts.",
+    "Owner sequencing decision 2026-12-19 (ADR-0002): local Docker development continues until the final stage; VPS deployment/restore/rollback and staging publication move to pre-official-release; second-device testing is suspended until the next developer joins; external dependencies do not block local development. Owner approval of P0-LDG-01 for local development was recorded 2026-12-19; independent read-only review PASS was recorded 2026-12-19 at revision eee1def1b369412b40bb2e12db991f4146936220; P1 entered in local Docker scope on 2026-12-19 with all 14 P1 rows pending at entry, and P1-01 was accepted 2026-12-20 after independent review, leaving 13 P1 rows pending.",
     "P0-LDG-01 status is stored only in this file; the human-readable gate report is docs/07-plan/p0-local-development-gate-report.md. No pending plan row is accepted by the gate acceptance.",
-    "G-18 tracked owner-approved P0-LDG-01 and is closed by the recorded independent PASS at the reviewed revision. No plan row status was changed by the gate or P1 entry; counts remain 118 total / 7 accepted / 111 pending.",
-    "P1 local preparation evidence awaits independent review: bounded P1-01 test-profile measurement PASS; Graphify GF-01..GF-04 real local evidence PASS with GF-05 blocked on the independent second member and no `.zeenet/reports/Graphify.json`; read-only Vite/Axios dependency review identified candidates `vite 7.3.8` and `axios 1.22.0` with no install or lock edit. No P1 row is accepted and no P1 receipt exists."
+    "G-18 tracked owner-approved P0-LDG-01 and is closed by the recorded independent PASS at the reviewed revision. No plan row status was changed by the gate or P1 entry; counts at that point remained 118 total / 7 accepted / 111 pending (current counts are top-level in this file).",
+    "Independent review of the P1 local preparation evidence returned PASS on 2026-12-20 at candidate revision e2178c88169d8ec98b98588920dfbcaa6240e5be with non-blocking observations; P1-01 was accepted for the bounded local Docker test-profile capacity measurement only. GF-01..GF-04 local Graphify evidence was included in that review, but GF-05 is blocked on the independent second member, D7 remains incomplete, and `.zeenet/reports/Graphify.json` remains absent. P1-02..P1-04 remain pending with no receipts or `facts.graph_sha256`; read-only Vite/Axios dependency review identified candidates `vite 7.3.8` and `axios 1.22.0` with no install or lock edit and does not accept P1-06/P1-07. The other 13 P1 rows remain pending with no receipts."
   ],
   "phases": [
     {
@@ -409,16 +409,40 @@
       "title": "Laravel, Graphify, and the main Persian dashboard",
       "objective": "Real Laravel API with PostgreSQL and Redis, the shadcn-admin dashboard exactly based on upstream, and staging deployment.",
       "row_count": 14,
-      "accepted": 0,
-      "pending": 14,
+      "accepted": 1,
+      "pending": 13,
       "rows": [
         {
           "id": "P1-01",
           "role": "zn-backend",
           "task": "Measure Docker/VPS resources, raw PHP-FPM/Nginx, PostgreSQL/Redis baseline, and CPU/RAM/disk budget.",
-          "status": "pending",
+          "status": "accepted",
           "evidence_required": "Resource ceilings recorded and idle/load measurements, p95/p99, and cost; acceptance limits approved before load.",
-          "receipt": null,
+          "receipt": {
+            "date": "2026-12-20",
+            "verdict": "accepted",
+            "basis": "independent reviewer PASS on the formal P1-01 evidence at candidate revision e2178c88169d8ec98b98588920dfbcaa6240e5be; non-blocking observations recorded",
+            "evidence": [
+              "docs/07-plan/p1-01-capacity-report.md",
+              "docs/07-plan/plan-status.json",
+              "docs/06-operations/delivery-gates-and-evidence.md",
+              "tools/measure_p1_01.py"
+            ],
+            "review": {
+              "independent": true,
+              "rounds": 1,
+              "initial_verdict": "PASS",
+              "final_verdict": "PASS",
+              "defects": [],
+              "checks": [
+                "independent read-only review with no authorship role in a fresh context at candidate HEAD e2178c88169d8ec98b98588920dfbcaa6240e5be; reviewer modified no files and performed no Git, Docker, package-install, or evidence-write mutation",
+                "owner-approved pre-load plan, unchanged container ceilings (1.50 CPU / 592 MiB total), scenarios, thresholds, stop conditions, and 0 USD/hour local incremental cost recorded before load; raw local measurement .zeenet/local/p1-01/measurement.json SHA-256 15cab5c6b82ab76a5b1c8d40d32c10b297ac9b64cb3c484c3d243c0e9175c11b is PASS with all five scenario checks plus resources true, duration 204.333 s, and zero failures, restarts, OOM kills, or unhealthy containers",
+                "verified metrics: host 12 logical CPUs/31.84 GiB RAM, Docker VM 12 CPUs/~15.54 GiB RAM, 14 idle samples with average total CPU 1.079% (0.0108 CPU) and idle peak memory 46.084 MiB; /healthz 6,454.935 req/s p95 1.987 ms/p99 2.698 ms; / 73.424 req/s p95 91.419 ms/p99 109.641 ms; pgbench 4,931.494 tps average 0.597 ms; Redis 5,000/5,000 ops p95 0.098 ms/p99 0.159 ms with 0.95 MiB used memory and 0 evictions; PostgreSQL connections 9; disk free ~1,028 GiB; recorded load-sample maximum 104.29% total CPU and 52.954 MiB memory stayed within approved ceilings; stack stopped with named volumes zeenet-test_postgres_data and zeenet-test_redis_data preserved",
+                "non-blocking observations recorded: optional --skip-idle/--skip-http/--skip-postgres/--skip-redis flags omit scenario checks, so only the complete reviewed run supports PASS; ceilings and duration are enforced/recorded or inferred from limits and observed samples rather than separate named JSON checks; report peak memory clarified as idle-only versus overall recorded load-sample peak; Graphify fixture freshness provenance is local CLI-evidence control only and does not replace GF-05 or .zeenet/reports/Graphify.json; dependency review remains candidate-only",
+                "scope is P1-01 bounded local Docker test-profile capacity measurement only; no VPS/production capacity, SLO/SLA, provider or real workload, P1-02..P1-04, GF-05, D7 completion, UI seeding or dependency install, or later P1 row is accepted"
+              ]
+            }
+          },
           "compliance_note": null
         },
         {
@@ -1479,11 +1503,11 @@
       "P0-18 and multi-device parts of P0-05/P0-06/P0-07: second-device handoff and viewer evidence; target next developer",
       "P0-05/P0-09 and Phase B: GitHub server-side protection/CI, onboarding, lease enforcement, and unauthorized-push evidence; owner authorization required",
       "D6 and live provider access: commercial/provider contracts; required before commercial implementation or live use",
-      "D7 Graphify: mandatory before product code (P1-05+); owner-approved `graphifyy 0.9.118` installed offline with real local GF-01..GF-04 evidence PASS awaiting independent review; GF-05/17-skill/`H01`-`H06` benchmark blocked on a second member; `.zeenet/reports/Graphify.json` and P1-02..P1-04 receipts absent",
+      "D7 Graphify: mandatory before product code (P1-05+); owner-approved `graphifyy 0.9.118` installed offline with real local GF-01..GF-04 evidence PASS and independent read-only review PASS at candidate revision e2178c88169d8ec98b98588920dfbcaa6240e5be; GF-05/17-skill/`H01`-`H06` benchmark blocked on a second member; `.zeenet/reports/Graphify.json` and P1-02..P1-04 receipts absent",
       "UI-BASE-01 seeding and private-before-P4: unchanged P1/P4 gates; read-only dependency review identified `vite 7.3.8`/`axios 1.22.0` candidates with no install, lock edit, seed, or UI work"
     ],
-    "next_action": "Obtain independent read-only review of P1 local preparation evidence (P1-01 capacity, GF-01..GF-04, dependency review, public safety); accept only evidence-backed rows; keep P1-02..P1-04 pending until GF-05 and the real Graphify report exist, keep P1-05+ blocked by D7, and keep P1-06/P1-07 behind UI-BASE-01 seeding/dependency replacement",
-    "owner_decision_note": "Owner approval of P0-LDG-01 for local development was recorded 2026-12-19; independent read-only review PASS was recorded 2026-12-19 at revision eee1def1b369412b40bb2e12db991f4146936220; P1 entered in local Docker scope with all 14 P1 rows pending and no receipts.",
+    "next_action": "Continue P1 in local Docker scope with P1-01 accepted 2026-12-20 for bounded local capacity measurement only (non-blocking review observations recorded); keep P1-02..P1-04 pending until GF-05 and the real Graphify report exist, keep P1-05+ blocked by D7, and keep P1-06/P1-07 behind UI-BASE-01 seeding/dependency replacement; accept later rows only after their required evidence and independent review",
+    "owner_decision_note": "Owner approval of P0-LDG-01 for local development was recorded 2026-12-19; independent read-only review PASS was recorded 2026-12-19 at revision eee1def1b369412b40bb2e12db991f4146936220; P1 entered in local Docker scope with all 14 P1 rows pending at entry. P1-01 was accepted 2026-12-20 after independent read-only review PASS at candidate revision e2178c88169d8ec98b98588920dfbcaa6240e5be; the remaining 13 P1 rows are pending.",
     "blocker_gap": null,
     "closure_gap": "G-18",
     "plan_row_status_changed": false

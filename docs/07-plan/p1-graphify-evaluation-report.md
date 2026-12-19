@@ -2,7 +2,7 @@
 
 ## Status
 
-**GF-01, GF-02, GF-03, and GF-04 PASS locally on 2026-12-19; GF-05 is BLOCKED; D7 is not complete.** The owner approved the exact `graphifyy` candidate and local-only offline installation/execution for GF-01..GF-04 on 2026-12-19. GF-05 still requires a second member with no prior conversation plus the real 17-skill / `H01`-`H06` comparison; no benchmark data is invented or recorded. `.zeenet/reports/Graphify.json` is intentionally absent, and `P1-02`, `P1-03`, and `P1-04` remain `pending` with `receipt: null`.
+**GF-01, GF-02, GF-03, and GF-04 PASS locally on 2026-12-19 and were included in independent review PASS on 2026-12-20; GF-05 is BLOCKED; D7 is not complete.** The owner approved the exact `graphifyy` candidate and local-only offline installation/execution for GF-01..GF-04 on 2026-12-19. GF-05 still requires a second member with no prior conversation plus the real 17-skill / `H01`-`H06` comparison; no benchmark data is invented or recorded. `.zeenet/reports/Graphify.json` is intentionally absent, and `P1-02`, `P1-03`, and `P1-04` remain `pending` with `receipt: null`.
 
 | Field | Value |
 |---|---|
@@ -52,6 +52,8 @@ At this stage `tools/graph_check.py` is expected to exit nonzero and report the 
 
 ## Independent review and non-claims
 
-Independent read-only review of this candidate evidence is required; the review record is kept with the P1 local acceptance record in [the P1-01 capacity report](p1-01-capacity-report.md) and [`plan-status.json`](plan-status.json). Even if that review passes, it does not satisfy GF-05, create `Graphify.json`, or accept `P1-02`..`P1-04`.
+An independent read-only reviewer with no authorship role and no prior conversation context reviewed candidate revision `e2178c88169d8ec98b98588920dfbcaa6240e5be` on 2026-12-20 and returned **PASS** on the local GF-01..GF-04 evidence with no blocking defects. The reviewer confirmed the installed version/provenance hashes, real local CLI evidence, hash linkage, stale-graph rejection/refresh control, sensitive-environment stripping and loopback-only guard, clean scan, and the sole missing-report blocker in `tools/graph_check.py`. The review record is kept with the `P1-01` acceptance record in [the P1-01 capacity report](p1-01-capacity-report.md) and [`plan-status.json`](plan-status.json); it does not accept `P1-02`..`P1-04`.
+
+Non-blocking observation recorded with the review: GF-04 `check-fresh` provenance verifies synthetic-fixture graph freshness as local control evidence only; it is not `.zeenet/reports/Graphify.json`, GF-05, D7 completion, or a receipt for `P1-02`..`P1-04`.
 
 This report claims only local GF-01..GF-04 execution with synthetic fixtures and reviewed local files under the owner-approved distribution. It does not claim a completed D7 gate, GF-05 or `H01`-`H06` results, 17-skill benchmark evidence, `.zeenet/reports/Graphify.json`, product code, external transfer, external model use, live provider access, VPS/second-device evidence, or plan-row acceptance for `P1-02`..`P1-04`.
