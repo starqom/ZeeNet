@@ -46,7 +46,11 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 │   ├── verify_p0_14_16.sh
 │   ├── zn_template.py
 │   ├── verify_p0_17.py
-│   └── verify_p0_17.sh
+│   ├── verify_p0_17.sh
+│   ├── zn_checklist.py
+│   ├── measure_p1_01.py
+│   ├── p1_graph_evidence.py
+│   └── graph_check.py
 └── docs/
     ├── README.md
     ├── 00-governance/
@@ -90,7 +94,11 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
     │   ├── p0-05-execution-report.md
     │   ├── p0-11-execution-report.md
     │   ├── p0-17-execution-report.md
-    │   └── p0-local-development-gate-report.md
+    │   ├── p0-local-development-gate-report.md
+    │   ├── p1-01-capacity-report.md
+    │   ├── p1-graphify-evaluation-report.md
+    │   ├── p1-dependency-review.md
+    │   └── p1-start-readiness-assessment.md
     └── 08-analysis/
         ├── requirements-extraction-matrix.md
         └── historical-and-superseded-material.md
@@ -116,6 +124,10 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 | `tools/verify_p0_14_16.py`, `tools/verify_p0_14_16.sh` | Deterministic local P0-14/P0-16 synthetic-data verification: PostgreSQL dump/restore negative cases and destructive-loss restore, Redis AOF/protection/snapshot/isolated restore, restart persistence, controlled unhealthy release failure, stale/no-op deploy and stale-state refusal, rollback rejection, and healthy rollback with data intact; local test profile only, no row acceptance |
 | `tools/zn_template.py` | P0-17 accepted read-only upstream template provenance inspector (`inspect`): reads local Git objects from an approved mirror at the pinned commit, verifies commit/tree/parent/blobs/file count/license/package/lock metadata, fails closed on mismatch; no seed/copy/install command |
 | `tools/verify_p0_17.py`, `tools/verify_p0_17.sh` | P0-17 accepted deterministic provenance verification and ignored witness snapshot writer (`.zeenet/local/template/witness.json`): synthetic mismatch/malformed negatives, upstream identity check, witness/ignored-path guard, refuses `web/` or `.zeenet/template/base.json`; read-only scope |
+| `tools/zn_checklist.py` | Shared receipt digest helper: LF/UTF-8-no-BOM SHA-256 for the Graphify report path contract (`digest(path)`) and CLI `digest <path>`; no evidence creation or approval |
+| `tools/measure_p1_01.py` | P1-01 bounded local Docker `test`-profile capacity measurement: approved ceilings/scenarios/thresholds, idle/load CPU and memory, `/healthz` and `/` p95/p99, `pgbench` SELECT, Redis operations/eviction, disk floor, cost and stop conditions; raw JSON stays under Git-ignored `.zeenet/local/p1-01/`, never removes named volumes |
+| `tools/p1_graph_evidence.py` | P1 local Graphify GF-01..GF-04 evidence harness: real approved CLI execution in isolated local environment, sensitive-environment stripping, loopback-only network guard, current-state query/explain/path evidence, clean/dirty scan controls, stale-graph rejection/refresh/diff/pre-merge control; no GF-05 fabrication, no `.zeenet/reports/Graphify.json`, raw artifacts stay under Git-ignored `.zeenet/local/graphify/` |
+| `tools/graph_check.py` | Fail-closed local D7 structural checker and LF-normalized scope fingerprint (`--fingerprint`): validates provenance, local run/graph/report structure, freshness, receipt `facts.graph_sha256` linkage; reports missing report as blocked and cannot prove attribution or benchmark correctness |
 | `release/runtime.lock.json` | P0-11 release lock: pinned base digest, image version, PECL `redis-6.3.0`, required/forbidden extensions, SHA-256 of locked `infra/php` context inputs, healthcheck path, runtime scan policy and size budget |
 | `docs/README.md` | This map, reading order, and structure rationale |
 | `00-governance/authority-and-change-control.md` | Source precedence, status vocabulary, change and acceptance rules |
@@ -140,18 +152,21 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 | `04-sms-engine/inbox-and-monitoring.md` | Inbound inbox ACL, monitoring domains, incident handling, reports/exports |
 | `05-ui/ui-and-ux-standards.md` | Template pin, Iranian RTL/Jalali/rial UI rules, tables, cards, modal, privacy projection |
 | `06-operations/capacity-and-performance.md` | Capacity target, experiments, metrics, stop conditions, host constraints |
-| `06-operations/delivery-gates-and-evidence.md` | D6/D7/UI-BASE-01 gates, accepted `P0-LDG-01` local-development readiness gate and deferred external gates, acceptance and four-line reporting rules, accepted P0-10/P0-11/P0-17 scope, pending P0-05..P0-09 local tooling evidence, local P0-14/P0-16 synthetic recovery/rollback checks, P1 start notes, and Phase B status |
+| `06-operations/delivery-gates-and-evidence.md` | D6/D7/UI-BASE-01 gates, accepted `P0-LDG-01` local-development readiness gate and deferred external gates, acceptance and four-line reporting rules, accepted P0-10/P0-11/P0-17 scope, pending P0-05..P0-09 local tooling evidence, local P0-14/P0-16 synthetic recovery/rollback checks, P1 local preparation evidence (not row acceptance), and Phase B status |
 | `06-operations/phase-b-protection-and-ci-plan.md` | Draft Phase B GitHub protection and CI plan (deferred): current baseline, personal/organization/private options, required PR/lease check design, CI security boundary, onboarding/MFA, temporary write grants, owner-gated rollout, rollback, and non-claims; no setting applied |
 | `06-operations/writer-lease-workflow.md` | P0-05 shared writer-lease commands, exit codes, shift/viewer/recovery procedures (including `zn_shift stop`/`end-shift`/`recover`), and OpenCode/Claude Code/Codex protocol |
 | `07-plan/v5-rebuild-plan.md` | Refined V5 plan summary, phase counts, local-Docker-first sequencing and accepted `P0-LDG-01` status, P0 queue, P1 entry status, privacy status |
-| `07-plan/plan-status.json` | Machine-readable sanitized plan snapshot: 118 rows, 7 accepted (P0-01, P0-02, P0-03, P0-04, P0-10, P0-11, P0-17), 111 pending, active phase P1, public with guardrail, and accepted `development_gate` for `P0-LDG-01` |
+| `07-plan/plan-status.json` | Machine-readable sanitized plan snapshot: 118 rows, 7 accepted (P0-01, P0-02, P0-03, P0-04, P0-10, P0-11, P0-17), 111 pending, active phase P1, public with guardrail, and accepted `development_gate` for `P0-LDG-01`; P1 local preparation evidence awaits independent review and changes no row status |
 | `07-plan/p0-01-execution-report.md` | P0-01 scope, accepted evidence, independent review result, non-claims, four-line report |
 | `07-plan/p0-03-execution-report.md` | Accepted P0-03 environment validation: exact tool versions, resources, access, container probe, ADR-0001 compatibility, checklist, and review record |
 | `07-plan/p0-04-execution-report.md` | Accepted P0-04 minimal Docker Compose infrastructure baseline: pinned images, profiles, private network, volumes, secrets, resource limits, verification evidence, checklist, and review record |
 | `07-plan/p0-05-execution-report.md` | Pending P0-05 independent deliverables: access policy, writer-lease tooling, local deterministic lease verification transcript, read-only GitHub capability snapshot, suspended second-member/unauthorized-push evidence, candidate review record, and pointer to the draft Phase B plan |
 | `07-plan/p0-11-execution-report.md` | Accepted P0-11 immutable-release pipeline: hardened runtime Dockerfile, release lock, gate design, deterministic fixture transcript, actual local release evidence at fixed revision `40eb10b9d67d`, independent review record, non-claims (no registry/CI/VPS) |
 | `07-plan/p0-local-development-gate-report.md` | Accepted `P0-LDG-01` local-development readiness gate: criteria and evidence, deferred external gates, independent review checklist, acceptance record, non-claims; owner approval and independent read-only review PASS recorded 2026-12-19; P1 entered in local scope with all rows pending |
-| `07-plan/p1-start-readiness-assessment.md` | Read-only P1 start assessment: host/container tooling, D7 Graphify candidate blocker facts, UI-BASE-01/template banned-dependency preparation, no install/seed/code or row acceptance |
+| `07-plan/p1-01-capacity-report.md` | P1-01 owner-approved pre-load local limits/scenarios/thresholds/cost and bounded PASS measurements on the existing test profile; tooling-defect note, reproduction, non-claims; independent review pending; no row receipt |
+| `07-plan/p1-graphify-evaluation-report.md` | P1 Graphify evaluation: owner-approved provenance/offline isolated install, real local GF-01..GF-04 PASS evidence, GF-05/D7 blocker, absent `.zeenet/reports/Graphify.json`, non-claims; P1-02..P1-04 remain pending |
+| `07-plan/p1-dependency-review.md` | P1-06/P1-07 read-only dependency review: pinned upstream package/lock facts, banned Vite/Axios versions, compatible candidate `vite 7.3.8`/`axios 1.22.0` with OSV check, no install/lock edit/seed, non-claims |
+| `07-plan/p1-start-readiness-assessment.md` | P1 local preparation status: environment/tooling observations, D7 Graphify local evidence and GF-05 blocker, UI-BASE-01/dependency candidate status, P1-01 capacity status, no row acceptance |
 | `07-plan/p0-17-execution-report.md` | Accepted P0-17 read-only upstream provenance: pinned commit/tree/blobs/license/package/lock, banned dependency versions for P1 review, witness snapshot, deterministic verifier transcript, independent review record, no-seeding evidence |
 | `08-analysis/requirements-extraction-matrix.md` | Traceability from source documents to refined requirement topics |
 | `08-analysis/historical-and-superseded-material.md` | What is historical only and must not guide active implementation |
@@ -160,7 +175,7 @@ This is the proposed documentation structure for the public, refined ZeeNet V5 b
 
 - **New contributor:** root `README.md` -> authority -> repository visibility/access policy -> business requirements -> V5 architecture -> [ADR-0002](02-architecture/adr-0002-local-docker-development-first.md) -> [gate report](07-plan/p0-local-development-gate-report.md) -> plan status.
 - **Before acting as a writer or reviewer:** [repository access policy](00-governance/repository-access-policy.md) -> [writer-lease workflow](06-operations/writer-lease-workflow.md) -> [delivery gates and evidence](06-operations/delivery-gates-and-evidence.md) -> [gate report](07-plan/p0-local-development-gate-report.md) -> deferred draft [Phase B protection and CI plan](06-operations/phase-b-protection-and-ci-plan.md) only when separately authorized.
-- **Before implementation:** `delivery-gates-and-evidence.md` -> `p0-local-development-gate-report.md` -> `conflicts-register.md` -> `gaps-and-missing-items.md` -> domain-specific requirement and architecture docs.
+- **Before implementation:** `delivery-gates-and-evidence.md` -> `p0-local-development-gate-report.md` -> `conflicts-register.md` -> `gaps-and-missing-items.md` -> `p1-start-readiness-assessment.md` and the P1 local preparation reports (capacity, Graphify evaluation, dependency review) -> domain-specific requirement and architecture docs.
 - **Before touching money or sending:** financial docs -> SMS engine docs -> security requirements -> architecture security/privacy.
 - **Before UI work:** UI standards -> template pin and evidence rules in delivery gates.
 - **Audit/provenance:** source register -> requirements extraction matrix -> historical material.

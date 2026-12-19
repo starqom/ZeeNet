@@ -50,7 +50,8 @@
     "Open gates and blockers are tracked in docs/00-governance/gaps-and-missing-items.md and docs/06-operations/delivery-gates-and-evidence.md.",
     "Owner sequencing decision 2026-12-19 (ADR-0002): local Docker development continues until the final stage; VPS deployment/restore/rollback and staging publication move to pre-official-release; second-device testing is suspended until the next developer joins; external dependencies do not block local development. Owner approval of P0-LDG-01 for local development was recorded 2026-12-19; independent read-only review PASS was recorded 2026-12-19 at revision eee1def1b369412b40bb2e12db991f4146936220; P1 entered in local Docker scope with all 14 P1 rows pending and no receipts.",
     "P0-LDG-01 status is stored only in this file; the human-readable gate report is docs/07-plan/p0-local-development-gate-report.md. No pending plan row is accepted by the gate acceptance.",
-    "G-18 tracked owner-approved P0-LDG-01 and is closed by the recorded independent PASS at the reviewed revision. No plan row status was changed by the gate or P1 entry; counts remain 118 total / 7 accepted / 111 pending."
+    "G-18 tracked owner-approved P0-LDG-01 and is closed by the recorded independent PASS at the reviewed revision. No plan row status was changed by the gate or P1 entry; counts remain 118 total / 7 accepted / 111 pending.",
+    "P1 local preparation evidence awaits independent review: bounded P1-01 test-profile measurement PASS; Graphify GF-01..GF-04 real local evidence PASS with GF-05 blocked on the independent second member and no `.zeenet/reports/Graphify.json`; read-only Vite/Axios dependency review identified candidates `vite 7.3.8` and `axios 1.22.0` with no install or lock edit. No P1 row is accepted and no P1 receipt exists."
   ],
   "phases": [
     {
@@ -1478,10 +1479,10 @@
       "P0-18 and multi-device parts of P0-05/P0-06/P0-07: second-device handoff and viewer evidence; target next developer",
       "P0-05/P0-09 and Phase B: GitHub server-side protection/CI, onboarding, lease enforcement, and unauthorized-push evidence; owner authorization required",
       "D6 and live provider access: commercial/provider contracts; required before commercial implementation or live use",
-      "D7 Graphify: mandatory before product code (P1-05+); P1-01..P1-04 prepares/evaluates; exact distribution approval, hash-checked install, GF-01..GF-05/H01..H06 evidence, and real report still absent",
-      "UI-BASE-01 seeding and private-before-P4: unchanged P1/P4 gates"
+      "D7 Graphify: mandatory before product code (P1-05+); owner-approved `graphifyy 0.9.118` installed offline with real local GF-01..GF-04 evidence PASS awaiting independent review; GF-05/17-skill/`H01`-`H06` benchmark blocked on a second member; `.zeenet/reports/Graphify.json` and P1-02..P1-04 receipts absent",
+      "UI-BASE-01 seeding and private-before-P4: unchanged P1/P4 gates; read-only dependency review identified `vite 7.3.8`/`axios 1.22.0` candidates with no install, lock edit, seed, or UI work"
     ],
-    "next_action": "Continue P1 in local Docker scope: P1-01 environment/resource assessment; D7 Graphify candidate evaluation and owner-decision blockers; Laravel/Composer and shadcn-admin prerequisite preparation without install, seeding, or product code until their hard gates pass",
+    "next_action": "Obtain independent read-only review of P1 local preparation evidence (P1-01 capacity, GF-01..GF-04, dependency review, public safety); accept only evidence-backed rows; keep P1-02..P1-04 pending until GF-05 and the real Graphify report exist, keep P1-05+ blocked by D7, and keep P1-06/P1-07 behind UI-BASE-01 seeding/dependency replacement",
     "owner_decision_note": "Owner approval of P0-LDG-01 for local development was recorded 2026-12-19; independent read-only review PASS was recorded 2026-12-19 at revision eee1def1b369412b40bb2e12db991f4146936220; P1 entered in local Docker scope with all 14 P1 rows pending and no receipts.",
     "blocker_gap": null,
     "closure_gap": "G-18",
