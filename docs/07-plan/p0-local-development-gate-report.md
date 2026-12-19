@@ -2,7 +2,7 @@
 
 ## Status
 
-**PENDING — owner approval and independent acceptance are not recorded.** This report defines the independent P0 local-development readiness gate required by the owner's 2026-12-19 sequencing decision. That sequencing decision is policy direction, not approval of this gate. The gate is not accepted, no plan row is accepted by this report, and P1 has not started.
+**PENDING — owner approval recorded 2026-12-19; independent acceptance review is not yet recorded.** This report defines the independent P0 local-development readiness gate required by the owner's 2026-12-19 sequencing decision. The owner has explicitly approved the local-Docker-first structure and `P0-LDG-01` for local development; that approval authorizes the independent review and remains insufficient to start P1 until the review PASS is recorded. The gate is not yet accepted, no plan row is accepted by this report, and P1 has not started.
 
 The machine-readable status is stored only in [`plan-status.json`](plan-status.json) under `development_gate`; this report is the human-readable evidence record and must not become a parallel status source. Current plan counts remain **118 total / 7 accepted / 111 pending / 5.93%**.
 
@@ -30,7 +30,7 @@ This gate is deliberately independent of VPS, GitHub server-side enforcement, a 
 | 5 | Local watcher and safety-scanner checks pass | **PASS (local candidate)** | `tools/verify_p0_08_09_10.py` local fixture PASS for single-watcher lock, lease guard, debounce, affected-test/worktree/stale-base blocks, receipt/push, synthetic secret/sensitive-data negatives, safe-template positive, and dashboard refresh. Real GitHub/CI/VPS enforcement is not claimed. |
 | 6 | Local synthetic backup/restore, Redis protection, restart persistence, controlled release failure, and rollback checks pass | **PASS (local candidate)** | `tools/verify_p0_14_16.py` local `test`-profile PASS: PostgreSQL custom-format backup/restore with destructive-loss restore and negative refusals; Redis AOF/auth/noeviction check, RDB backup, isolated restore; restart persistence; unhealthy candidate auto-restores previous healthy image; stale/no-op/stale-state refusals; healthy rollback with data intact. Named volumes retained; stack stopped. |
 | 7 | Persian A4 dashboard derives from the single status source and shows gate/deferred scope | **PASS (local candidate)** | `tools/zn_ops.py dashboard --offline` generates 12 phases, 118 tasks, 7 accepted, 111 pending, 5.93%, current `P0-05`, 13 documented blockers (including G-18 for this pending gate), separate local/GitHub/VPS cards with VPS literal `Unknown`, and the `P0-LDG-01` section with pending owner-approval/independent-review status and deferred external gates from `plan-status.json`. Output remains ignored under `.zeenet/local/dashboard/`; `tools/verify_p0_08_09_10.py` checks the gate section. |
-| 8 | Owner approval and independent acceptance review are recorded | **PENDING** | No owner approval of this gate is recorded; the 2026-12-19 sequencing instruction is policy direction only. No independent acceptance review is recorded. This report is authored with the change and is not self-acceptance. G-18 records the open gate. |
+| 8 | Owner approval and independent acceptance review are recorded | **PARTIAL — owner approved; independent review pending** | Owner explicitly approved the local-Docker-first structure and `P0-LDG-01` for local development on 2026-12-19 (recorded in `development_gate.owner_approval`). No independent acceptance verdict is recorded yet; this report is authored with the change and is not self-acceptance. G-18 records the open gate. |
 
 ## Local evidence boundary
 
@@ -64,8 +64,8 @@ D6, D7, UI-BASE-01, private-before-P4, and all row-specific evidence requirement
 
 P1 may start only when all of the following are recorded:
 
-1. The owner explicitly approves `P0-LDG-01`.
-2. An independent reviewer records a PASS verdict against this gate's criteria and evidence.
+1. The owner explicitly approves `P0-LDG-01`. — **Satisfied 2026-12-19.**
+2. An independent reviewer records a PASS verdict against this gate's criteria and evidence. — **Pending.**
 3. The approval and review are reflected in `plan-status.json` and this report without changing any plan row to `accepted` unless that row's own receipt exists.
 
 Until then, `active_phase` remains `P0`, P1 remains unauthorized, and no product code, Laravel installation, UI seeding, Graphify installation, or external deployment may start.
@@ -79,10 +79,10 @@ A reviewer should verify, without relying on this report's assertions alone:
 - [ ] P0-03/P0-04/P0-10/P0-11/P0-17 receipts and reports support only their stated scopes.
 - [ ] The lifecycle transcript and local watcher/scanner/recovery transcripts are reproducible or are accurately bounded as local candidate evidence.
 - [ ] The dashboard is generated from `plan-status.json` plus the canonical gaps register and contains no parallel status file.
-- [ ] The gate status is `pending`; owner approval and independent review are absent; P1 is not claimed as started; G-18 records the pending gate.
+- [ ] The gate status is `pending`; owner approval is recorded 2026-12-19 and independent review is not yet recorded; P1 is not claimed as started; G-18 records the pending gate.
 - [ ] Deferred VPS, second-device, GitHub Phase B, D6, D7, and private-before-P4 gates are explicitly listed and not waived.
 - [ ] No test was performed only in a document or simulated as real VPS/GitHub/second-device evidence.
 
 ## Non-claims
 
-This gate record does not accept `P0-LDG-01`, accept any pending plan row, start P1, deploy to a VPS, publish an image, apply GitHub/CI settings, onboard a second member/device, install Graphify, seed the UI template, or contact an external provider. The owner's sequencing instruction is policy direction, not gate approval. It records local candidate evidence and the conditions for a future independent acceptance decision.
+This gate record does not accept `P0-LDG-01` or any pending plan row, start P1, deploy to a VPS, publish an image, apply GitHub/CI settings, onboard a second member/device, install Graphify, seed the UI template, or contact an external provider. Owner approval is recorded 2026-12-19, but the gate remains pending a genuine independent PASS verdict. Local candidate evidence and the acceptance conditions are recorded for that review.

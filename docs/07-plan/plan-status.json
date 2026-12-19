@@ -48,9 +48,9 @@
     "Ten amendment rows have been reconciled in this refined snapshot; dependency rows reviewed separately.",
     "P0-01, P0-02, P0-03, P0-04, P0-10, P0-11, and P0-17 are accepted after independent review (P0-01 and P0-03 required two rounds after fixes; P0-02 passed with no defects; P0-04 passed on re-review after fixing Linux secret-file readability and evidence-quality issues; P0-10 passed formal review with non-blocking dashboard documentation notes corrected; P0-11 passed formal review with non-blocking wording/hardening observations; P0-17 passed formal review with non-blocking mirror/wording/hardening observations); all other rows remain pending until their gates and acceptance evidence are recorded.",
     "Open gates and blockers are tracked in docs/00-governance/gaps-and-missing-items.md and docs/06-operations/delivery-gates-and-evidence.md.",
-    "Owner sequencing decision 2026-12-19 (ADR-0002): local Docker development continues until the final stage; VPS deployment/restore/rollback and staging publication move to pre-official-release; second-device testing is suspended until the next developer joins; external dependencies do not block local development. P0-LDG-01 is defined but pending owner approval and independent acceptance; P1 has not started.",
+    "Owner sequencing decision 2026-12-19 (ADR-0002): local Docker development continues until the final stage; VPS deployment/restore/rollback and staging publication move to pre-official-release; second-device testing is suspended until the next developer joins; external dependencies do not block local development. Owner approval of P0-LDG-01 for local development was explicitly recorded 2026-12-19; independent acceptance review is pending; P1 has not started.",
     "P0-LDG-01 status is stored only in this file; the human-readable gate report is docs/07-plan/p0-local-development-gate-report.md. No pending plan row is accepted by the gate definition.",
-    "G-18 tracks pending P0-LDG-01 owner approval and independent acceptance. No plan row status was changed by the sequencing amendment; counts remain 118 total / 7 accepted / 111 pending."
+    "G-18 tracks owner-approved P0-LDG-01 awaiting independent acceptance review. No plan row status was changed by the sequencing amendment; counts remain 118 total / 7 accepted / 111 pending."
   ],
   "phases": [
     {
@@ -1442,7 +1442,9 @@
     "title": "Local Docker Development Readiness Gate",
     "status": "pending",
     "owner_decision_date": "2026-12-19",
-    "owner_approval": "pending",
+    "owner_approval": "approved",
+    "owner_approval_date": "2026-12-19",
+    "owner_approval_note": "Owner explicitly approved the local-Docker-first structure and P0-LDG-01 for local development on 2026-12-19; independent acceptance review remains required before P1.",
     "independent_review": "pending",
     "scope": "local Docker/test profile and synthetic data only; no VPS, registry, GitHub mutation, second device, or external provider",
     "criteria": [
@@ -1473,8 +1475,8 @@
       "D7 Graphify: required before product code; P1-01..P1-04 may prepare/evaluate after gate acceptance",
       "UI-BASE-01 seeding and private-before-P4: unchanged P1/P4 gates"
     ],
-    "next_action": "Obtain owner approval and independent acceptance review; do not start P1 before both are recorded",
-    "owner_decision_note": "The 2026-12-19 owner sequencing instruction is policy direction, not approval of P0-LDG-01.",
+    "next_action": "Record the independent acceptance review of P0-LDG-01; do not start P1 until an independent PASS verdict is recorded",
+    "owner_decision_note": "Owner approval of P0-LDG-01 for local development was explicitly recorded 2026-12-19; the gate remains pending independent acceptance review.",
     "blocker_gap": "G-18",
     "plan_row_status_changed": false
   }

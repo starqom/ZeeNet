@@ -115,7 +115,7 @@ The P0/P1 scope row above records the P0-02 acceptance position. ADR-0002 later 
 | Gate/scope | Recorded position |
 |---|---|
 | P0 scope | Documentation, architecture ADR, reproducible local Docker environment, local readiness gate `P0-LDG-01`, access/evidence rules, and deferred host/staging prerequisites; no product code. |
-| P1 scope | Only after owner approval and independent acceptance of `P0-LDG-01`: local Laravel/PostgreSQL/Redis foundation, D7 Graphify evidence before product code, and pinned `shadcn-admin` seeding/provenance. Staging deployment is deferred to pre-official-release. |
+| P1 scope | Only after independent acceptance of `P0-LDG-01` (owner-approved 2026-12-19): local Laravel/PostgreSQL/Redis foundation, D7 Graphify evidence before product code, and pinned `shadcn-admin` seeding/provenance. Staging deployment is deferred to pre-official-release. |
 | D6 commercial/API contract | Unresolved; reconstructed 159-operation catalog/OpenAPI remains `release-ready=false`, not approved. Required before commercial implementation from P3 onward and before live provider use. |
 | D7 Graphify | Mandatory before product code; `graphifyy` 0.9.118 is only a candidate. No install/run/evidence exists; GF-01..GF-05 and H01..H06 are required. |
 | UI-BASE-01 | Exact upstream source/commit/license must be verified at P0-17 before UI work; the pinned source must be used in full; seeding is P1. |

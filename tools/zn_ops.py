@@ -1116,7 +1116,7 @@ def render_dashboard(repo, data, blockers, offline=False):
                 out.append('<li>%s</li>' % esc(item))
             out.append('</ul>')
         out.append('<p><b>اقدام بعدی:</b> %s</p>' % esc(gate.get("next_action", "")))
-        out.append('<p class="notice">P1 تا ثبت تأیید مالک و بازبینی مستقل این دروازه آغاز نمی‌شود.</p>')
+        out.append('<p class="notice">P1 تا ثبت PASS بازبینی مستقل دروازه P0-LDG-01 آغاز نمی‌شود.</p>')
         out.append('</section>')
     out.append('<section data-section="blockers" data-blocker-count="%d"><h2>موانع</h2>' % len(blockers))
     if blockers:

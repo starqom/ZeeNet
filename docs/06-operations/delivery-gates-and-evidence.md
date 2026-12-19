@@ -15,7 +15,7 @@ Historical provenance sources (not active evidence or instructions): `rc11-final
 | Plan generation | `laravel-docker-vps-01` (`zeenet-plan-v5`) |
 | Total rows / accepted / pending | `118` / `7` / `111` (P0-01, P0-02, P0-03, P0-04, P0-10, P0-11, and P0-17 accepted) |
 | Active phase | `P0` |
-| P0 local-development readiness gate | **`P0-LDG-01` pending** — owner approval and independent acceptance required before P1; local Docker scope only; see [gate report](../07-plan/p0-local-development-gate-report.md) |
+| P0 local-development readiness gate | **`P0-LDG-01` owner-approved 2026-12-19; independent acceptance review pending** — P1 remains blocked until an independent PASS verdict is recorded; local Docker scope only; see [gate report](../07-plan/p0-local-development-gate-report.md) |
 | P0-01 | **Accepted** 2026-12-18 — independent review PASS after fixes (two rounds); receipt in `plan-status.json` |
 | P0-02 | **Accepted** 2026-12-18 — [ADR-0001](../02-architecture/adr-0001-v5-platform-architecture.md) independent review PASS with no defects; receipt in `plan-status.json` |
 | P0-03 | **Accepted** 2026-12-18 — environment validation independent review PASS after fixes (two rounds); receipt in `plan-status.json`, report in [P0-03 execution report](../07-plan/p0-03-execution-report.md) |
@@ -41,14 +41,14 @@ Historical provenance sources (not active evidence or instructions): `rc11-final
 - **Statuses:** only `pending`, `working`, `blocked`, `accepted` for plan rows. The machine gate is authoritative for counts and checkmarks; percentages are calculated only from accepted rows.
 - **Single sources:** `PLAN.json` is the authoritative plan; new state lives under `.zeenet/state/`; generated HTML/Markdown/brief derive from that source. Do not edit status in presentation docs.
 - **Stable identity:** each row keeps a stable ID/generation key. Legacy ticks, receipts, IDs, scores, screenshots, or test counts never carry into V5.
-- **Acceptance definition:** a row may be accepted only when its required evidence exists for the exact revision, matches the required hash/log/artifact, and has an independent reviewer/supervisor/governance vote recorded through the machine gate. The author cannot approve their own work. P1 may start only after explicit owner approval and independent acceptance of `P0-LDG-01`; deferred VPS and second-device rows do not block local P1 work.
+- **Acceptance definition:** a row may be accepted only when its required evidence exists for the exact revision, matches the required hash/log/artifact, and has an independent reviewer/supervisor/governance vote recorded through the machine gate. The author cannot approve their own work. P1 may start only after owner approval (recorded 2026-12-19) and independent acceptance of `P0-LDG-01`; deferred VPS and second-device rows do not block local P1 work.
 - **No fake marks:** never pre-tick, copy old receipts, claim a command works before it is built/tested, or present a plan row as accepted from documentation alone.
 - **Four-line reporting:** every status update uses **Result / Evidence / Blocker / Next step**, including result, SHA or evidence reference, blocker, and next step.
 - **Historical evidence reset:** all old RC11 evidence, checkmarks, scores, receipts, reconstructed operation/catalog approvals, and verification artifacts are historical only. The V5 generation began at 118 pending / 0 accepted; current acceptance counts live in `docs/07-plan/plan-status.json`.
 
 ## P0 local development readiness gate (`P0-LDG-01`)
 
-**Status: `pending`.** The owner's 2026-12-19 sequencing decision is policy direction, not approval of this gate. Owner approval and independent acceptance are not recorded. The gate is defined in [ADR-0002](../02-architecture/adr-0002-local-docker-development-first.md) and the [P0 local development readiness gate report](../07-plan/p0-local-development-gate-report.md); machine-readable status lives only in [`plan-status.json`](../07-plan/plan-status.json) under `development_gate`.
+**Status: `pending` — owner-approved 2026-12-19; independent acceptance review pending.** The owner explicitly approved the local-Docker-first structure and `P0-LDG-01` for local development; the independent review is the remaining criterion. The gate is defined in [ADR-0002](../02-architecture/adr-0002-local-docker-development-first.md) and the [P0 local development readiness gate report](../07-plan/p0-local-development-gate-report.md); machine-readable status lives only in [`plan-status.json`](../07-plan/plan-status.json) under `development_gate`.
 
 | Criterion | Current evidence |
 |---|---|
@@ -59,11 +59,11 @@ Historical provenance sources (not active evidence or instructions): `rc11-final
 | P0-08/P0-09 local watcher and safety scanner | Local fixture PASS; row acceptance still deferred |
 | P0-14/P0-16 local synthetic PostgreSQL/Redis backup-restore, restart, release failure, rollback | Local synthetic PASS; real VPS evidence deferred |
 | P0-10 dashboard derives from the single status source and shows gate/deferred scope | Local candidate; generated from `plan-status.json` |
-| Owner approval and independent acceptance review | **Pending** — no approval or independent verdict is recorded |
+| Owner approval and independent acceptance review | **Owner approved 2026-12-19; independent verdict pending** — no independent PASS is recorded yet |
 
 **Deferred external gates (not local-development blockers):** VPS provisioning/deployment/restore/rollback and P1-14 staging publication move to pre-official-release; P0-18 and second-device/member evidence are suspended until the next developer joins; GitHub Phase B protection/CI and server-side lease/push enforcement require separate owner authorization; D6 remains required before commercial implementation/live use; D7 Graphify remains required before product code. Deferral does not waive any evidence requirement or accept a row.
 
-**P1 start condition:** P1 remains blocked until the owner explicitly approves `P0-LDG-01` and an independent reviewer records a PASS verdict in the gate report and `plan-status.json`. P1 then starts in local Docker scope; its own D7/UI-BASE-01 and synthetic-data gates still apply.
+**P1 start condition:** Owner approval of `P0-LDG-01` is recorded 2026-12-19. P1 remains blocked until an independent reviewer records a PASS verdict in the gate report and `plan-status.json`. P1 then starts in local Docker scope; its own D7/UI-BASE-01 and synthetic-data gates still apply.
 
 ## Hard gates
 

@@ -18,7 +18,7 @@ This document is a refined, public-safe summary of the V5 rebuild plan. The auth
 | Pending rows | **111** |
 | Working / blocked rows in source plan | 0 / 0 (blockers below are execution findings, not plan-status mutations) |
 | Completion basis | Accepted rows only; the machine gate is authoritative |
-| P0 local-development readiness gate | **`P0-LDG-01` pending** — owner approval and independent acceptance required before P1; local Docker scope only |
+| P0 local-development readiness gate | **`P0-LDG-01` owner-approved 2026-12-19; independent acceptance review pending** — P1 remains blocked until independent PASS; local Docker scope only |
 | Repository visibility | **Public** by owner decision, refined public-safe material only; **must become private before P4** (`EXEC-02`) |
 
 All legacy evidence, checkmarks, scores, receipts, operation approvals, and tests remain historical only. The V5 generation started from 118 pending rows and zero accepted; none of the older material carries forward as acceptance evidence. Current statuses and receipts live in [`plan-status.json`](plan-status.json).
@@ -30,7 +30,7 @@ Phase titles and objectives are English refinements of the source plan. Row coun
 | Phase | Refined title | Objective | Rows | Accepted | Gate / status note |
 |---|---|---|---:|---:|---|
 | `P0` | New infrastructure, Docker, collaboration, and deferred VPS publication | Reproducible local Docker environment and the independent P0 local-development readiness gate; real VPS deployment and two-device handoff are deferred. | 18 | 7 | P0-01, P0-02, P0-03, P0-04, P0-10, P0-11, and P0-17 accepted after independent review (P0-10 local dashboard scope, P0-11 local pipeline/image scope, P0-17 read-only provenance scope only); P0-05..P0-09 have local candidate tooling/evidence pending independent review or real evidence; P0-14/P0-16 have local synthetic test-profile recovery/rollback candidate checks but remain pending/deferred for real VPS evidence; host-dependent rows P0-12..P0-16 are deferred to pre-official-release; P0-18 and second-device/member evidence are suspended until the next developer joins; none blocks `P0-LDG-01`. |
-| `P1` | Laravel, Graphify, and the main Persian dashboard | Real Laravel API with PostgreSQL and Redis, the pinned `shadcn-admin` dashboard as the genuine base, and local Docker integration. | 14 | 0 | Requires owner approval and independent acceptance of `P0-LDG-01`; starts in local Docker scope. D7 Graphify GF-01..GF-05 before product code; UI-BASE-01 provenance in P0-17 and seeding in P1-06; P1-14 staging publication deferred. |
+| `P1` | Laravel, Graphify, and the main Persian dashboard | Real Laravel API with PostgreSQL and Redis, the pinned `shadcn-admin` dashboard as the genuine base, and local Docker integration. | 14 | 0 | Owner approval of `P0-LDG-01` recorded 2026-12-19; independent acceptance review pending before P1 starts in local Docker scope. D7 Graphify GF-01..GF-05 before product code; UI-BASE-01 provenance in P0-17 and seeding in P1-06; P1-14 staging publication deferred. |
 | `P2` | Shared panel foundation and all menus | Base customer and admin panel pages, role-based menus, and real examples of fields, tables, filters, and details modal. | 10 | 0 | Depends on P1; D6 operation contracts unresolved; `tenant_id`/scope semantics open. |
 | `P3` | Identity, roles, contacts, and recipients | Registration, login, identity verification, permissions, and contact notebooks with synthetic data. | 9 | 0 | **Repository must be private before P4, so the privacy transition is required before starting P4 after P3.** D6 commercial operations required from P3 onward. Rows P3-04, P3-05, P3-06, P3-08, P3-09 are reconciled in the refined snapshot; P3-03 reviewed as a dependency. |
 | `P4` | Providers, lines, tariffs, and pre-invoice | Admin configures line and tariff; customer sees a test message cost with an authorized line. | 7 | 0 | Private-before-P4 guardrail; D6 provider catalog/contracts; provider/line/tariff rules and negative privacy tests. |
@@ -54,9 +54,9 @@ The owner decision recorded 2026-12-19 in [ADR-0002](../02-architecture/adr-0002
 - VPS provisioning, real deployment, restore/failure testing, and staging publication move to the pre-official-release stage.
 - Second-device testing is suspended until the next developer joins.
 - External dependencies (D6, live provider access, GitHub Phase B settings, registry/CI, VPS) do not block local development.
-- P1 starts only after owner approval and independent acceptance of `P0-LDG-01`.
+- P1 starts only after independent acceptance of `P0-LDG-01` (owner-approved 2026-12-19; independent review pending).
 
-The gate is defined in [P0 local development readiness gate](p0-local-development-gate-report.md). Its machine-readable status is only in [`plan-status.json`](plan-status.json) under `development_gate`; the gate report is the human-readable evidence record. The gate is **pending** owner approval and independent review. No plan row is accepted by the gate definition, and no unperformed test is marked accepted.
+The gate is defined in [P0 local development readiness gate](p0-local-development-gate-report.md). Its machine-readable status is only in [`plan-status.json`](plan-status.json) under `development_gate`; the gate report is the human-readable evidence record. The gate is **owner-approved 2026-12-19 and pending independent acceptance review**. No plan row is accepted by the gate definition, and no unperformed test is marked accepted.
 
 ## P0 execution queue
 
@@ -114,13 +114,13 @@ The archived `v5-kit/PLAN.json` is not edited. The refined [`plan-status.json`](
 
 ## Mandatory gates and sequencing
 
-- **P0 only.** The execution brief restricts current work to P0. P1 starts only after owner approval and independent acceptance of `P0-LDG-01`; product code and Laravel implementation are not authorized by this baseline, and P0-04 provides only the minimal Compose infrastructure under `infra/`.
+- **P0 only.** The execution brief restricts P0 work until `P0-LDG-01` acceptance. Owner approval of `P0-LDG-01` is recorded 2026-12-19; P1 starts only after an independent PASS verdict is recorded. Product code and Laravel implementation are not authorized by this baseline before that acceptance, and P0-04 provides only the minimal Compose infrastructure under `infra/`.
 - **D6 commercial contract:** unresolved; reconstructed OpenAPI (159 operations) is non-original, unapproved, and `release-ready=false`. Required before commercial implementation from P3 onward and before live provider use.
 - **D7 Graphify:** mandatory before product code (including P1-02..P1-04 and later implementation); no install/run/evidence exists. Candidate `graphifyy` 0.9.118 is not approved; GF-01..GF-05 and H01..H06 evidence are required.
 - **UI-BASE-01:** exact upstream template pin and license are verified read-only from an approved mirror and accepted (P0-17; no source copied into this repo); seeding is a P1 action with its own base receipt, dependency review/replacement of banned Vite/Axios versions, screenshot/review evidence, and independent two-role approval.
 - **Private-before-P4:** current public state ends before P4. Execute and evidence the transition checklist in [repository visibility](../00-governance/repository-visibility.md), including the access/credential review in the [repository access policy](../00-governance/repository-access-policy.md).
 - **Host and second device:** deferred by owner decision (G-04). VPS rows move to pre-official-release; second-device testing is suspended until the next developer joins. Rows remain pending, are not skipped, simulated, or waived, and do not block `P0-LDG-01`.
-- **Independent acceptance:** no acceptance without real evidence, matched revision/hash/log, and independent reviewer/supervisor approval recorded in the V5 machine gate. P0-01, P0-02, P0-03, P0-04, P0-10, P0-11, and P0-17 have met this and are accepted; all other rows remain pending. `P0-LDG-01` additionally requires explicit owner approval and independent acceptance before P1. Four-line reporting (`Result / Evidence / Blocker / Next step`) applies to every status update.
+- **Independent acceptance:** no acceptance without real evidence, matched revision/hash/log, and independent reviewer/supervisor approval recorded in the V5 machine gate. P0-01, P0-02, P0-03, P0-04, P0-10, P0-11, and P0-17 have met this and are accepted; all other rows remain pending. `P0-LDG-01` requires a recorded independent PASS verdict before P1; owner approval was recorded 2026-12-19. Four-line reporting (`Result / Evidence / Blocker / Next step`) applies to every status update.
 - **Governance changes by the owner:** future amendments to plan text, status, or gates follow [authority and change control](../00-governance/authority-and-change-control.md) and require new evidence; this snapshot does not change the archived `PLAN.json`.
 
 ## Sanitized status snapshot

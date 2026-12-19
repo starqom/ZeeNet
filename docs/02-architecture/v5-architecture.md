@@ -2,7 +2,7 @@
 
 ## Status and authority
 
-This is the target architecture for ZeeNet V5. It is a design baseline, **not an implementation or deployment claim**. No Laravel application, Docker service, database, queue, UI build, or SMS engine exists in this repository yet. The architecture decision is recorded and accepted in [ADR-0001](adr-0001-v5-platform-architecture.md) (P0-02, 2026-12-18). Sequencing is amended by [ADR-0002](adr-0002-local-docker-development-first.md): local Docker is the development environment through the final stage; VPS/staging and second-device evidence are deferred, and P1 starts only after owner approval and independent acceptance of `P0-LDG-01`.
+This is the target architecture for ZeeNet V5. It is a design baseline, **not an implementation or deployment claim**. No Laravel application, Docker service, database, queue, UI build, or SMS engine exists in this repository yet. The architecture decision is recorded and accepted in [ADR-0001](adr-0001-v5-platform-architecture.md) (P0-02, 2026-12-18). Sequencing is amended by [ADR-0002](adr-0002-local-docker-development-first.md): local Docker is the development environment through the final stage; VPS/staging and second-device evidence are deferred, and P1 starts only after independent acceptance of `P0-LDG-01` (owner-approved 2026-12-19; independent review pending).
 
 Architecture authority order: current owner decisions, then `v5-kit/REBUILD_FA.md` and `v5-kit/PLAN.json`, then retained RC11 requirements where not superseded. The old Django/DRF/cPanel/Passenger runtime is superseded (C-01) and retained only as historical/provenance material. Repository visibility is currently **public for refined public-safe material only**, with the hard guardrail to become **private before P4** (C-02; see [repository visibility](../00-governance/repository-visibility.md)).
 
@@ -114,7 +114,7 @@ Deployment rules:
 
 ## Constraints and non-goals for the current phase
 
-- **P0 scope:** P0 does not authorize Laravel installation, product code, agent builds, template seeding, or provider calls; P1 starts only after owner approval and independent acceptance of `P0-LDG-01`, in local Docker scope. P0-04 contributes only the minimal Docker Compose infrastructure baseline under `infra/`.
+- **P0 scope:** P0 does not authorize Laravel installation, product code, agent builds, template seeding, or provider calls; P1 starts only after independent acceptance of `P0-LDG-01` (owner-approved 2026-12-19; independent review pending), in local Docker scope. P0-04 contributes only the minimal Docker Compose infrastructure baseline under `infra/`.
 - **Gates:** D6 commercial contracts remain `release-ready=false`; D7 Graphify must be run with real evidence before product code; UI-BASE-01 template provenance is verified read-only (P0-17) and seeding remains P1; host/VPS and second-device evidence are deferred (G-02, G-03, G-04, G-05).
 - **Historical stack:** Django/DRF, cPanel, Passenger, FTPS, old cron runner, old hosting profiles, and historical runtime documentation are not part of the active architecture. No connections to the old host are authorized.
 - **Private-before-P4:** before P4 the repository must be made private with access/history review evidenced (G-15).

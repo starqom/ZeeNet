@@ -732,8 +732,8 @@ def verify(tmp):
     assert gate.get("id") == "P0-LDG-01" and gate.get("status") == "pending", gate
     assert 'data-section="development-gate" data-gate-id="P0-LDG-01"' in html
     assert 'data-gate-status="pending"' in html
-    assert 'data-owner-approval="pending"' in html and 'data-independent-review="pending"' in html
-    assert "P0-LDG-01" in html and "P1 تا ثبت تأیید مالک" in html
+    assert 'data-owner-approval="approved"' in html and 'data-independent-review="pending"' in html
+    assert "P0-LDG-01" in html and "P1 تا ثبت PASS بازبینی مستقل" in html
     print(
         "dashboard_generated=PASS phases=12 tasks=118 accepted=%d pending=%d progress=%s "
         "current=%s blockers=%d versions_separate=yes vps=Unknown a4_rtl_print=yes "
