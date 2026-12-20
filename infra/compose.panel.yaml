@@ -2,7 +2,7 @@
 services:
   app:
     working_dir: /srv/zeenet
-    environment:
+    environment: &panel_environment
       APP_ENV: ${ZN_APP_ENV:?panel wrapper required}
       APP_KEY_FILE: /run/secrets/app_key
       PGCONNECT_TIMEOUT: "2"
@@ -27,9 +27,63 @@ services:
       - ../vendor:/srv/zeenet/vendor:ro
       - ../tests:/srv/zeenet/tests:ro
       - ../phpunit.xml:/srv/zeenet/phpunit.xml:ro
+  collector:
+    profiles: [dev-collector]
+    image: zeenet/php-fpm:8.5.14-p0.4
+    pull_policy: never
+    working_dir: /srv/zeenet
+    user: www-data
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    restart: unless-stopped
+    command:
+      - sh
+      - -ec
+      - |
+        [ "$$APP_ENV" = local ] || exit 1
+        while true; do
+          php artisan dashboard:observe --no-interaction || echo 'Observation failed' >&2
+          sleep 60
+        done
+    environment:
+      <<: *panel_environment
+      DB_HOST: postgres
+      DB_DATABASE: ${ZN_DB_NAME:-zeenet}
+      DB_USERNAME: ${ZN_DB_USER:-zeenet}
+      DB_PASSWORD_FILE: /run/secrets/postgres_password
+      REDIS_HOST: redis
+      REDIS_PASSWORD_FILE: /run/secrets/redis_password
+    secrets: [postgres_password, redis_password, app_key]
+    volumes:
+      - ../app:/srv/zeenet/app:ro
+      - ../artisan:/srv/zeenet/artisan:ro
+      - ../bootstrap:/srv/zeenet/bootstrap:ro
+      - ../composer.json:/srv/zeenet/composer.json:ro
+      - ../config:/srv/zeenet/config:ro
+      - ../routes:/srv/zeenet/routes:ro
+      - ../vendor:/srv/zeenet/vendor:ro
+    tmpfs:
+      - /srv/zeenet/bootstrap/cache:mode=1777,size=4m
+      - /srv/zeenet/storage:mode=1777,size=4m
+      - /tmp:mode=1777,size=4m
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "2"
   nginx:
     volumes:
       - ./nginx/panel.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/ui-${ZN_ENV:?profile required}.conf:/etc/nginx/zeenet-ui.conf:ro
+      - ../web/dist:/srv/zeenet/dist:ro
 volumes:
   panel_storage:
 secrets:

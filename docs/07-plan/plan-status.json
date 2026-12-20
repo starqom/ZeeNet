@@ -3,14 +3,14 @@
   "source_schema": "zeenet-plan-v5",
   "source_plan_sha256": "658bef83843654ef2a9e6d3c32eca537ff51cf03c1a25ec398490014bc80fefe",
   "generation": "laravel-docker-vps-01",
-  "snapshot_date": "2026-12-20",
+  "snapshot_date": "2026-12-21",
   "active_phase": "P1",
   "total": 118,
-  "pending": 110,
+  "pending": 102,
   "working": 0,
   "blocked": 0,
-  "accepted": 8,
-  "accepted_percent": 6.78,
+  "accepted": 16,
+  "accepted_percent": 13.56,
   "completion_basis": "accepted rows only; machine gate is authoritative",
   "repository_visibility": {
     "current": "public",
@@ -46,7 +46,7 @@
   "notes": [
     "Refined English snapshot of archive-only v5-kit/PLAN.json; raw source is not copied into this repository and the archived source plan is not modified.",
     "Ten amendment rows have been reconciled in this refined snapshot; dependency rows reviewed separately.",
-    "P0-01, P0-02, P0-03, P0-04, P0-10, P0-11, P0-17, and P1-01 are accepted after independent review (P0-01 and P0-03 required two rounds after fixes; P0-02 passed with no defects; P0-04 passed on re-review after fixing Linux secret-file readability and evidence-quality issues; P0-10 passed formal review with non-blocking dashboard documentation notes corrected; P0-11 passed formal review with non-blocking wording/hardening observations; P0-17 passed formal review with non-blocking mirror/wording/hardening observations; P1-01 passed formal independent review with non-blocking observations recorded); all other rows remain pending until their gates and acceptance evidence are recorded.",
+    "Accepted rows are counted from independent receipts. Local P1-05 and P1-06 follow the owner-approved development exception. Formal GF-05 and P1-02 through P1-04 remain open.",
     "Open gates and blockers are tracked in docs/00-governance/gaps-and-missing-items.md and docs/06-operations/delivery-gates-and-evidence.md.",
     "Owner sequencing decision 2026-12-19 (ADR-0002): local Docker development continues until the final stage; VPS deployment/restore/rollback and staging publication move to pre-official-release; second-device testing is suspended until the next developer joins; external dependencies do not block local development. Owner approval of P0-LDG-01 for local development was recorded 2026-12-19; independent read-only review PASS was recorded 2026-12-19 at revision eee1def1b369412b40bb2e12db991f4146936220; P1 entered in local Docker scope on 2026-12-19 with all 14 P1 rows pending at entry, and P1-01 was accepted 2026-12-20 after independent review, leaving 13 P1 rows pending.",
     "P0-LDG-01 status is stored only in this file; the human-readable gate report is docs/07-plan/p0-local-development-gate-report.md. No pending plan row is accepted by the gate acceptance.",
@@ -409,8 +409,8 @@
       "title": "Laravel, Graphify, and the main Persian dashboard",
       "objective": "Real Laravel API with PostgreSQL and Redis, the shadcn-admin dashboard exactly based on upstream, and staging deployment.",
       "row_count": 14,
-      "accepted": 1,
-      "pending": 13,
+      "accepted": 9,
+      "pending": 5,
       "rows": [
         {
           "id": "P1-01",
@@ -476,63 +476,219 @@
           "id": "P1-05",
           "role": "zn-backend",
           "task": "Set up Laravel, Composer lock, PostgreSQL, Redis, and health/version endpoints; no commercial feature.",
-          "status": "pending",
+          "status": "accepted",
           "evidence_required": "Real health/readiness and DB/Redis failure tests, restart, synthetic migration/seed, and versioned build; Laravel PHPUnit/Pest.",
-          "receipt": null,
+          "receipt": {
+            "date": "2026-12-20",
+            "verdict": "accepted",
+            "basis": "Independent local PASS on clean 17ecdc326a069b9d27ba8626d83a83a5b6ff1b34",
+            "evidence": [
+              "docs/07-plan/p1-05-local.md",
+              "tools/verify_p1_api.py",
+              "tests/Feature/SystemApiTest.php",
+              "tests/Feature/AccountStorageTest.php",
+              "composer.lock"
+            ],
+            "review": {
+              "independent": true,
+              "rounds": 2,
+              "initial_verdict": "changes requested",
+              "final_verdict": "PASS",
+              "defects": [
+                "Project isolation, secret path checks, post-migration readiness and failure drills fixed and reviewed"
+              ],
+              "checks": [
+                "PHPUnit 7 tests 22 assertions",
+                "Real isolated dependency stops and recovery, readiness and exact revision before and after restart",
+                "Local only, no deployment"
+              ]
+            }
+          },
           "compliance_note": null
         },
         {
           "id": "P1-06",
           "role": "zn-frontend",
           "task": "After preconditions are met, seed the pinned source into an empty web/. In an existing project first preserve provenance and inspect changes.",
-          "status": "pending",
+          "status": "accepted",
           "evidence_required": "base.json receipt, license, and empty initial diff for fresh seed. No second shell or standalone project.",
-          "receipt": null,
+          "receipt": {
+            "date": "2026-12-20",
+            "verdict": "accepted",
+            "basis": "Independent source transfer PASS against 0217f8cb73af66f3cbf4141d5e0d00e1c5c30434",
+            "evidence": [
+              "docs/07-plan/p1-06-source.md",
+              ".zeenet/template/base.json",
+              "web/LICENSE",
+              "tools/verify_p1_seed.py"
+            ],
+            "review": {
+              "independent": true,
+              "rounds": 1,
+              "initial_verdict": "PASS",
+              "final_verdict": "PASS",
+              "defects": [],
+              "checks": [
+                "247 verified Git blobs, MIT, empty initial delta, single upstream shell",
+                "Initial digest fd010c30082d9c3a631d95a337bd68d78e93734222431caaaa7f87c3d24c779e"
+              ]
+            }
+          },
           "compliance_note": null
         },
         {
           "id": "P1-07",
           "role": "zn-governance",
           "task": "Review install scripts and lock before install; replace banned direct/transitive versions and scan.",
-          "status": "pending",
+          "status": "accepted",
           "evidence_required": "No vite 7.1.11, vite 7.3.7, axios 1.12.2, or other blocked items in the final lock. Sample Clerk/external service disabled.",
-          "receipt": null,
+          "receipt": {
+            "date": "2026-12-21",
+            "verdict": "accepted",
+            "basis": "Independent local UI review 264d3373a804281b778405539bed283c8b235dde30279aa8789066c20e5b4aea",
+            "evidence": [
+              "docs/07-plan/p1-ui-review.md",
+              ".zeenet/template/review.json",
+              "tools/ui_smoke.mjs"
+            ],
+            "review": {
+              "independent": true,
+              "rounds": 2,
+              "initial_verdict": "changes requested",
+              "final_verdict": "PASS",
+              "defects": [
+                "External sample portraits removed and test UI isolated before final review"
+              ],
+              "checks": [
+                "521 registry hashes matched, scripts disabled, zero audit findings and no external integration in final route",
+                "Local only, no VPS release"
+              ]
+            }
+          },
           "compliance_note": null
         },
         {
           "id": "P1-08",
           "role": "zn-frontend",
           "task": "First run and capture the design-unchanged template locally; then localize Persian/RTL on the same page and data.",
-          "status": "pending",
+          "status": "accepted",
           "evidence_required": "Baseline and Persian screenshots, route list, and reasons for changes. Layout, theme, spacing, menu behavior, and key breakpoints preserved.",
-          "receipt": null,
+          "receipt": {
+            "date": "2026-12-21",
+            "verdict": "accepted",
+            "basis": "Independent local UI review 264d3373a804281b778405539bed283c8b235dde30279aa8789066c20e5b4aea",
+            "evidence": [
+              "docs/07-plan/p1-ui-review.md",
+              ".zeenet/template/review.json",
+              "tools/ui_smoke.mjs"
+            ],
+            "review": {
+              "independent": true,
+              "rounds": 2,
+              "initial_verdict": "changes requested",
+              "final_verdict": "PASS",
+              "defects": [
+                "External sample portraits removed and test UI isolated before final review"
+              ],
+              "checks": [
+                "Original, then Persian RTL on same template dataset, independently compared",
+                "Local only, no VPS release"
+              ]
+            }
+          },
           "compliance_note": null
         },
         {
           "id": "P1-09",
           "role": "zn-frontend",
-          "task": "On the main Dashboard enable explicit synthetic data, API status, build ID, loading, empty, error, and retry states.",
-          "status": "pending",
+          "task": "Show real PostgreSQL observations, API status, build ID, loading, empty, error and retry on the original Dashboard. Keep synthetic samples in reference tests only.",
+          "status": "accepted",
           "evidence_required": "Video or test report for API disconnect/reconnect, light and dark themes, menu, direct route, refresh, and local live preview.",
-          "receipt": null,
+          "receipt": {
+            "date": "2026-12-21",
+            "verdict": "accepted",
+            "basis": "Independent local UI review 264d3373a804281b778405539bed283c8b235dde30279aa8789066c20e5b4aea",
+            "evidence": [
+              "docs/07-plan/p1-ui-review.md",
+              ".zeenet/template/review.json",
+              "tools/ui_smoke.mjs"
+            ],
+            "review": {
+              "independent": true,
+              "rounds": 2,
+              "initial_verdict": "changes requested",
+              "final_verdict": "PASS",
+              "defects": [
+                "External sample portraits removed and test UI isolated before final review"
+              ],
+              "checks": [
+                "Real PostgreSQL dashboard, browser reload, error, retry, themes and menu. Synthetic content confined to reference per owner directive.",
+                "Local only, no VPS release"
+              ]
+            }
+          },
           "compliance_note": null
         },
         {
           "id": "P1-10",
           "role": "zn-frontend-qa",
           "task": "Match the path from index.html to React, router, layout, and active app using imports and browser DOM.",
-          "status": "pending",
+          "status": "accepted",
           "evidence_required": "Provenance of seven components layout, header, sidebar, dashboard, table, theme, ui recorded. Table may be verified on local reference.",
-          "receipt": null,
+          "receipt": {
+            "date": "2026-12-21",
+            "verdict": "accepted",
+            "basis": "Independent local UI review 264d3373a804281b778405539bed283c8b235dde30279aa8789066c20e5b4aea",
+            "evidence": [
+              "docs/07-plan/p1-ui-review.md",
+              ".zeenet/template/review.json",
+              "tools/ui_smoke.mjs"
+            ],
+            "review": {
+              "independent": true,
+              "rounds": 2,
+              "initial_verdict": "changes requested",
+              "final_verdict": "PASS",
+              "defects": [
+                "External sample portraits removed and test UI isolated before final review"
+              ],
+              "checks": [
+                "Seven upstream component paths, generated route and browser DOM verified",
+                "Local only, no VPS release"
+              ]
+            }
+          },
           "compliance_note": null
         },
         {
           "id": "P1-11",
           "role": "zn-frontend-qa",
           "task": "Capture original reference, Persian, and connected result at desktop 1440x900 and mobile 390x844 with pixel ratio 1.",
-          "status": "pending",
+          "status": "accepted",
           "evidence_required": "Six independent real PNGs stay in .zeenet/local/ui/. Differences documented; raw images not in Git or bundle.",
-          "receipt": null,
+          "receipt": {
+            "date": "2026-12-21",
+            "verdict": "accepted",
+            "basis": "Independent local UI review 264d3373a804281b778405539bed283c8b235dde30279aa8789066c20e5b4aea",
+            "evidence": [
+              "docs/07-plan/p1-ui-review.md",
+              ".zeenet/template/review.json",
+              "tools/ui_smoke.mjs"
+            ],
+            "review": {
+              "independent": true,
+              "rounds": 2,
+              "initial_verdict": "changes requested",
+              "final_verdict": "PASS",
+              "defects": [
+                "External sample portraits removed and test UI isolated before final review"
+              ],
+              "checks": [
+                "Six distinct real local PNGs and regional comparison",
+                "Local only, no VPS release"
+              ]
+            }
+          },
           "compliance_note": null
         },
         {
@@ -548,9 +704,31 @@
           "id": "P1-13",
           "role": "zn-governance",
           "task": "After build, run diff and draft, complete review file and evidence report with independent two-reviewer vote.",
-          "status": "pending",
+          "status": "accepted",
           "evidence_required": "review.json and successful verify and verify --local for the same content. Any new change requires re-review.",
-          "receipt": null,
+          "receipt": {
+            "date": "2026-12-21",
+            "verdict": "accepted",
+            "basis": "Independent local UI review 264d3373a804281b778405539bed283c8b235dde30279aa8789066c20e5b4aea",
+            "evidence": [
+              "docs/07-plan/p1-ui-review.md",
+              ".zeenet/template/review.json",
+              "tools/ui_smoke.mjs"
+            ],
+            "review": {
+              "independent": true,
+              "rounds": 2,
+              "initial_verdict": "changes requested",
+              "final_verdict": "PASS",
+              "defects": [
+                "External sample portraits removed and test UI isolated before final review"
+              ],
+              "checks": [
+                "Independent QA and Police PASS, verify and verify --local passed",
+                "Local only, no VPS release"
+              ]
+            }
+          },
           "compliance_note": null
         },
         {
@@ -1506,7 +1684,7 @@
       "D7 Graphify: mandatory before product code (P1-05+); owner-approved `graphifyy 0.9.118` installed offline with real local GF-01..GF-04 evidence PASS and independent read-only review PASS at candidate revision e2178c88169d8ec98b98588920dfbcaa6240e5be; local comparison reviewed separately under the 2026-12-20 token exception, human handoff deferred; `.zeenet/reports/Graphify.json` and P1-02..P1-04 receipts absent",
       "UI-BASE-01 seeding: unchanged P1 gate; read-only dependency review identified `vite 7.3.8`/`axios 1.22.0` candidates with no install, lock edit, seed, or UI work"
     ],
-    "next_action": "Continue P1 in local Docker scope with P1-01 accepted 2026-12-20 for bounded local capacity measurement only (non-blocking review observations recorded); keep P1-02..P1-04 pending until GF-05 and the real Graphify report exist, use the reviewed local D7 exception for development only, and keep P1-06/P1-07 behind UI-BASE-01 seeding/dependency replacement; accept later rows only after their required evidence and independent review",
+    "next_action": "Verify clean revision for P1-12. Keep formal D7 and human handoff open. P1-14 remains deferred to VPS.",
     "owner_decision_note": "Owner approval of P0-LDG-01 for local development was recorded 2026-12-19; independent read-only review PASS was recorded 2026-12-19 at revision eee1def1b369412b40bb2e12db991f4146936220; P1 entered in local Docker scope with all 14 P1 rows pending at entry. P1-01 was accepted 2026-12-20 after independent read-only review PASS at candidate revision e2178c88169d8ec98b98588920dfbcaa6240e5be; the remaining 13 P1 rows are pending.",
     "blocker_gap": null,
     "closure_gap": "G-18",

@@ -7,4 +7,5 @@ Route::prefix('v1')->controller(SystemController::class)->group(function (): voi
     Route::get('health', 'health');
     Route::get('ready', 'ready');
     Route::get('version', 'version');
+    Route::get('dashboard', 'dashboard');
 });

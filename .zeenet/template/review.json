@@ -1,0 +1,126 @@
+{
+  "changes": {
+    "index.html": "Bundle licensed fonts locally and apply Persian typography without changing the template palette or spacing",
+    "package.json": "Pin reviewed dependencies, include local fonts and remove Clerk",
+    "pnpm-lock.yaml": "Pin reviewed dependencies, include local fonts and remove Clerk",
+    "src/components/command-menu.tsx": "Localize visible and assistive strings in the existing component for Persian RTL",
+    "src/components/config-drawer.tsx": "Localize visible and assistive strings in the existing component for Persian RTL",
+    "src/components/layout/app-sidebar.tsx": "Retain the original layout, restrict navigation to working routes and adapt narrow RTL controls",
+    "src/components/layout/app-title.tsx": "Retain the original layout, restrict navigation to working routes and adapt narrow RTL controls",
+    "src/components/layout/authenticated-layout.tsx": "Retain the original layout, restrict navigation to working routes and adapt narrow RTL controls",
+    "src/components/layout/data/sidebar-data.ts": "Retain the original layout, restrict navigation to working routes and adapt narrow RTL controls",
+    "src/components/layout/main.tsx": "Retain the original layout, restrict navigation to working routes and adapt narrow RTL controls",
+    "src/components/layout/top-nav.tsx": "Retain the original layout, restrict navigation to working routes and adapt narrow RTL controls",
+    "src/components/search.tsx": "Localize visible and assistive strings in the existing component for Persian RTL",
+    "src/components/skip-to-main.tsx": "Localize visible and assistive strings in the existing component for Persian RTL",
+    "src/components/theme-switch.tsx": "Localize visible and assistive strings in the existing component for Persian RTL",
+    "src/components/ui/command.tsx": "Localize visible and assistive strings in the existing component for Persian RTL",
+    "src/components/ui/dialog.tsx": "Localize visible and assistive strings in the existing component for Persian RTL",
+    "src/components/ui/sheet.tsx": "Localize visible and assistive strings in the existing component for Persian RTL",
+    "src/components/ui/sidebar.tsx": "Localize visible and assistive strings in the existing component for Persian RTL",
+    "src/config/fonts.ts": "Bundle licensed fonts locally and apply Persian typography without changing the template palette or spacing",
+    "src/context/direction-provider.tsx": "Localize visible and assistive strings in the existing component for Persian RTL",
+    "src/features/chats/data/convo.json": "Remove external sample portraits",
+    "src/features/dashboard/components/overview.tsx": "Display PostgreSQL measurements from Laravel in the existing dashboard with explicit operational states",
+    "src/features/dashboard/index.tsx": "Display PostgreSQL measurements from Laravel in the existing dashboard with explicit operational states",
+    "src/features/errors/general-error.tsx": "Localize visible and assistive strings in the existing component for Persian RTL",
+    "src/features/errors/not-found-error.tsx": "Localize visible and assistive strings in the existing component for Persian RTL",
+    "src/hooks/use-mobile.tsx": "Initialize the breakpoint state without a synchronous update inside an effect",
+    "src/main.tsx": "Restrict the application graph to the actual dashboard and remove sample redirects and external integrations",
+    "src/routeTree.gen.ts": "Restrict the application graph to the actual dashboard and remove sample redirects and external integrations",
+    "src/routes/__root.tsx": "Restrict the application graph to the actual dashboard and remove sample redirects and external integrations",
+    "src/styles/index.css": "Bundle licensed fonts locally and apply Persian typography without changing the template palette or spacing",
+    "src/styles/theme.css": "Bundle licensed fonts locally and apply Persian typography without changing the template palette or spacing",
+    "tsconfig.app.json": "Restrict the application graph to the actual dashboard and remove sample redirects and external integrations",
+    "vite.config.ts": "Restrict the application graph to the actual dashboard and remove sample redirects and external integrations"
+  },
+  "commit": "0217f8cb73af66f3cbf4141d5e0d00e1c5c30434",
+  "components": {
+    "dashboard": {
+      "file": "src/features/dashboard/index.tsx",
+      "used_by": "src/routes/_authenticated/index.tsx",
+      "reason": "Use the original dashboard route"
+    },
+    "header": {
+      "file": "src/components/layout/header.tsx",
+      "used_by": "src/features/dashboard/index.tsx",
+      "reason": "Keep the upstream header and trigger"
+    },
+    "layout": {
+      "file": "src/components/layout/authenticated-layout.tsx",
+      "used_by": "src/routes/_authenticated/route.tsx",
+      "reason": "Keep upstream inset, layout and sidebar providers"
+    },
+    "sidebar": {
+      "file": "src/components/layout/app-sidebar.tsx",
+      "used_by": "src/components/layout/authenticated-layout.tsx",
+      "reason": "Display the local route using the original sidebar"
+    },
+    "table": {
+      "file": "src/components/ui/table.tsx",
+      "used_by": "src/features/dashboard/index.tsx",
+      "reason": "Show recent database measurements"
+    },
+    "theme": {
+      "file": "src/context/theme-provider.tsx",
+      "used_by": "src/main.tsx",
+      "reason": "Keep the original theme provider"
+    },
+    "ui": {
+      "file": "src/components/ui/card.tsx",
+      "used_by": "src/features/dashboard/index.tsx",
+      "reason": "Reuse upstream KPI cards"
+    }
+  },
+  "delta": {
+    "added": [],
+    "deleted": [],
+    "modified": [
+      "index.html",
+      "package.json",
+      "pnpm-lock.yaml",
+      "src/components/command-menu.tsx",
+      "src/components/config-drawer.tsx",
+      "src/components/layout/app-sidebar.tsx",
+      "src/components/layout/app-title.tsx",
+      "src/components/layout/authenticated-layout.tsx",
+      "src/components/layout/data/sidebar-data.ts",
+      "src/components/layout/main.tsx",
+      "src/components/layout/top-nav.tsx",
+      "src/components/search.tsx",
+      "src/components/skip-to-main.tsx",
+      "src/components/theme-switch.tsx",
+      "src/components/ui/command.tsx",
+      "src/components/ui/dialog.tsx",
+      "src/components/ui/sheet.tsx",
+      "src/components/ui/sidebar.tsx",
+      "src/config/fonts.ts",
+      "src/context/direction-provider.tsx",
+      "src/features/chats/data/convo.json",
+      "src/features/dashboard/components/overview.tsx",
+      "src/features/dashboard/index.tsx",
+      "src/features/errors/general-error.tsx",
+      "src/features/errors/not-found-error.tsx",
+      "src/hooks/use-mobile.tsx",
+      "src/main.tsx",
+      "src/routeTree.gen.ts",
+      "src/routes/__root.tsx",
+      "src/styles/index.css",
+      "src/styles/theme.css",
+      "tsconfig.app.json",
+      "vite.config.ts"
+    ]
+  },
+  "evidence": "docs/07-plan/p1-ui-review.md",
+  "police": "PASS",
+  "qa": "PASS",
+  "screenshots": {
+    "original-desktop.png": "b135955af12c7b4c7712337b31afe83c5d57d71e6d601709eafced1cff3dda19",
+    "original-mobile.png": "4644ed4cf37bc81fc4f375db0b6e6045636bbb1ada8fd40e227aaf2872f8d7de",
+    "result-desktop.png": "1da9fccbf1f912c4f1c43d15aa48d6f09971078eed3811aea41c8caa58525076",
+    "result-mobile.png": "e1e338c138b1b4345b824cb0b49d7a2413a3736d2e666c468f9943cdbca8e24b",
+    "rtl-desktop.png": "05e8307310da2a59ec6907d4b72102918b600a4bfbed8212cab2ce799ac5e938",
+    "rtl-mobile.png": "f6812552271fe5087a86b1950c1235325fa971e1b629bbf357b3ec1dc4b3db3c"
+  },
+  "web_digest": "264d3373a804281b778405539bed283c8b235dde30279aa8789066c20e5b4aea"
+}

@@ -1,4 +1,9 @@
-# ZeeNet V5 - Public Documentation Baseline
+# ZeeNet V5 — local development
+
+Run the [Laravel panel](infra/README.md#local-laravel-panel) and install web dependencies inside `web` with `pnpm install --frozen-lockfile --ignore-scripts`. Run `pnpm build` for static assets and `pnpm dev` for HMR on Windows Docker Desktop. Open http://localhost:8282. The only enabled dashboard shows real local service observations. [UI evidence](docs/07-plan/p1-ui-review.md) and [current checklist](docs/07-plan/plan-status.json) supersede the historical baseline below.
+
+## Archived baseline before product development
+
 
 This repository is the public working repository for the ZeeNet V5 rebuild. This baseline contains **refined, public-safe documentation, the minimal P0-04 Docker Compose infrastructure baseline, the independent P0-05 access-policy/writer-lease tooling, the independent P0-06/P0-07 team shift tooling, the independent P0-08/P0-09/P0-10 local watcher, safety-scan, and dashboard tooling, the independent P0-11 immutable-release pipeline, the independent P0-14/P0-16 local backup/restore and version/rollback tooling, and the independent P0-17 template-provenance tooling**. It also contains a draft Phase B GitHub protection/CI plan that applies no remote setting. It does not contain Laravel/product application code, agent definitions, raw private source documents, commercial rate values, secrets, or customer data. Under the owner's 2026-12-19 sequencing decision ([ADR-0002](docs/02-architecture/adr-0002-local-docker-development-first.md)), development continues on local Docker through the final stage; VPS deployment testing moves to pre-official-release; second-device testing is suspended until the next developer joins; and P1 starts only after independent acceptance of the local-development readiness gate `P0-LDG-01` ([gate report](docs/07-plan/p0-local-development-gate-report.md); owner-approved and independently accepted 2026-12-19, with P1 entered in local Docker scope; P1-01 was accepted 2026-12-20 after independent review and 13 P1 rows remain pending).
 

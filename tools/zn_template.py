@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect local upstream objects (P0-17), seed once and report changes (P1-06)."""
+"""Inspect and seed upstream sources, compare files and check UI review evidence."""
 from __future__ import annotations
 
 import argparse
@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import zlib
 from pathlib import Path
 
 PINNED_COMMIT = "0217f8cb73af66f3cbf4141d5e0d00e1c5c30434"
@@ -386,6 +387,143 @@ def seed(root, repo):
     return result
 
 
+COMPONENTS = ("layout", "header", "sidebar", "dashboard", "table", "theme", "ui")
+SHOTS = {
+    f"{stage}-{form}.png": (width, height)
+    for stage in ("original", "rtl", "result")
+    for form, width, height in (("desktop", 1440, 900), ("mobile", 390, 844))
+}
+
+
+def require(condition, reason):
+    if not condition:
+        raise InspectError(reason)
+
+
+def regular(root, relative):
+    """Constrain report and reference paths even when verifying an untrusted review."""
+    require(isinstance(relative, str) and relative and not any(
+        part in ("", ".", "..") or part.endswith((" ", "."))
+        for part in relative.split("/")
+    ) and not any(c in relative for c in (":", "\\", "\0")), "unsafe review path")
+    target = root
+    for part in relative.split("/"):
+        target = target / part
+        reject_link(target)
+    require(target.is_file(), f"missing review input: {relative}")
+    return target
+
+
+def screenshot(root, name):
+    source = regular(root, ".zeenet/local/ui/" + name)
+    require(source.stat().st_size <= 16 * 1024 * 1024, f"oversized PNG: {name}")
+    data = source.read_bytes()
+    error = f"invalid PNG: {name}"
+    require(data.startswith(b"\x89PNG\r\n\x1a\n"), error)
+    offset = 8
+    pixels = bytearray()
+    while True:
+        require(offset + 12 <= len(data), error)
+        size = int.from_bytes(data[offset:offset+4], "big")
+        kind = data[offset+4:offset+8]
+        end = offset + 8 + size
+        require(end + 4 <= len(data), error)
+        require(zlib.crc32(data[offset+4:end]) == int.from_bytes(data[end:end+4], "big"), error)
+        if offset == 8:
+            require(kind == b"IHDR" and size == 13, error)
+            dimensions = (int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big"))
+            require(dimensions == SHOTS[name], f"wrong viewport: {name}")
+            require(data[24] == 8 and data[25] in (2, 6) and data[26:29] == bytes(3), error)
+        elif kind == b"IDAT":
+            pixels.extend(data[offset+8:end])
+        elif kind == b"IEND":
+            require(size == 0 and end + 4 == len(data), error)
+            break
+        else:
+            require(kind != b"IHDR", error)
+        offset = end + 4
+    width, height = SHOTS[name]
+    stride = 1 + width * (3 if data[25] == 2 else 4)
+    inflater = zlib.decompressobj()
+    rows = inflater.decompress(pixels, stride * height + 1)
+    require(inflater.eof and not inflater.unused_data and len(rows) == stride * height
+            and max(rows[::stride]) <= 4, error)
+    return hashlib.sha256(data).hexdigest(), hashlib.sha256(rows).digest()
+
+
+def captures(root):
+    checksums = {}
+    seen = set()
+    for name in SHOTS:
+        checksum, content = screenshot(root, name)
+        require(content not in seen, f"duplicate screenshot: {name}")
+        seen.add(content)
+        checksums[name] = checksum
+    return checksums
+
+
+def draft(root):
+    current = diff(root)
+    review = {
+        **current,
+        "screenshots": captures(root),
+        "changes": {name: "" for names in current["delta"].values() for name in names},
+        "components": {key: {"file": "", "used_by": "", "reason": ""} for key in COMPONENTS},
+        "evidence": "docs/07-plan/p1-ui-review.md",
+        "qa": "PENDING",
+        "police": "PENDING",
+    }
+    dest = proof_path(root).with_name("review.draft.json")
+    with dest.open("x", encoding="utf-8", newline="\n") as out:
+        json.dump(review, out, sort_keys=True, indent=2, ensure_ascii=False)
+        out.write("\n")
+    return {"draft": dest.name, "web_digest": current["web_digest"]}
+
+
+def validate_review(root, review, current, files, local):
+    require(isinstance(review, dict), "invalid review")
+    for key in ("commit", "web_digest", "delta"):
+        require(review.get(key) == current[key], f"stale or missing {key}")
+    shots = review.get("screenshots")
+    require(isinstance(shots, dict) and set(shots) == set(SHOTS) and
+            all(isinstance(v, str) and re.fullmatch("[0-9a-f]{64}", v) for v in shots.values())
+            and len(set(shots.values())) == len(SHOTS), "missing or duplicate screenshot hashes")
+    if local:
+        require(shots == captures(root), "local screenshot mismatch")
+    reasons = review.get("changes")
+    expected = {p for paths in current["delta"].values() for p in paths}
+    require(isinstance(reasons, dict) and set(reasons) == expected
+            and all(isinstance(r, str) and r.strip() for r in reasons.values()), "missing change reasons")
+    components = review.get("components")
+    require(isinstance(components, dict) and set(components) == set(COMPONENTS), "missing components")
+    seen = set()
+    for key, entry in components.items():
+        require(isinstance(entry, dict) and all(isinstance(entry.get(field), str) and entry[field].strip()
+                for field in ("file", "used_by", "reason")), f"incomplete {key}")
+        reference = entry["file"]
+        require(reference in files and reference.startswith("src/") and reference not in seen,
+                f"expected distinct upstream component for {key}")
+        seen.add(reference)
+        ref = regular(root / "web", reference)
+        consumer = regular(root / "web", entry["used_by"])
+        require(not ref.samefile(consumer), f"component cannot consume itself: {key}")
+    report = review.get("evidence")
+    require(isinstance(report, str) and report.startswith("docs/") and report.endswith(".md"),
+            "expected Markdown evidence in docs/")
+    body = regular(root, report).read_text(encoding="utf-8")
+    require(current["web_digest"] in body, "missing current digest in evidence")
+    for role in ("qa", "police"):
+        require(review.get(role) == "PASS", f"{role} review pending")
+
+
+def verify(root, local):
+    current = diff(root)
+    files = verified_files(json.loads(proof_path(root).read_text(encoding="utf-8")))
+    review = json.loads(regular(root, ".zeenet/template/review.json").read_text(encoding="utf-8"))
+    validate_review(root, review, current, files, local)
+    return {"web_digest": current["web_digest"], "metadata_verified": True, "local_pngs_verified": local}
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__
@@ -398,18 +536,23 @@ def main(argv=None) -> int:
     seed_parser = sub.add_parser("seed", help="Extract verified Git blobs without installing dependencies")
     seed_parser.add_argument("--repo", required=True)
     sub.add_parser("diff", help="Compare web/ against the pinned receipt")
+    sub.add_parser("draft", help="Write an exclusive, unapproved draft using six local captures")
+    check = sub.add_parser("verify", help="Check review metadata, not visual or reviewer authenticity")
+    check.add_argument("--local", action="store_true", help="Also validate the six local PNGs")
     args = parser.parse_args(argv)
     if not args.command:
         parser.print_usage(sys.stderr)
         return EXIT_ERROR
     try:
-        if args.command in ("seed", "diff"):
-            root = Path(__file__).resolve().parents[1]
-            result = seed(root, Path(args.repo)) if args.command == "seed" else diff(root)
+        root = Path(__file__).resolve().parents[1]
+        actions = {"seed": lambda: seed(root, Path(args.repo)), "diff": lambda: diff(root),
+                   "draft": lambda: draft(root), "verify": lambda: verify(root, args.local)}
+        if args.command in actions:
+            result = actions[args.command]()
             print(json.dumps(result, sort_keys=True))
             return EXIT_OK
         report = inspect(Path(args.repo), args.commit)
-    except (InspectError, OSError, ValueError, json.JSONDecodeError) as exc:
+    except (InspectError, OSError, ValueError, zlib.error) as exc:
         print("template_%s=FAIL reason=%s" % (args.command, exc), file=sys.stderr)
         return EXIT_ERROR
     if args.json:

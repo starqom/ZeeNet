@@ -36,6 +36,7 @@ final class SystemApiTest extends TestCase
     {
         config(['database.connections.pgsql.host' => '127.0.0.1', 'database.connections.pgsql.port' => 1]);
         DB::purge('pgsql');
+        $this->getJson('/api/v1/dashboard')->assertStatus(503)->assertExactJson(['status' => 'unavailable']);
         $this->getJson('/api/v1/ready')->assertStatus(503)->assertExactJson([
             'postgres' => false, 'redis' => true, 'status' => 'unavailable',
         ]);
@@ -47,6 +48,7 @@ final class SystemApiTest extends TestCase
         config(['database.redis.default.host' => '127.0.0.1', 'database.redis.default.port' => 1]);
         Redis::clearResolvedInstance('redis');
         $this->app->forgetInstance('redis');
+        $this->getJson('/api/v1/dashboard')->assertOk()->assertJsonPath('redis', false);
         $this->getJson('/api/v1/ready')->assertStatus(503)->assertExactJson([
             'postgres' => true, 'redis' => false, 'status' => 'unavailable',
         ]);
