@@ -1,10 +1,10 @@
 {
   "acquired_at": "2026-12-20T21:10:16.178321Z",
-  "base_sha": "17ecdc326a069b9d27ba8626d83a83a5b6ff1b34",
+  "base_sha": "0f67ba5726f80902064881ea3549c89b5628c365",
   "branch": "main",
   "device_id": "dev-e22fbd3c-c2dc-474f-8877-119087992548",
-  "expires_at": "2026-12-20T22:10:16.178321Z",
-  "heartbeat_at": "2026-12-20T21:10:16.178321Z",
+  "expires_at": "2026-12-20T22:15:22.739662Z",
+  "heartbeat_at": "2026-12-20T21:15:22.739662Z",
   "lease_id": "6cec1949-96c3-446d-a64c-a5e2a5f115eb",
   "owner": "starqom",
   "recovery": {
