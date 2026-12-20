@@ -8,3 +8,6 @@
 *.yml text eol=lf
 *.env text eol=lf
 Dockerfile text eol=lf
+web/** -text
+composer.lock text eol=lf
+.zeenet/template/base.json text eol=lf

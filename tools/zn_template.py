@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""Read-only provenance inspector for the pinned shadcn-admin source (P0-17).
-
-Reads local Git objects from an approved mirror or clone; it never checks out,
-installs, builds, copies, or seeds the template. Seeding belongs to P1.
-"""
+"""Inspect local upstream objects (P0-17), seed once and report changes (P1-06)."""
 from __future__ import annotations
 
 import argparse
+import hashlib
+import io
 import json
+import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 PINNED_COMMIT = "0217f8cb73af66f3cbf4141d5e0d00e1c5c30434"
+# Canonical JSON of the approved commit metadata and every path/blob pair.
+PINNED_BASE_SHA256 = "1dd78a7e9a15e4f594cdff7d072a26b2090d214fc79f357fcdffcbe2c080ce72"
 PINNED_TREE = "c8e5f576543190e4f69d85ea27e2cfbc0935d1eb"
 PINNED_PARENT = "3e7d44e8ca0eaaa2f38719698d6c01e08601f50a"
 PINNED_LICENSE_BLOB = "63b1aedf88a65b5e99de5b9d61fe87eb8422dcb0"
@@ -50,7 +52,7 @@ class InspectError(Exception):
 def git(repo: Path, args, input_data=None) -> bytes:
     try:
         proc = subprocess.run(
-            ["git", "-C", str(repo)] + list(args),
+            ["git", "--no-replace-objects", "-C", str(repo)] + list(args),
             input=input_data,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -99,9 +101,9 @@ def commit_object(repo: Path, commit: str):
 
 
 def tree_entries(repo: Path, commit: str):
-    raw = git_text(repo, ["ls-tree", "-r", commit])
+    raw = git(repo, ["ls-tree", "-rz", commit]).decode("utf-8")
     entries = []
-    for line in raw.splitlines():
+    for line in raw.rstrip("\0").split("\0"):
         meta, _, path = line.partition("\t")
         parts = meta.split()
         if len(parts) == 3:
@@ -276,23 +278,139 @@ def print_text(report):
         print("warning=upstream_lock_contains_banned_versions_for_P1_dependency_review")
 
 
+def digest(value):
+    data = json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(data).hexdigest()
+
+
+def blob_hash(data):
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def verified_files(receipt):
+    # Verify before using paths, even when diff runs without the mirror.
+    if digest(receipt) != PINNED_BASE_SHA256:
+        raise InspectError("template baseline does not match approved source")
+    return receipt["files"]
+
+
+def reject_link(path):
+    if path.is_symlink() or getattr(path, "is_junction", lambda: False)():
+        raise InspectError("links are forbidden in template paths")
+
+
+def proof_path(root):
+    proof = root / ".zeenet/template/base.json"
+    for path in (proof.parent.parent, proof.parent, proof):
+        reject_link(path)
+    return proof
+
+
+def changes(web, files):
+    reject_link(web)
+    if not web.is_dir():
+        raise InspectError("web/ is missing")
+    actual = {}
+    def visit(directory):
+        for path in directory.iterdir():
+            reject_link(path)
+            if path.is_dir():
+                if directory == web and path.name in {"node_modules", "dist", ".vite", "coverage",
+                                                       "playwright-report", "test-results"}:
+                    continue
+                visit(path)
+            elif path.is_file():
+                actual[path.relative_to(web).as_posix()] = blob_hash(path.read_bytes())
+            else:
+                raise InspectError("non-regular template file")
+    visit(web)
+    if actual.get("LICENSE") != PINNED_LICENSE_BLOB:
+        raise InspectError("upstream license missing or changed")
+    return {
+        "commit": PINNED_COMMIT,
+        "web_digest": digest(actual),
+        "delta": {
+            "added": sorted(actual.keys() - files.keys()),
+            "deleted": sorted(files.keys() - actual.keys()),
+            "modified": sorted(p for p in actual.keys() & files.keys() if actual[p] != files[p]),
+        },
+    }
+
+
+def diff(root):
+    receipt = json.loads(proof_path(root).read_text(encoding="utf-8"))
+    return changes(root / "web", verified_files(receipt))
+
+
+def seed(root, repo):
+    web = root / "web"
+    proof = proof_path(root)
+    if os.path.lexists(web) or os.path.lexists(proof):
+        raise InspectError("existing web/ or baseline; preserve it and inspect with diff")
+    inspect(repo, PINNED_COMMIT)
+    entries = tree_entries(repo, PINNED_COMMIT)
+    if any((mode, kind) != ("100644", "blob") for mode, kind, _, _ in entries):
+        raise InspectError("unexpected upstream file mode or type")
+    receipt = {
+        "schema": "zeenet-template-base-v1",
+        "commit": PINNED_COMMIT,
+        "commit_object": commit_object(repo, PINNED_COMMIT),
+        "files": {path: oid for _, _, oid, path in entries},
+    }
+    files = verified_files(receipt)
+    request = "".join(oid + "\n" for oid in files.values()).encode()
+    stream = io.BytesIO(git(repo, ["cat-file", "--batch"], request))
+    proof.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=proof.parent, prefix="seed-") as tmp:
+        staged = Path(tmp) / "web"
+        for path, oid in files.items():
+            header = stream.readline().split()
+            if len(header) != 3 or header[:2] != [oid.encode(), b"blob"]:
+                raise InspectError("unexpected upstream object")
+            data = stream.read(int(header[2]))
+            if stream.read(1) != b"\n" or blob_hash(data) != oid:
+                raise InspectError("upstream blob mismatch")
+            target = staged / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        result = changes(staged, files)
+        if any(result["delta"].values()):
+            raise InspectError("initial source diff is not empty")
+        # Exclusive creation serializes seed attempts. Never delete existing work.
+        with proof.open("x", encoding="utf-8", newline="\n") as out:
+            json.dump(receipt, out, sort_keys=True, indent=2)
+            out.write("\n")
+        if os.path.lexists(web):
+            raise InspectError("web/ appeared while preparing the seed")
+        staged.rename(web)
+    return result
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
-        description="Read-only provenance inspector for the pinned satnaing/shadcn-admin source (P0-17)."
+        description=__doc__
     )
     sub = parser.add_subparsers(dest="command")
     inspect_parser = sub.add_parser("inspect", help="Verify pinned commit/tree/license using local Git objects")
     inspect_parser.add_argument("--repo", required=True, help="Path to approved local Git mirror/clone")
     inspect_parser.add_argument("--commit", default=PINNED_COMMIT, help="Approved 40-hex commit id")
     inspect_parser.add_argument("--json", action="store_true", help="Print JSON summary")
+    seed_parser = sub.add_parser("seed", help="Extract verified Git blobs without installing dependencies")
+    seed_parser.add_argument("--repo", required=True)
+    sub.add_parser("diff", help="Compare web/ against the pinned receipt")
     args = parser.parse_args(argv)
-    if args.command != "inspect":
+    if not args.command:
         parser.print_usage(sys.stderr)
         return EXIT_ERROR
     try:
+        if args.command in ("seed", "diff"):
+            root = Path(__file__).resolve().parents[1]
+            result = seed(root, Path(args.repo)) if args.command == "seed" else diff(root)
+            print(json.dumps(result, sort_keys=True))
+            return EXIT_OK
         report = inspect(Path(args.repo), args.commit)
     except (InspectError, OSError, ValueError, json.JSONDecodeError) as exc:
-        print("template_inspect=FAIL reason=%s" % exc, file=sys.stderr)
+        print("template_%s=FAIL reason=%s" % (args.command, exc), file=sys.stderr)
         return EXIT_ERROR
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))

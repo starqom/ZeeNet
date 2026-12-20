@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -34,10 +35,22 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 # Material input scope for the Graphify fingerprint. Evidence artifacts,
 # handoff material, and the graph/output directory live under `.zeenet/` and
 # are intentionally outside these scopes.
-SCOPES = ("infra", "release", "tools")
-TYPES = (".py", ".sh", ".php", ".yaml", ".yml", ".json", ".conf", ".env")
+SCOPES = (
+    "infra", "release", "tools", "app", "bootstrap", "config", "database",
+    "lang", "resources", "routes", "tests", "web",
+)
+ROOT_FILES = {"artisan", "composer.json", "composer.lock", "phpunit.xml", "public/index.php"}
+TYPES = (
+    ".py", ".sh", ".php", ".yaml", ".yml", ".json", ".conf",
+    ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts", ".css", ".html",
+)
 FILENAMES = ("Dockerfile",)
-SKIP_DIR_NAMES = {"__pycache__", ".pytest_cache", ".mypy_cache", "secrets", ".git"}
+PUBLIC_PROFILES = {"infra/env/dev.env", "infra/env/test.env", "infra/env/staging.env"}
+SKIP_DIR_NAMES = {
+    "__pycache__", "secrets", "credentials", "vendor", "node_modules", "dist", "build",
+    "coverage", "playwright-report", "test-results", "uploads", "backups", "private-files",
+}
+SKIP_FILES = {"auth.json", "google-services.json", "credentials.json", "secrets.json", "routetree.gen.ts"}
 MAX_TEXT_BYTES = 4 * 1024 * 1024
 
 APPROVED = {
@@ -80,24 +93,48 @@ def normalize_lf(text):
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
+def _walk_error(error):
+    raise error
+
+
+def _linked(path):
+    return path.is_symlink() or (hasattr(path, "is_junction") and path.is_junction())
+
+
 def scope_files(repo):
     repo = Path(repo)
     selected = []
+
+    def include(path):
+        if _linked(path) or not path.is_file():
+            return
+        rel = path.relative_to(repo).as_posix()
+        if path.stat().st_size > MAX_TEXT_BYTES:
+            raise ValueError("scoped file exceeds size bound: %s" % rel)
+        selected.append(rel)
+
+    for name in ROOT_FILES:
+        path = repo / name
+        if not _linked(path.parent):
+            include(path)
     for scope in SCOPES:
         root = repo / scope
-        if not root.is_dir():
+        if _linked(root) or not root.is_dir():
             continue
-        for path in sorted(root.rglob("*")):
-            if not path.is_file() or path.is_symlink():
-                continue
-            rel = path.relative_to(repo)
-            if any(part in SKIP_DIR_NAMES for part in rel.parts[:-1]):
-                continue
-            if path.suffix.lower() not in TYPES and path.name not in FILENAMES:
-                continue
-            if path.stat().st_size > MAX_TEXT_BYTES:
-                raise ValueError("scoped file exceeds size bound: %s" % rel.as_posix())
-            selected.append(rel.as_posix())
+        for parent, dirs, names in os.walk(root, onerror=_walk_error):
+            base = Path(parent)
+            dirs[:] = [
+                d for d in dirs if not d.startswith(".") and d.lower() not in SKIP_DIR_NAMES
+                and (base / d).relative_to(repo).as_posix().lower() != "bootstrap/cache"
+                and not _linked(base / d)
+            ]
+            for name in names:
+                if name.startswith(".") or name.lower() in SKIP_FILES or ".env." in name.lower():
+                    continue
+                path = base / name
+                if (path.suffix.lower() in TYPES or name in FILENAMES
+                        or path.relative_to(repo).as_posix() in PUBLIC_PROFILES):
+                    include(path)
     return sorted(set(selected))
 
 

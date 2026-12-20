@@ -26,6 +26,7 @@ import shutil
 import subprocess
 import sys
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -711,21 +712,39 @@ def markdown_section(repo, rel_path, heading_prefix):
     }
 
 
+def stage_graph_inputs(repo, destination):
+    """Give the CLI only the fingerprinted files, screened before extraction."""
+    scope_sha, files = graph_check.fingerprint(repo)
+    for item in files:
+        rel = item["path"]
+        source = repo / rel
+        text = source.read_text(encoding="utf-8")
+        data = text.encode("utf-8")
+        if graph_check.sha256_bytes(data) != item["sha256"]:
+            raise RuntimeError("graph input changed during staging: " + rel)
+        findings = []
+        zn_ops.scan_text(rel, text, findings)
+        if findings or zn_ops.path_rule(rel) or "\x00" in text:
+            raise RuntimeError("unsafe graph input: " + rel)
+        target = destination / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+    return scope_sha
+
+
 def build_main_graph(h):
     out_dir = h.local / "main_out"
-    extract = h.run_graphify(
-        "main_extract",
-        [
-            "extract",
-            str(h.repo),
-            "--out",
-            str(out_dir),
-            "--code-only",
-            "--no-cluster",
-            "--force",
-        ],
-        timeout=300,
-    )
+    inputs = h.local / ("inputs-" + uuid.uuid4().hex)
+    inputs.mkdir()
+    try:
+        scope_sha = stage_graph_inputs(h.repo, inputs)
+        extract = h.run_graphify(
+            "main_extract",
+            ["extract", str(inputs), "--out", str(out_dir), "--code-only", "--no-cluster", "--force"],
+            timeout=300,
+        )
+    finally:
+        shutil.rmtree(inputs)
     source_graph = out_dir / "graphify-out" / "graph.json"
     if not source_graph.is_file():
         raise RuntimeError("main repository graph was not created")
@@ -741,6 +760,7 @@ def build_main_graph(h):
         raise RuntimeError("main graph extraction failed or has dangling edges")
     return {
         "extract": extract,
+        "scope_sha256": scope_sha,
         "graph_path": h.local / "graph.json",
         "graph_sha256": sha256_file(h.local / "graph.json"),
         "nodes": len(nodes),
@@ -875,6 +895,7 @@ def build_gf02(h, main):
             "file_sha256": {item["path"]: item["sha256"] for item in inputs},
         },
         "graph": {
+            "scope_sha256": main["scope_sha256"],
             "nodes": main["nodes"],
             "edges": main["edges"],
             "edge_key": main["edge_key"],
@@ -1526,6 +1547,8 @@ def build_gf03(h, main, results_so_far):
 
 def write_run_json(h, graph_info, results, privacy_ok):
     scope_sha, _files = graph_check.fingerprint(h.repo)
+    if scope_sha != graph_info["scope_sha256"]:
+        raise RuntimeError("graph inputs changed during evidence collection; refresh required")
     smoke_ok = results.get("GF-01") == "PASS"
     query_ok = smoke_ok and results.get("GF-02") == "PASS"
     privacy_ok = bool(privacy_ok)

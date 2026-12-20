@@ -104,7 +104,7 @@ compose() {
             ZN_SOURCE_REVISION+="-modified"
         fi
         export ZN_SOURCE_REVISION
-        cd "$INFRA_DIR" && docker compose --env-file "env/${ENV_NAME}.env" -f compose.yaml "$@"
+        cd "$INFRA_DIR" && docker compose -p "zeenet-$ENV_NAME" --env-file "env/${ENV_NAME}.env" -f compose.yaml "$@"
     )
 }
 

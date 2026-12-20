@@ -113,3 +113,12 @@ This is a P0-04 infrastructure baseline, not a Laravel installation, deployment,
 ## Local diagnostics
 
 After running `./infra/stack.sh --env dev start`, open [service status](http://localhost:8282/status) or [versioned health](http://localhost:8282/api/v1/health). Both perform live dependency checks and return 503 on failure. The revision identifies HEAD when the stack was started. A modified suffix marks tracked infrastructure edits at startup. Restart after changing the revision. These are P0 diagnostics only.
+## Local Laravel panel
+
+Use Git Bash from the repository root with Docker Desktop running. Run `bash infra/install-php.sh` after cloning or changing composer.lock. The pinned Composer image validates and audits the lock, skips plugins and scripts, and mounts only the dependency manifests and vendor directory. The PHP-FPM launcher checks the Redis and PostgreSQL extensions. The committed lock excludes optional package author email fields.
+
+Run `bash infra/panel.sh dev start` for the application on http://localhost:8282. The P0 stack and panel share the dev project. Use the panel launcher to keep Laravel enabled. Secrets are created under the ignored profile directory. Never commit that directory. The development launcher runs outstanding migrations. Use `bash infra/panel.sh dev stop` to stop without dropping volumes.
+
+Run `bash infra/panel.sh test start` before `bash infra/panel.sh test test`. The latter runs PHPUnit. Run `python -B tools/verify_p1_api.py` against this isolated instance to exercise real service interruptions. This temporarily stops each test dependency, restores it, restarts PHP and Nginx and verifies readiness and the startup revision. Keep test data synthetic. Run `bash infra/panel.sh test stop` when done.
+
+Laravel provides GET /api/v1/health for liveness, /api/v1/ready for PostgreSQL and Redis and /api/v1/version for the startup revision. The P0 status page remains at /status. A dirty checkout appends -modified at startup.

@@ -1,0 +1,37 @@
+# Local Laravel overlay. Keep the P0 smoke stack independently reproducible.
+services:
+  app:
+    working_dir: /srv/zeenet
+    environment:
+      APP_ENV: ${ZN_APP_ENV:?panel wrapper required}
+      APP_KEY_FILE: /run/secrets/app_key
+      PGCONNECT_TIMEOUT: "2"
+      LOG_CHANNEL: stderr
+      APP_DEBUG: "false"
+    secrets:
+      - app_key
+    volumes:
+      - ../app:/srv/zeenet/app:ro
+      - ../artisan:/srv/zeenet/artisan:ro
+      - ../bootstrap:/srv/zeenet/bootstrap:ro
+      - type: tmpfs
+        target: /srv/zeenet/bootstrap/cache
+        tmpfs:
+          mode: 01777
+      - ../composer.json:/srv/zeenet/composer.json:ro
+      - ../config:/srv/zeenet/config:ro
+      - ../database:/srv/zeenet/database:ro
+      - ../public:/srv/zeenet/public:ro
+      - ../routes:/srv/zeenet/routes:ro
+      - panel_storage:/srv/zeenet/storage
+      - ../vendor:/srv/zeenet/vendor:ro
+      - ../tests:/srv/zeenet/tests:ro
+      - ../phpunit.xml:/srv/zeenet/phpunit.xml:ro
+  nginx:
+    volumes:
+      - ./nginx/panel.conf:/etc/nginx/conf.d/default.conf:ro
+volumes:
+  panel_storage:
+secrets:
+  app_key:
+    file: ${ZN_SECRETS_DIR}/app_key

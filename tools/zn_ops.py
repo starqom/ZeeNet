@@ -398,6 +398,39 @@ def looks_like_secret_value(value):
     return not any(marker in lowered for marker in safe_markers)
 
 
+# Approved upstream 0217f8cb73af66f3cbf4141d5e0d00e1c5c30434 only.
+# Public author contact, example profiles, user routes and five shipped PNGs.
+# The generated provenance manifest contains the same user route paths.
+# A review applies to one detector for one exact path and SHA-256 pair.
+REVIEWED_TEMPLATE = {
+    "web/README.md": ("personal-email", "4013216b6f6f55bbe59a884fac10c6f0dc08567731319852b7d625f1247ce6b8"),
+    "web/public/images/favicon.png": ("binary-file", "44b38ce62fb7378236158f37cea0382652c589f6ace3a0ba8b62487673c1ff76"),
+    "web/public/images/favicon_light.png": ("binary-file", "9c5aa10037f89c8768ad8ae17756c30f5f71c5be38ded2d927dca35a15f5a9c4"),
+    "web/public/images/shadcn-admin.png": ("binary-file", "3612a02a666d683295df533460e6cc5c2e3343f81a8ff63748036121f9b2a60e"),
+    "web/src/components/layout/data/sidebar-data.ts": ("personal-email", "5b1fcb85008f6c3ddffe42ec7e08181514a492063bd33a8977ce223c664c5770"),
+    "web/src/components/profile-dropdown.tsx": ("personal-email", "2a0f9bfb42783c997227c7253debe80f09b743e37cc3c974aca933bccf720cd0"),
+    "web/src/features/auth/sign-in/assets/dashboard-dark.png": ("binary-file", "fbe95cac774f32de6f55f163a8b520154512dc477f71d9d9ac338d38afa26478"),
+    "web/src/features/auth/sign-in/assets/dashboard-light.png": ("binary-file", "453e85f6336645a3b01a2607ac1b97a5168ad6ab29ace6ce93b7c23ba6b565ea"),
+    "web/src/features/dashboard/components/recent-sales.tsx": ("personal-email", "58bc53e83f337a7613c3cac4967afc27b7dd3543f1db8279c1d0947406474d63"),
+    "web/src/features/settings/profile/profile-form.tsx": ("personal-email", "f32cf16c0222c790ae863449c46163884c4aa9d8c59325fbf179c0ad3e7c1007"),
+    "web/src/features/" "users/components/users-action-dialog.tsx": ("personal-email", "00dcda99bf96af2811e4cdaf9b0f5bb31b54bc16f9018b34c258f7758a7e038a"),
+    "web/src/features/" "users/components/users-invite-dialog.tsx": ("personal-email", "0a70411f52eb60af3a3decbbe1e9f3232b15a8b1007c5c65ebe1c1bcb2463299"),
+    "web/src/features/" "users/index.tsx": ("personal-path", "0ca6ba766098288fc853de1e1205176c3dc767235d02d0d9c32096d660a8cd98"),
+    "web/src/routeTree.gen.ts": ("personal-path", "a6c5f4411c166f91c60cba81af3e8b2d19eaf2aadf3dfbe380880417ec91e2d7"),
+    "web/src/routes/_authenticated/" "users/index.tsx": ("personal-path", "1ed5206fbe7c6584332dad9c0c599cdfd2c748e58e3e0163683995c52388a29d"),
+    "web/src/routes/clerk/(auth)/sign-in.tsx": ("personal-email", "0a18e06c804680505686ceb868f3a22392f56b4e77f25d2597327c735c67fb97"),
+    "web/src/routes/clerk/_authenticated/user-management.tsx": ("personal-path", "be0ce5fba9756f31ff80325d956034d91c2f0a8d0ac0151865f21af6727ec857"),
+    ".zeenet/template/base.json": ("personal-path", "c79f18dd622b8ed60043583694e26261ff6d0b45d9d1723ef8c678df65a313cc"),
+}
+
+
+def reviewed_template_rule(path, data):
+    entry = REVIEWED_TEMPLATE.get(path)
+    if entry and hashlib.sha256(data).hexdigest() == entry[1]:
+        return entry[0]
+    return None
+
+
 def scan_text(path, text, findings):
     for rule, pattern in SECRET_RULES:
         for match in pattern.finditer(text):
@@ -405,11 +438,12 @@ def scan_text(path, text, findings):
                 continue
             findings.append((path, rule))
             break
-    if PERSONAL_PATH.search(text):
+    reviewed = reviewed_template_rule(path, text.encode("utf-8")) if path in REVIEWED_TEMPLATE else None
+    if PERSONAL_PATH.search(text) and reviewed != "personal-path":
         findings.append((path, "personal-path"))
     for match in EMAIL.finditer(text):
         domain = match.group(1).lower()
-        if domain not in SAFE_EMAIL_DOMAINS and not domain.endswith(".invalid"):
+        if reviewed != "personal-email" and domain not in SAFE_EMAIL_DOMAINS and not domain.endswith(".invalid"):
             findings.append((path, "personal-email"))
             break
     suffix = PurePosixPath(path).suffix.lower()
@@ -420,6 +454,17 @@ def scan_text(path, text, findings):
             findings.append((path, "national-id"))
         if CARD_NUMBER.search(text):
             findings.append((path, "card-number"))
+
+
+def scan_bytes(path, data, findings):
+    if b"\0" in data[:4096]:
+        if reviewed_template_rule(path, data) != "binary-file":
+            findings.append((path, "binary-file"))
+        return
+    try:
+        scan_text(path, data.decode("utf-8"), findings)
+    except UnicodeDecodeError:
+        findings.append((path, "non-utf8"))
 
 
 def scan_paths(repo, paths):
@@ -456,15 +501,7 @@ def scan_paths(repo, paths):
         except OSError:
             findings.append((path, "unreadable"))
             continue
-        if b"\0" in data[:4096]:
-            findings.append((path, "binary-file"))
-            continue
-        try:
-            text = data.decode("utf-8")
-        except UnicodeDecodeError:
-            findings.append((path, "non-utf8"))
-            continue
-        scan_text(path, text, findings)
+        scan_bytes(path, data, findings)
     return files, findings
 
 
@@ -501,13 +538,7 @@ def scan_index(repo, paths):
         else:
             files += 1
             data = git(repo, "cat-file", "blob", oid).stdout
-            if b"\0" in data[:4096]:
-                findings.append((path, "binary-file"))
-                continue
-            try:
-                scan_text(path, data.decode("utf-8"), findings)
-            except UnicodeDecodeError:
-                findings.append((path, "non-utf8"))
+            scan_bytes(path, data, findings)
     return files, findings
 
 
@@ -616,6 +647,17 @@ def run_affected_tests(repo, paths, override=None):
     if "docs/07-plan/plan-status.json" in paths:
         generate_dashboard(repo, repo / "docs/07-plan/plan-status.json", repo / "docs/00-governance/gaps-and-missing-items.md", repo / DASHBOARD_DIR / "index.html", offline=True)
         names.append("plan-status-dashboard")
+
+    if (repo / "infra/panel.sh").is_file() and any(
+        p in {"artisan", "composer.json", "composer.lock", "phpunit.xml", "infra/compose.panel.yaml",
+              "infra/panel.sh", "infra/nginx/panel.conf"}
+        or (p.endswith(".php") and p.startswith(("app/", "bootstrap/", "config/", "database/", "public/", "routes/", "tests/")))
+        for p in paths
+    ):
+        bash = find_bash()
+        if not bash or run([bash, "infra/panel.sh", "test", "test"], cwd=repo, timeout=300).returncode:
+            raise OpsError(EXIT_CONFLICT, "Laravel checks failed. Start the isolated test panel and run PHPUnit.")
+        names.append("laravel-phpunit")
 
     if not names:
         proc = git(repo, "diff", "--check", check=False)

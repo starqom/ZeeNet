@@ -96,7 +96,7 @@ if (isset($_SERVER['ZN_STATUS_PAGE'])) {
 <p>پایگاه داده PostgreSQL — <?= $label($result['postgres']) ?></p>
 <p>حافظهٔ Redis — <?= $label($result['redis']) ?></p>
 <p>نسخه هنگام راه‌اندازی <bdi dir="ltr"><?= htmlspecialchars($result['revision_at_start'], ENT_QUOTES, 'UTF-8') ?></bdi></p>
-<a href="/api/v1/health">خروجی JSON</a>
+<a href="<?= isset($_SERVER['ZN_PANEL']) ? '/api/v1/ready' : '/api/v1/health' ?>">خروجی JSON</a>
 </main>
 </html>
     <?php
