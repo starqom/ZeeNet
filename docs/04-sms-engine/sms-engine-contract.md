@@ -2,7 +2,7 @@
 
 ## Purpose and status
 
-This document defines the replaceable boundary between the Laravel business application and the SMS engine. It is a design requirement for P2/P6/P10, not an implemented interface. The contract is language-neutral: the initial V5 implementation may use PHP components/workers, but the durable protocol must later allow a Rust engine to replace the processor without changing the API, ledger, or UI.
+This document defines the replaceable boundary between the Laravel business application and the SMS engine. The transport remains a design requirement for P2/P6/P10. The [local v1 result schema](result-v1.schema.json) and independent fixture consumer implement the first contract check. The contract is language-neutral: the initial V5 implementation may use PHP components/workers, but the durable protocol must later allow a Rust engine to replace the processor without changing the API, ledger, or UI.
 
 **Primary sources:** `v5-kit/REBUILD_FA.md`, `rc11-final/03_ZeeNet_SMS_Engine_and_Monitoring_Core_FA.md`.
 
@@ -35,7 +35,7 @@ Every durable command/event covers, at minimum:
 - `id` — globally unique event/message ID;
 - `schema_version` — explicit versioned schema identifier/version;
 - `type` — event type (proposed examples: `sms.command.v1`, `sms.result.v1`, `sms.dlr.v1`; final names are not yet an approved commercial API);
-- `tenant_id` — account/scope identifier (semantics pending G-08);
+- `account_id` — sole account scope under ADR-0004, superseding the legacy tenant_id label;
 - `correlation_id` — traceable business correlation;
 - `created_at` — UTC timestamp;
 - allowlisted minimal payload: recipient/occurrence ID, idempotency key, campaign/revision reference as needed, attempt ID, fencing/lease token where required, provider-neutral command fields, and normalized result fields.

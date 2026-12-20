@@ -4,13 +4,13 @@
   "source_plan_sha256": "658bef83843654ef2a9e6d3c32eca537ff51cf03c1a25ec398490014bc80fefe",
   "generation": "laravel-docker-vps-01",
   "snapshot_date": "2026-12-21",
-  "active_phase": "P1",
+  "active_phase": "P2",
   "total": 118,
-  "pending": 102,
+  "pending": 99,
   "working": 0,
   "blocked": 0,
-  "accepted": 16,
-  "accepted_percent": 13.56,
+  "accepted": 19,
+  "accepted_percent": 16.1,
   "completion_basis": "accepted rows only; machine gate is authoritative",
   "repository_visibility": {
     "current": "public",
@@ -409,8 +409,8 @@
       "title": "Laravel, Graphify, and the main Persian dashboard",
       "objective": "Real Laravel API with PostgreSQL and Redis, the shadcn-admin dashboard exactly based on upstream, and staging deployment.",
       "row_count": 14,
-      "accepted": 9,
-      "pending": 5,
+      "accepted": 10,
+      "pending": 4,
       "rows": [
         {
           "id": "P1-01",
@@ -695,9 +695,27 @@
           "id": "P1-12",
           "role": "zn-frontend-qa",
           "task": "Run Laravel/PostgreSQL/Redis, PHP and TypeScript lint, build, and browser tests at 1440 and widths 320, 360, 375, 390, 400.",
-          "status": "pending",
+          "status": "accepted",
           "evidence_required": "Positive/negative API, DB, and ACL tests; interaction/UI snapshots in RTL; fixed-SHA build; baseline resource report.",
-          "receipt": null,
+          "receipt": {
+            "date": "2026-12-21",
+            "verdict": "accepted",
+            "basis": "Independent local review PASS at 0f67ba5726f80902064881ea3549c89b5628c365",
+            "evidence": [
+              "docs/07-plan/p1-ui-review.md",
+              "tools/ui_smoke.mjs"
+            ],
+            "review": {
+              "independent": true,
+              "rounds": 1,
+              "initial_verdict": "PASS",
+              "final_verdict": "PASS",
+              "defects": [],
+              "checks": [
+                "Fixed Git build, PHP lint, PHPUnit, TypeScript, ESLint, six widths and HMR"
+              ]
+            }
+          },
           "compliance_note": null
         },
         {
@@ -747,25 +765,66 @@
       "title": "Shared panel foundation and all menus",
       "objective": "Base customer and admin panel pages, role-based menus, and real examples of fields, tables, filters, and details modal.",
       "row_count": 10,
-      "accepted": 0,
-      "pending": 10,
+      "accepted": 2,
+      "pending": 8,
       "rows": [
         {
           "id": "P2-01",
           "role": "zn-analyst",
           "task": "For each page record route, role, reference component, states, data, and API dependencies.",
-          "status": "pending",
+          "status": "accepted",
           "evidence_required": "Customer and admin menu matrix with reference page and blocked operation list.",
-          "receipt": null,
+          "receipt": {
+            "date": "2026-12-21",
+            "verdict": "accepted",
+            "basis": "Independent local review PASS for menu matrix and blocked operations only",
+            "evidence": [
+              "docs/05-ui/page-map.md"
+            ],
+            "review": {
+              "independent": true,
+              "rounds": 1,
+              "initial_verdict": "PASS",
+              "final_verdict": "PASS",
+              "defects": [],
+              "checks": [
+                "68 families, 159 blocked operations, 10 reference files and ADR-0004 amendments"
+              ]
+            }
+          },
           "compliance_note": null
         },
         {
           "id": "P2-02",
           "role": "zn-backend",
           "task": "Define Laravel module boundaries, API/OpenAPI contracts, versioned events, migrations, and data ownership; SMS engine contract independent of language.",
-          "status": "pending",
+          "status": "accepted",
           "evidence_required": "Dependency tree, architecture tests forbidding direct cross-module access, fixture passing the independent engine contract test, valid API schema.",
-          "receipt": null,
+          "receipt": {
+            "date": "2026-12-21",
+            "verdict": "accepted",
+            "basis": "Local module contracts and ownership, reviewed after corrections",
+            "evidence": [
+              "docs/02-architecture/module-boundaries.md",
+              "docs/02-architecture/openapi.json",
+              "docs/04-sms-engine/result-v1.schema.json",
+              "tests/Feature/ModuleBoundaryTest.php",
+              "tools/check_contracts.py"
+            ],
+            "review": {
+              "independent": true,
+              "rounds": 2,
+              "initial_verdict": "HOLD",
+              "final_verdict": "PASS",
+              "defects": [
+                "Added SQL literal and case probes, aligned account scope in protocol documentation"
+              ],
+              "checks": [
+                "PHPUnit 11 tests 67 assertions",
+                "OpenAPI 3.1 structure and refs, Python result fixture and malformed variants"
+              ]
+            }
+          },
           "compliance_note": null
         },
         {
@@ -1684,7 +1743,7 @@
       "D7 Graphify: mandatory before product code (P1-05+); owner-approved `graphifyy 0.9.118` installed offline with real local GF-01..GF-04 evidence PASS and independent read-only review PASS at candidate revision e2178c88169d8ec98b98588920dfbcaa6240e5be; local comparison reviewed separately under the 2026-12-20 token exception, human handoff deferred; `.zeenet/reports/Graphify.json` and P1-02..P1-04 receipts absent",
       "UI-BASE-01 seeding: unchanged P1 gate; read-only dependency review identified `vite 7.3.8`/`axios 1.22.0` candidates with no install, lock edit, seed, or UI work"
     ],
-    "next_action": "Verify clean revision for P1-12. Keep formal D7 and human handoff open. P1-14 remains deferred to VPS.",
+    "next_action": "P2-03 local authentication and access control. Formal D7 and VPS remain open.",
     "owner_decision_note": "Owner approval of P0-LDG-01 for local development was recorded 2026-12-19; independent read-only review PASS was recorded 2026-12-19 at revision eee1def1b369412b40bb2e12db991f4146936220; P1 entered in local Docker scope with all 14 P1 rows pending at entry. P1-01 was accepted 2026-12-20 after independent read-only review PASS at candidate revision e2178c88169d8ec98b98588920dfbcaa6240e5be; the remaining 13 P1 rows are pending.",
     "blocker_gap": null,
     "closure_gap": "G-18",

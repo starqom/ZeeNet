@@ -1,0 +1,332 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ZeeNet diagnostics",
+    "version": "1.0.0",
+    "description": "Only the implemented v1 diagnostic routes are covered. The dashboard is available exclusively in local and testing environments."
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Check application liveness without probing dependencies",
+        "responses": {
+          "200": {
+            "description": "The application responded.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ready": {
+      "get": {
+        "operationId": "getReadiness",
+        "summary": "Check PostgreSQL and Redis connectivity",
+        "responses": {
+          "200": {
+            "description": "Both checks passed.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ready"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "At least one check failed.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unready"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/version": {
+      "get": {
+        "operationId": "getVersion",
+        "summary": "Read the API version and source revision",
+        "responses": {
+          "200": {
+            "description": "Current build information.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Version"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dashboard": {
+      "get": {
+        "operationId": "getDashboard",
+        "summary": "Read current checks and recent observations in local or testing environments",
+        "responses": {
+          "200": {
+            "description": "PostgreSQL and the history query succeeded. Redis may be unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The dashboard is disabled outside local and testing environments.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Missing"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PostgreSQL or the history query failed.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unavailable"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "headers": {
+      "NoStore": {
+        "description": "The cache directives include no-store.",
+        "schema": {
+          "type": "string",
+          "pattern": "\\bno-store\\b"
+        }
+      }
+    },
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "Ready": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ready"
+          },
+          "postgres": {
+            "type": "boolean",
+            "const": true
+          },
+          "redis": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "status",
+          "postgres",
+          "redis"
+        ],
+        "additionalProperties": false
+      },
+      "Unready": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "unavailable"
+          },
+          "postgres": {
+            "type": "boolean"
+          },
+          "redis": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "status",
+          "postgres",
+          "redis"
+        ],
+        "additionalProperties": false,
+        "not": {
+          "properties": {
+            "postgres": {
+              "type": "boolean",
+              "const": true
+            },
+            "redis": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        }
+      },
+      "Revision": {
+        "type": "string",
+        "pattern": "^(?:unknown|[0-9a-f]{7,64}(?:-modified)?)$"
+      },
+      "Version": {
+        "type": "object",
+        "properties": {
+          "api": {
+            "type": "string",
+            "const": "v1"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        },
+        "required": [
+          "api",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "Dashboard": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Observation time in UTC."
+          },
+          "postgres": {
+            "type": "boolean",
+            "const": true
+          },
+          "redis": {
+            "type": "boolean"
+          },
+          "observations": {
+            "type": "array",
+            "description": "Minute samples from the last 24 hours, newest first. The list can be empty.",
+            "maxItems": 24,
+            "items": {
+              "$ref": "#/components/schemas/Observation"
+            }
+          }
+        },
+        "required": [
+          "revision",
+          "observed_at",
+          "postgres",
+          "redis",
+          "observations"
+        ],
+        "additionalProperties": false
+      },
+      "Observation": {
+        "type": "object",
+        "properties": {
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Observation time in UTC."
+          },
+          "postgres": {
+            "type": "boolean"
+          },
+          "redis": {
+            "type": "boolean"
+          },
+          "latency_ms": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "observed_at",
+          "postgres",
+          "redis",
+          "latency_ms"
+        ],
+        "additionalProperties": false
+      },
+      "Unavailable": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "unavailable"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "Missing": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

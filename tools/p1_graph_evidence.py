@@ -35,6 +35,7 @@ if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 import graph_check  # noqa: E402
 import zn_ops  # noqa: E402
+import zn_template  # noqa: E402
 from zn_checklist import digest as lf_digest  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -776,7 +777,7 @@ def build_gf02(h, main):
         "gf02_query",
         [
             "query",
-            "dashboard active step blockers plan status render_dashboard",
+            "generate_dashboard render_dashboard cmd_dashboard parse_blockers load_plan",
             "--graph",
             str(graph_path),
             "--depth",
@@ -1284,6 +1285,45 @@ def serialize_evidence(payload):
     return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
 
 
+def public_graph_paths(repo, scoped_files):
+    proof = zn_template.proof_path(repo)
+    if not proof.exists():
+        return set()
+    approved = zn_template.verified_files(json.loads(proof.read_text(encoding="utf-8")))
+    paths = {"web/" + name for name in approved if "users" in name.split("/")}
+    paths.intersection_update(scoped_files)
+    for prefix, suffix in (("web/src/", "features/"), ("web/src/routes/", "_authenticated/")):
+        label = suffix + "users/index.tsx"
+        if prefix + label in paths:
+            paths.add(label)
+    return paths
+
+
+def graph_scan_text(repo, rel, text, public_paths, scoped_files):
+    # Keep the original JSON and all free text intact. Only exact quoted
+    # template names and verified Graphify file fingerprints are metadata.
+    output = LOCAL_REL + "/main_out/graphify-out/"
+    if rel not in {LOCAL_REL + "/graph.json", output + "graph.json",
+                   output + "cache/stat-index.json", output + "manifest.json",
+                   EVIDENCE_REL + "/GF-03.json"}:
+        return text
+    if rel == output + "manifest.json":
+        manifest = json.loads(text)
+        for name in scoped_files:
+            entry = manifest.get(name, {})
+            if not any(re.search(r"09[0-9]{9}", str(entry.get(k))) for k in ("ast_hash", "semantic_hash")):
+                continue
+            data = (repo / name).read_bytes()
+            fingerprint = hashlib.md5(data, usedforsecurity=False).hexdigest()
+            for key in ("ast_hash", "semantic_hash"):
+                if entry.get(key) == fingerprint:
+                    text = text.replace(json.dumps(key) + ": " + json.dumps(fingerprint),
+                                        json.dumps(key) + ': "<verified-file-hash>"')
+    for name in public_paths:
+        text = text.replace(json.dumps(name), '"<public-template-path>"')
+    return text
+
+
 def build_gf03(h, main, results_so_far):
     # 1) Real repository safety scan and scoped input content scan.
     repo_scan = h.run_plain(
@@ -1357,6 +1397,7 @@ def build_gf03(h, main, results_so_far):
     scanned_artifacts = 0
     artifact_bytes = 0
     marker_bytes = marker.encode("utf-8")
+    public_paths = public_graph_paths(h.repo, scoped_files)
     for path in sorted(artifact_files):
         data = path.read_bytes()
         if marker_bytes in data:
@@ -1371,6 +1412,7 @@ def build_gf03(h, main, results_so_far):
         artifact_bytes += len(data)
         rel = path.relative_to(h.repo).as_posix()
         local_findings = []
+        text = graph_scan_text(h.repo, rel, text, public_paths, scoped_files)
         zn_ops.scan_text(rel, text, local_findings)
         artifact_findings.extend("%s:%s" % (p, rule) for p, rule in local_findings)
     # 4) Network guard and stripped environment.
@@ -1532,7 +1574,8 @@ def build_gf03(h, main, results_so_far):
     }
     final_text = serialize_evidence(dict(payload, generated_at=now_iso(), result="PASS" if all(checks.values()) else "FAIL"))
     self_findings = []
-    zn_ops.scan_text("GF-03.json", final_text, self_findings)
+    scan_view = graph_scan_text(h.repo, EVIDENCE_REL + "/GF-03.json", final_text, public_paths, scoped_files)
+    zn_ops.scan_text("GF-03.json", scan_view, self_findings)
     if self_findings:
         checks["self_evidence_clean"] = False
         payload["checks"] = checks

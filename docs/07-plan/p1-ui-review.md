@@ -62,3 +62,8 @@ Run tools/ui_smoke.mjs result with playwright-core 1.66.1 installed under the ig
 | `src/styles/theme.css` | Bundle licensed fonts locally and apply Persian typography without changing the template palette or spacing |
 | `tsconfig.app.json` | Restrict the application graph to the actual dashboard and remove sample redirects and external integrations |
 | `vite.config.ts` | Restrict the application graph to the actual dashboard and remove sample redirects and external integrations |
+## Clean revision verification on 2026-12-21
+
+At 0f67ba5726f80902064881ea3549c89b5628c365 the fixed revision Vite build passed in 4.32 seconds with the same chunk warning. ESLint and TypeScript returned zero. PHP syntax checks passed in the application container. The live Laravel version endpoint returned that full revision. The independent reviewer accepted P1-12 for local execution only. The capacity baseline is [P1-01](p1-01-capacity-report.md).
+
+The TypeScript import trace runs from main.tsx to routeTree.gen.ts, then routes/_authenticated/route.tsx to components/layout/authenticated-layout.tsx and routes/_authenticated/index.tsx to features/dashboard/index.tsx. The browser rendered the sidebar, header, main, h1 and table. A temporary attribute on the reference Header appeared and disappeared in the live page over Vite HMR without navigation. The checkout returned to clean state, with the six-image local receipt still valid. The trace is retained locally under .zeenet/local/ui/runtime.json. On port 8282, search, appearance settings and theme menus opened and closed with Escape.
