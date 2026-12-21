@@ -3,8 +3,8 @@
   "base_sha": "27c8018928b7b3db9ae5f6b08dbc092c134550d6",
   "branch": "main",
   "device_id": "dev-e22fbd3c-c2dc-474f-8877-119087992548",
-  "expires_at": "2026-12-21T07:13:50.365786Z",
-  "heartbeat_at": "2026-12-21T06:13:50.365786Z",
+  "expires_at": "2026-12-21T07:48:33.491117Z",
+  "heartbeat_at": "2026-12-21T06:48:33.491117Z",
   "lease_id": "d4a3afef-300d-4f60-a55c-60931a139f64",
   "owner": "starqom",
   "recovery": {
