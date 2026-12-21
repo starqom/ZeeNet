@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | ADR ID | `ADR-0002` |
-| Status | Owner sequencing decision recorded 2026-12-19; `P0-LDG-01` owner-approved and independently accepted 2026-12-19 (PASS); P1 entered in local Docker scope with all P1 rows pending at entry; P1-01 accepted 2026-12-20 for bounded local capacity measurement only, 13 P1 rows pending |
+| Status | Owner sequencing decision recorded 2026-12-19; `P0-LDG-01` owner-approved and independently accepted 2026-12-19 (PASS); P1 entered in local Docker scope with all P1 rows pending at entry; subsequent P1 acceptances recorded only with their own ledger receipts; current counts live only in `plan-status.json` |
 | Date | 2026-12-19 |
 | Amends | [ADR-0001](adr-0001-v5-platform-architecture.md) sequencing and gate timing only; the Laravel/PostgreSQL/Redis/Docker/VPS target remains unchanged |
 | Supersedes | None |
@@ -48,7 +48,7 @@ This is a sequencing decision, not a waiver of architecture, security, privacy, 
 ### 4. External dependencies do not block local development
 
 - External provider contracts, live SMS/payment access, GitHub Phase B settings, organization/ruleset changes, and VPS availability do not block local synthetic development.
-- Existing gates remain explicit: D6 is still unresolved for commercial work; D7 Graphify remains required before product code; UI-BASE-01 provenance is accepted but seeding remains a P1 action with its own receipt; [ADR-0003](adr-0003-public-repository.md) supersedes the visibility deadline.
+- Existing gates remain explicit: D6 is still unresolved for commercial work; formal D7 Graphify remains required for formal closure and production (the owner's 2026-12-20 local-comparison amendment later allowed bounded local P1-05..P1-13 implementation/acceptance without granting D7); UI-BASE-01 provenance is accepted and P1 seeding/install rows were subsequently accepted with their own receipts; [ADR-0003](adr-0003-public-repository.md) supersedes the visibility deadline.
 - Deferral changes the order of work, not the acceptance criteria of the deferred rows.
 
 ### 5. P0 local development readiness gate: `P0-LDG-01`
@@ -75,7 +75,7 @@ P1 work may start only after:
 - owner approval of `P0-LDG-01` (recorded 2026-12-19), and
 - an independent acceptance PASS verdict recorded in the gate report and `plan-status.json` (recorded 2026-12-19 at revision `eee1def1b369412b40bb2e12db991f4146936220`).
 
-Both conditions were satisfied and P1 entered in local Docker scope on 2026-12-19 with `active_phase = "P1"` and all 14 P1 rows pending without receipts at entry; P1-01 was accepted 2026-12-20 for bounded local capacity measurement only after independent review, leaving 13 P1 rows pending. P1's own gates still apply: D7 Graphify before product code, UI-BASE-01 seeding/dependency review, synthetic data only, and no live provider or production access. P1-14 staging publication remains deferred to pre-official-release.
+Both conditions were satisfied and P1 entered in local Docker scope on 2026-12-19 with `active_phase = "P1"` and all 14 P1 rows pending without receipts at entry; P1-01 and later P1 rows were accepted only with their own ledger receipts (current counts only in `plan-status.json`). Formal D7/GF-05 remains open (the bounded local-comparison amendment is recorded in G-03), UI-BASE-01 seeding/dependency rows were subsequently accepted with their own receipts, and synthetic data only / no live provider or production access remain in force. P1-14 staging publication remains deferred to pre-official-release.
 
 ### 7. Evidence discipline
 
@@ -87,7 +87,7 @@ Both conditions were satisfied and P1 entered in local Docker scope on 2026-12-1
 
 - **Positive:** local development can proceed without waiting for VPS, GitHub organization/ruleset changes, second-developer onboarding, or live provider access; the local gate makes the boundary explicit; external evidence remains auditable and deferred rather than fabricated.
 - **Costs and risks:** local-only evidence cannot prove production deployment, host recovery, server-side push rejection, or multi-device handoff. Deferred gates must be scheduled before official release. A local gate acceptance must not be reused as acceptance for deferred rows.
-- **P1 readiness:** `P0-LDG-01` was accepted 2026-12-19 after owner approval and independent review PASS; P1 entered in local Docker scope with all P1 rows pending and no receipts at entry; P1-01 was accepted 2026-12-20 for bounded local capacity measurement only after independent review, leaving 13 P1 rows pending. This ADR does not authorize product code ahead of D7 or waive any P1 gate.
+- **P1 readiness:** `P0-LDG-01` was accepted 2026-12-19 after owner approval and independent review PASS; P1 entered in local Docker scope with all P1 rows pending and no receipts at entry; P1-01 and later P1 rows were accepted only with their own ledger receipts. This ADR does not waive formal D7 or any P1 gate; the bounded local-comparison amendment is recorded separately in G-03.
 
 ## Non-claims
 

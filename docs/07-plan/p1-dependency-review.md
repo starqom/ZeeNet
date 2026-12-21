@@ -2,7 +2,7 @@
 
 ## Status
 
-**Read-only dependency review completed 2026-12-19 and included in independent review PASS on 2026-12-20; no package install, package/lock edit, template seed, or UI work was performed.** The approved upstream `satnaing/shadcn-admin` source remains the only authorized UI base, but `web/` and `.zeenet/template/base.json` are still absent. `P1-06` and `P1-07` remain `pending` with `receipt: null` until seeding, safe lock generation, scan, build/test, and accepted evidence exist.
+**Read-only dependency review completed 2026-12-19 and included in independent review PASS on 2026-12-20; no package install, package/lock edit, template seed, or UI work was performed in that review.** The approved upstream `satnaing/shadcn-admin` source remains the only authorized UI base. Historical review-state statements below describe the pre-install snapshot (before seeding); P1-06/P1-07 and later P1 rows were subsequently accepted with their own receipts in `plan-status.json`, which is the only source for current status.
 
 | Field | Value |
 |---|---|
@@ -33,7 +33,7 @@ The candidate versions are compatible with the upstream declared direct ranges. 
 
 - **`P1-06`:** seed the actual fixed upstream source into an empty `web/` only after prerequisites are ready, with `.zeenet/template/base.json` and empty initial diff evidence. No seed happened in this review.
 - **`P1-07`:** before any install/run, review transitive install scripts and the lockfile, replace all banned direct/transitive versions with exact reviewed compatible versions (candidate targets above, subject to final resolution), safely generate and scan the final lock, disable sample Clerk/external integrations, document first-run safety/compatibility diffs, and produce real command output and independent review evidence.
-- No dependency installation, lockfile edit, `package.json` edit, `web/` creation, build, browser run, or screenshot evidence exists yet. `P1-06`, `P1-07`, and later P1 UI rows remain pending without receipts.
+- At review time no dependency installation, lockfile edit, `package.json` edit, `web/` creation, build, browser run, or screenshot evidence existed yet, and `P1-06`, `P1-07`, and later P1 UI rows were pending. Those rows were subsequently completed and accepted with their own receipts in `plan-status.json`.
 
 ## Non-claims
 

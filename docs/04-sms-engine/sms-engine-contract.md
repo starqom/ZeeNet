@@ -2,20 +2,20 @@
 
 ## Purpose and status
 
-This document defines the replaceable boundary between the Laravel business application and the SMS engine. The transport remains a design requirement for P2/P6/P10. The [local v1 result schema](result-v1.schema.json) and independent fixture consumer implement the first contract check. The contract is language-neutral: the initial V5 implementation may use PHP components/workers, but the durable protocol must later allow a Rust engine to replace the processor without changing the API, ledger, or UI.
+This document defines the replaceable boundary between the Laravel business application and the SMS engine. P2 implemented the first local transport (durable PostgreSQL outbox/inbox/scheduler lease with Redis ID-only wakeups) and the [local v1 result schema](result-v1.schema.json) with an independent fixture consumer. Provider adapters, live calls, billing/campaign consumers, and a separate non-PHP engine remain future work. The contract is language-neutral: the initial V5 implementation uses PHP components/workers, but the durable protocol allows a Rust engine to replace the processor later without changing the API, ledger, or UI.
 
 **Primary sources:** `v5-kit/REBUILD_FA.md`, `rc11-final/03_ZeeNet_SMS_Engine_and_Monitoring_Core_FA.md`.
 
-No engine code, provider adapter, queue table, or transport exists yet. Live provider calls and real sends are forbidden until D6, authorization, and evidence are in place.
+Local P2-04 code exists under `App\Modules\SmsEngine` (`Outbox`, `Inbox`, `SchedulerLease`, `RedisWakeup`, `SmsResultV1`, worker/scheduler commands, migrations 000005–000008) and is covered by `tests/Feature/OutboxQueueTest.php`. Laravel Horizon and `ext-pcntl` are **not installed** (documented prerequisite gap in [P2-04 review](../07-plan/p2-04-outbox-review.md)); `/api/v1/admin/queue` reports `horizon=false`. No live campaign SMS-engine provider adapter is enabled; the P2-03 owner OTP dispatch path under `Providers\QmSms` is separate from future campaign engine provider adapters and attempt records. Live provider calls and real sends remain forbidden until D6, authorization, and evidence are in place.
 
 ## Ownership boundary
 
 | Owner | Owns | Does not own |
 |---|---|---|
 | Laravel business | Users, permissions, tariffs, reservations/debits/refunds, campaign revisions, recipient snapshots, commercial state, acceptance responses after commit, admin configuration and audit | Provider wire calls, provider rate-limit leases, DLR reconciliation internals |
-| SMS engine | Provider adapters and capability discovery, per-account/per-line rate limits, leases/fencing, attempt persistence/execution, sending, DLR polling and inbound retrieval, retry/reconciliation, engine health | Ledger, customer balance, campaign approval/pricing, final financial settlement |
+| SMS engine | Provider adapters and capability discovery, per-account/per-line rate limits, leases/fencing, attempt persistence/execution, sending, DLR polling and inbound retrieval, retry/reconciliation, engine health (P2-03 OTP dispatch attempts belong to the separate `Providers` module) | Ledger, customer balance, campaign approval/pricing, final financial settlement |
 | PostgreSQL | Authoritative durable store: business state, ledger/reservations, outbox/inbox, unique IDs, attempts/events, audit | — |
-| Redis | Cache/rate-limiter support and internal PHP/Horizon job wakeups | Never sole source of accepted work, financial truth, or engine correctness |
+| Redis | Cache/rate-limiter support and ID-only wakeup hints (`outbox:wakeup` event UUIDs); Horizon/supervisor is not installed (G-19) | Never sole source of accepted work, financial truth, or engine correctness |
 
 Rules:
 
@@ -26,7 +26,7 @@ Rules:
 
 ## Versioned durable protocol
 
-P2 chooses the concrete transport (for example an authenticated internal service or restricted database queue/schema with explicit ownership); any choice must preserve these semantics and be tested by a non-PHP fixture consumer.
+P2 chose a restricted PostgreSQL outbox/inbox/scheduler-lease schema with explicit `SmsEngine` ownership and strict language-neutral JSON (`sms.result.v1`); Redis carries event IDs only as wakeup hints. The [independent fixture check](../../tools/check_contracts.py) validates the JSON contract without PHP, and `SmsEngine` exposes Contracts ports bound in `AppServiceProvider` for adapters.
 
 ### Event envelope and payload
 
@@ -108,6 +108,6 @@ Rust is **not** part of the current delivery. When authorized later:
 
 ## Acceptance and open items
 
-- **D7 Graphify** must be run with real evidence before product code (including engine implementation) starts. **D6** must resolve provider contract/catalog, transport, numeric mapping, and capabilities. Host/VPS evidence is needed for real staging/fault tests.
+- **Formal D7 Graphify/GF-05** remains required for formal closure/production; the owner's 2026-12-20 local-comparison amendment permitted bounded local implementation (including the local P2-04 engine) without granting D7. **D6** must resolve provider contract/catalog, transport, numeric mapping, and capabilities. Host/VPS evidence is needed for real staging/fault tests.
 - Contract test evidence is required for: non-PHP fixture consumption, duplicate/reordered events, lease expiry/fencing, crash before/after call start, no blind retry, no auto failover, lane capacity/ordering, unknown quarantine, and future-engine migration controls (P2/P6/P10; LB-A01..A06).
 - Open: provider HTTP/SMPP contract, actual rate/concurrency/timeout/idempotency semantics, inbound method, mapping codes, transport choice, tenant semantics, lane quotas, exact sequence/lead rules, and privacy/retention of raw provider payloads (G-02, G-06, G-08, G-11, G-13).

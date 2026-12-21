@@ -68,4 +68,4 @@ This document covers inbound message ownership and inbox behavior, private patte
 
 - G-02 D6 and G-06 provider contract: official inbound method (poll/webhook/SMPP), numeric status mapping, provider capabilities, rate/limits, auth details, and test access remain unresolved.
 - G-08 account/tenant/admin scope; G-09 contact fields; G-10 legal/privacy/retention; G-11 polling/alert/rate/export/archive parameters; G-13 backup/encryption/incident runbook.
-- G-03 D7 Graphify must be run with real evidence before product code; G-04 VPS/host and fault-test evidence unavailable; no real provider/SMS/customer/payment activity is authorized.
+- G-03 formal D7/GF-05 remains incomplete (the owner's 2026-12-20 local-comparison amendment allowed bounded local implementation without granting D7); G-04 VPS/host and fault-test evidence unavailable; no real provider/SMS/customer/payment activity is authorized.

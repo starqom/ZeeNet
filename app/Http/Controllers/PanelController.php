@@ -7,6 +7,8 @@ use App\Modules\Accounts\PanelAccess;
 use App\Modules\Accounts\Mobile;
 use App\Modules\Accounts\PanelIdentity;
 use App\Modules\Providers\QmSms;
+use App\Modules\SmsEngine\Contracts\ResultOutbox;
+use App\Modules\SmsEngine\Contracts\WakeupSignal;
 use App\Support\SecretFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -118,5 +120,18 @@ final class PanelController
         $this->access->close($request);
 
         return $this->current($request);
+    }
+
+    public function queue(Request $request, ResultOutbox $outbox, WakeupSignal $wakeup)
+    {
+        $actor = $this->access->actor($request);
+        $support = $this->access->support($request, $actor);
+        abort_unless($actor->role === 'admin' && ! $support, 403);
+
+        return response()->json([
+            'transport' => 'postgresql-outbox',
+            'horizon' => false,
+            'wakeup_pending' => $wakeup->pending(),
+        ] + $outbox->pressure());
     }
 }

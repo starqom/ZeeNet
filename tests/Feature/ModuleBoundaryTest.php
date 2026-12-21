@@ -44,6 +44,9 @@ final class ModuleBoundaryTest extends TestCase
             $tables[$table] = 'Accounts';
         }
         $tables['otp_settings'] = $tables['otp_dispatches'] = 'Providers';
+        foreach (['outbox_messages', 'outbox_inbox', 'outbox_leases'] as $table) {
+            $tables[$table] = 'SmsEngine';
+        }
         foreach ((new NodeFinder)->findInstanceOf($nodes, Node\Scalar\String_::class) as $literal) {
             foreach ($tables as $table => $writer) {
                 if ($owner !== $writer && preg_match('/\b'.preg_quote($table, '/').'\b/i', $literal->value)) {

@@ -1061,6 +1061,35 @@
           }
         }
       }
+    },
+    "/api/v1/admin/queue": {
+      "get": {
+        "operationId": "panelQueueMonitor",
+        "summary": "Admin-only outbox pressure and monitoring (no payloads)",
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Queue pressure without message payloads or private data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueuePressure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Active administrator without support context required"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1250,6 +1279,78 @@
             "type": "string"
           }
         }
+      },
+      "QueuePressure": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "transport": {
+            "enum": [
+              "postgresql-outbox"
+            ]
+          },
+          "horizon": {
+            "const": false
+          },
+          "wakeup_pending": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pending": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "leased": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "done": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reconciling": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "quarantined": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "urgent_pending": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stale_leases": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "oldest_pending_age_seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pressure": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "transport",
+          "horizon",
+          "wakeup_pending",
+          "pending",
+          "leased",
+          "done",
+          "failed",
+          "reconciling",
+          "quarantined",
+          "urgent_pending",
+          "stale_leases",
+          "oldest_pending_age_seconds",
+          "pressure"
+        ]
       }
     },
     "securitySchemes": {

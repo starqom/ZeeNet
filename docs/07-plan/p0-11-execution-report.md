@@ -12,8 +12,8 @@
 | Synced baseline before work | `main` at `b9892b4195adf3ad8ad4ce7a36b24524ff415190` (`origin/main` equal; clean worktree) |
 | Fixed implementation revision | `40eb10b9d67d251d7e3a5bbb69dc538c76c5bb8c` (`Add P0-11 immutable release pipeline and P0-17 template provenance tooling`) |
 | Report date | 2026-12-19 (+03:30) |
-| Plan counts when report written | `118` total / `5` accepted / `113` pending at evidence capture; current counts are `118` total / `8` accepted / `110` pending after the P0-11, P0-17, and P1-01 acceptances |
-| Repository visibility | **Public** by owner decision; refined public-safe material only; **must become private before P4** |
+| Plan counts when report written | `118` total / `5` accepted / `113` pending at evidence capture; current counts live only in `plan-status.json` after later acceptances |
+| Repository visibility | **Public** by owner decision; refined public-safe material only; ADR-0003 later superseded the earlier private-before-P4 deadline (public across phases) |
 | Scope | Local immutable-image release pipeline, hardened single runtime Dockerfile, lock file, deterministic local fixtures, and one local release manifest; no registry/VPS/CI/Git mutation, no product code |
 
 **Implementation entry points:** [`infra/php/Dockerfile`](../../infra/php/Dockerfile), [`release/runtime.lock.json`](../../release/runtime.lock.json), [`tools/zn_release.py`](../../tools/zn_release.py), [`tools/zn_release.sh`](../../tools/zn_release.sh), [`tools/verify_p0_11.py`](../../tools/verify_p0_11.py), and [`tools/verify_p0_11.sh`](../../tools/verify_p0_11.sh).

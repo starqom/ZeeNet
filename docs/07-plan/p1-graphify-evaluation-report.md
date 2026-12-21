@@ -38,7 +38,7 @@ The harness invokes the installed CLI directly (no mock or static substitute), s
 - **GF-05 is `BLOCKED`.** The owner contract requires an independent second member with no prior conversation to compare the 17 design skills and six exercises `H01`-`H06` on the same model and tokenizer with and without the graph, recording correctness, indexing/query cost, and per-run usage separately. That member has not joined, so no `H01`-`H06` benchmark, token counts, correctness comparison, cold handoff, or 17-skill result exists.
 - The harness records `gf05.status = "BLOCKED"` and `report_created = false` in local `evidence_summary.json`; it never creates placeholder benchmark data.
 - `.zeenet/reports/Graphify.json` is absent because the contract permits creating it only after real GF-01..GF-05 tests pass. Consequently no `facts.graph_sha256` receipt exists for `P1-02`..`P1-04`, and those rows remain pending in [`plan-status.json`](plan-status.json) without receipts.
-- **D7 remains a hard gate before product code** (including `P1-05` and later implementation). GF-01..GF-04 local evidence prepares the gate but does not satisfy GF-05 or authorize product code.
+- **Formal D7 remains a hard gate for formal closure/production** (including `P1-05` and later implementation). At this evaluation GF-01..GF-04 local evidence prepared the gate but did not satisfy GF-05 or authorize product code; the owner's later 2026-12-20 local-comparison/token exception allowed bounded local implementation/acceptance of P1-05..P1-13 without granting formal D7 or GF-05 (G-03).
 
 ## Verification commands
 

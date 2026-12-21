@@ -1,78 +1,64 @@
 # ZeeNet V5 — Phase Handoff
 
-Prepared 2026-12-21 UTC against baseline `39616605d60d76cab1e964d52e3c0910ed27fad4`.
+Prepared 2026-12-21 UTC in the P2-03/P2-04 verification round against base `1286d67dde211da119c0cdeb3a4a99bef79959cb` plus the tested P2 changes. P2-03 and P2-04 are recorded as accepted in the ledger for their tested local scope; final pre-publication gate revalidation and watcher publication are the remaining steps.
 
-This is the working handoff between the OpenCode verification/memory session and Codex (sole product-code author) or the next OpenCode session. It is not a status ledger: read [`plan-status.json`](07-plan/plan-status.json) as the sole authority for rows, counts, receipts, and percentages.
+This is the working handoff between verification sessions and the product author/reviewer. It is not a status ledger: read [`plan-status.json`](07-plan/plan-status.json) as the sole authority for rows, counts, receipts, and percentages.
 
 ## State at handoff
 
-- **Repository:** `main` at `39616605d60d76cab1e964d52e3c0910ed27fad4`, equal to `origin/main`, tracked worktree clean before this docs-only memory update. `3961660` is the current baseline; `27c8018` is the historical baseline before the authentication changes landed.
-- **Phase:** P2 active. P2-01 and P2-02 are accepted. **P2-03 is `pending` with `receipt: null`** and **P2-04 is `pending` with `receipt: null`**; all P3 rows are pending. No phase-end protocol has been run for P2.
-- **Lease:** the previous lease was released at base `3961660`; this memory update is published through the official watcher by an authorized lease holder, and the lease is released again after publication. Confirm `python -B tools/zn_lease.py status` before any write.
-- **Services:** live stack healthy at `127.0.0.1:8282`, isolated test stack healthy at `127.0.0.1:18080`; both `/api/v1/ready` report PostgreSQL and Redis ready and `/api/v1/version` reported revision `3961660` before this docs-only update. Live/test are separate Compose projects. Publishing docs does not restart or redeploy either service.
-- **Owner-facing report:** must be Persian and follow the real-execution report format; never claim tests not run. Full read-only matrix of decisions vs implementation is in [project memory](PROJECT_MEMORY.md).
+- **Repository:** verification base `HEAD` = `origin/main` = `1286d67dde211da119c0cdeb3a4a99bef79959cb`. The accepted P2-03/P2-04 tree is still uncommitted at this snapshot; it is published only via `python -B tools/zn_ops.py watch --once` after final revalidation. Re-check `git status -sb`, `git rev-parse HEAD origin/main`, and `.zeenet/local/watch/last.json`.
+- **Lease:** active `lease_id=73a1c591-38fe-4be7-896c-4532f1f9864d`, owner `starqom`, expiry `2026-12-21T16:08:01.723701Z`, base SHA `1286d67dde211da119c0cdeb3a4a99bef79959cb`; re-check with `python -B tools/zn_lease.py status`; release only after verified publication.
+- **Phase:** P2 active. P2-01 through P2-04 are accepted (P2-03/P2-04 accepted 2026-12-21 with receipts in the ledger). P2-05..P2-10 are pending; all P3 rows are pending; no P2 phase-end protocol has been run; P3 requires an explicit owner command and P4 a new command.
+- **Ledger snapshot (accepted snapshot):** 118 total / 21 accepted / 97 pending / 17.8%; P0 7/18, P1 10/14, P2 4/10, P3 0/9. Ledger updated at `2026-12-21T14:54:55Z`; `next_action` = `P2-05..P2-10 pending; await owner direction. Formal D7 and VPS remain open.` Dashboard regenerated from it at `2026-12-21T14:55:04Z`: 12 phases, 118 tasks, 21 accepted, 97 pending, 17.80%, current task P2-05, 7 blockers.
+- **Services:** Docker Desktop was restarted this round; live stack healthy on `127.0.0.1:8282`, isolated test stack healthy on `127.0.0.1:18080`, separate Compose projects. Both `/api/v1/ready` report PostgreSQL and Redis ready; both `/api/v1/version` still report `39616605d60d76cab1e964d52e3c0910ed27fad4` because the running images predate the accepted changes and were not rebuilt/redeployed. Outbox `worker`/`scheduler` profile containers were not started.
+- **Owner-facing report:** must be Persian and follow the real-execution report format; never claim tests, reviews, or publication not run. Full decision-vs-implementation matrix is in [project memory](PROJECT_MEMORY.md).
 
 ## What was verified in this round
 
-| Check / role | Real result at `3961660` | Evidence |
+| Check / role | Real result on base `1286d67` plus P2 working tree | Evidence |
 |---|---|---|
-| `zn-backend` / `zn-database`: `check.py backend` | exit 0, `OK (22 tests, 281 assertions)`, about 25.8s; `same_head=true`, `tracked_clean=true`; rerun by `zn-database` | `.zeenet/local/opencode/runs/backend-1797853452231334700.json` (latest; also `11:29`, `07:00`, `06:56` runs) |
-| `zn-qa`: `check.py browser` | exit 0; PASS guest/responsive/password form, invalid login rejected, no session; script covers nine widths 320–1440, password toggle, no challenge/code after failure, network error, `/api/v1/session` 401 | `.zeenet/local/opencode/runs/browser-1797852557489979500.json`; screenshots `.zeenet/local/ui/login-*.png` |
-| `zn-architect` / `zn-devops`: `check.py contracts` | exit 0; 15 Laravel operations match OpenAPI; OpenAPI 3.1 structure/component refs pass; `sms.result.v1` fixture and negative/missing-field checks pass | `.zeenet/local/opencode/runs/contracts-1797853420447634300.json` (latest) |
-| `zn-frontend`: `check.py frontend` | exit 0; TypeScript build, empty error output | `.zeenet/local/opencode/runs/frontend-1797852757020912200.json` |
-| `zn-reviewer`: `check.py lint` + read-only route review | lint exit 0; static PASS for `GET /api/v1/accounts/{account}` and its negative tests, limited to that route; reviewer did **not** run PHPUnit | `.zeenet/local/opencode/runs/lint-1797852766956293700.json` |
-| `zn-frontend-qa`: `check.py template` | exit 0; `local_pngs_verified=true`, `metadata_verified=true`, `web_digest=ba1b1122…`; integrity check, not independent UI acceptance | `.zeenet/local/opencode/runs/template-1797852742937791200.json` |
-| `zn-police`: `check.py police` | exit 0; `scan=PASS mode=all files=429 findings=0` (before this docs-only change; re-scan required before publish) | `.zeenet/local/opencode/runs/police-1797852550293877800.json` |
-| `zn-governance` / `zn-efficiency`: `check.py diff` | exit 0, empty output, clean tracked tree; efficiency could not read local files due permission, so no savings estimate is claimed | `.zeenet/local/opencode/runs/diff-1797852894120975000.json` |
-| `zn-analyst` | Static extraction of 3 supported claims and 3 gaps (shell blocked; no tests run) | Report in this session |
-| `zn-product-manager` | Static decision-to-product matrix; shell/desktop superprompt blocked; no tests run | Matrix summarized in [project memory](PROJECT_MEMORY.md) |
-| `zn-prompt` | Drafted P2-04 execution brief from repository files; desktop superprompt unread due permission; no code or tests | Brief below |
-| Runtime readiness | live/test `/api/v1/ready` ready, `/api/v1/health` ok, `/api/v1/version` revision `3961660`; containers healthy | Read-only local HTTP checks |
+| Pre-acceptance gate batch A | All eight official gates exit 0; `same_head=true`, `tracked_clean=false` | Runs listed below in `.zeenet/local/opencode/runs/` |
+| `check.py lint` | `2026-12-21T14:44:02Z`, exit 0 | `lint-1797864250552291400.json` |
+| `check.py frontend` | `2026-12-21T14:44:10Z`, exit 0 | `frontend-1797864257342605400.json` |
+| `check.py backend` | launch `14:44:02Z`, run `2026-12-21T14:44:17Z`, exit 0, `OK (42 tests, 658 assertions)` | `backend-1797864338571873400.json` |
+| `check.py browser` | `2026-12-21T14:45:38Z`, exit 0, synthetic PASS at nine guest widths 320–1440 plus admin 1280 and customer 390; no real owner login/SMS | `browser-1797864476870947300.json`; screenshots `.zeenet/local/ui/` |
+| `check.py contracts` | `2026-12-21T14:47:57Z`, exit 0; 16 Laravel operations match OpenAPI 3.1; `sms.result.v1` fixture/negatives/missing-field PASS | `contracts-1797864484143920900.json` |
+| `check.py template` | `2026-12-21T14:48:04Z`, exit 0; `local_pngs_verified=true`, `metadata_verified=true`, `web_digest=ba1b11224292ad4d65ec6a473d5bedcc3231fc22b3018a4cecdda5a0d06d7f4e` | `template-1797864484736658400.json` |
+| `check.py police` | `2026-12-21T14:48:04Z`, exit 0, `scan=PASS mode=all files=455 findings=0` | `police-1797864486313609400.json` |
+| `check.py diff` | `2026-12-21T14:48:06Z`, exit 0 | `diff-1797864486655151000.json` |
+| Targeted suites | `PanelAccessTest` `OK (17 tests, 379 assertions)`; `OutboxQueueTest` `OK (12 tests, 164 assertions)`; `ModuleBoundaryTest` `OK (2 tests, 46 assertions)` | Isolated test container runs during this round |
+| Independent reviews/PASS | `zn-reviewer` code review PASS (`ses_d67375f3fffeKFEaKojAmTAe36`, read-only static+lint); `zn-database` static PASS (`ses_d67055aa7ffdGaXVHcBPsdkaLW`); `zn-devops` static PASS with commander-verified runtime facts (`ses_d67055aa6ffeF7FxzPypdNlhdE`); `zn-product-manager` PASS (`ses_d66f0e7ffffedK3aGdEQddcJxG`); `zn-governance` PASS after doc fixes (`ses_d66f0e801ffecUybJFBTd1SAly`) | Ledger receipts and `compliance_note`; the five listed reviewer roles executed no tests/gates except `zn-reviewer` lint; `zn-architect`/`zn-qa`/`zn-frontend-qa` ran contracts/browser/template independently at 13:22–13:29Z |
+| Accepted-state ledger/dashboard | 118 total / 21 accepted / 97 pending / 17.8%; P2 4 accepted / 6 pending; dashboard 17.80%, current P2-05 | `docs/07-plan/plan-status.json`; `.zeenet/local/dashboard/index.html` |
 
-**Not run / not verified:** real owner login, real QmSms credit call or SMS delivery, fresh-volume migration from scratch, authenticated browser flows (support banner/cache/tab isolation), performance/resource benchmarks, P2-04 transport tests, VPS/second-device/Phase B/D6/D7 external evidence, and P2 phase-end. The candidate document claims about the fresh volume/UI QA-Police review are document claims, not independently reproduced here. The check wrapper stores only the summary tail in its run JSON; per-test logs are not retained there.
+**Not run / not verified:** real owner login, real QmSms credit lookup or SMS delivery, live provider calls, fresh-volume migration from scratch (migrations 000005–000008 applied to existing test DB only), Redis container-stop drill, SIGKILL worker drill, worker/scheduler container start in dev/live, Horizon/`ext-pcntl` supervisor (G-19 open), browser smoke OTP verify UI/first-run setup/settings PUT/support-expiry UI, independent visual inspection of screenshots, performance/resource benchmarks, VPS/staging/second-device/Phase B/D6/D7/GF-05 external evidence, P2 phase-end, P3/P4 work.
 
 ## Continuation point
 
-### 1. P2-03 — close evidence gaps before any acceptance receipt
+### 1. Final pre-publication revalidation (next step)
 
-P2-03 remains pending. Code exists at `3961660` and the local suite passes, but closure requires:
+1. Keep the accepted/ledger/docs tree frozen; no tracked edits after this point.
+2. Run the eight official gates serially on this exact tree (`lint`, `frontend`, `backend`, `browser`, `contracts`, `template`, `police`, `diff`; never overlap `backend` and `browser`), then `python -B tools/zn_ops.py scan --all`, `python -B tools/zn_ops.py dashboard`, and `python -B tools/zn_lease.py guard`. Record exact run filenames, UTC times, counts, and a deterministic working-tree digest under `.zeenet/local/`. If any gate fails, do not publish; fix/review/re-run affected gates and record the real outcome.
+3. Batch A is pre-acceptance evidence from `14:44–14:48Z`; some doc edits followed it, so only the fresh accepted-tree run counts as final evidence before publication.
 
-1. Add missing negative/security tests required by [ADR-0004](02-architecture/adr-0004-local-account-boundaries.md): cache isolation and cross-account tab switching; cover any other claimed session/revocation/concurrency scenario the evidence document lists. Keep existing direct-route, other-account, revocation, expiry, CSRF, logout, and setup tests passing.
-2. Fix the review document's "MFA" claim: current tests re-confirm password for settings, not an independent second factor. Either correct the wording or implement/test a genuine independent factor if one is claimed. Also pin the reviewed revision and record actual counts.
-3. Re-run the affected gates on the final candidate revision (PHPUnit, browser, contracts, police scan, lint/frontend as applicable) and obtain independent QA/Police/security review on that exact revision. A static review or author's local run alone is not acceptance.
-4. Only then let an authorized writer update the ledger `receipt`/status per schema and regenerate the dashboard. Until then, keep `status: pending`, `receipt: null`, with a short factual `compliance_note` if the authorized writer records the gaps; do not change counts or claim phase progress.
-5. Real owner login/first SMS delivery stays a separate, owner-performed live verification; never ask for or print secrets/OTP/phone data.
+### 2. Publication and lease release
 
-### 2. P2-04 — proposed bounded execution brief (not started; pending)
+- Publish only with `python -B tools/zn_ops.py watch --once` while the lease is valid.
+- Verify `git rev-parse HEAD origin/main`, `.zeenet/local/watch/last.json` (`status: published`, `push: verified`, `scan: PASS`), and clean `git status`.
+- Release the lease with `python -B tools/zn_lease.py release` only after verified publication.
+- If publication fails, retain the lease, report the failure honestly, and do not claim publication. Publication is not deployment.
 
-Current facts (`zn-devops`/`zn-database`): `composer.json` has only Laravel framework + `pdo_pgsql` + `redis` (no Horizon, no `ext-pcntl`/`ext-posix`); `config/queue.php` and `config/horizon.php` do not exist; no worker/scheduler/horizon Compose service; `infra/panel.sh` only migrates and checks readiness; no outbox/inbox/lease tables exist; Redis currently holds session/cache only; OTP delivery uses `DB::afterCommit` with no durable outbox. `sms.result.v1` JSON schema exists and is validated by `check.py contracts`. This does not prove async readiness.
+### 3. Later phases and deferred gates
 
-Suggested target files (new work, subject to author/architect confirmation of module edges and composer/Compose changes):
-- `app/Modules/Infrastructure/Contracts/{Outbox,Inbox,Lease}.php` (or an approved placement consistent with `docs/02-architecture/module-boundaries.md` and module boundary tests)
-- `app/Modules/Infrastructure/{PostgresOutbox,RedisWakeup}.php` and `app/Modules/Infrastructure/Migrations/2026_12_21_000010_create_transport.php`
-- `config/queue.php`, worker/scheduler services in `infra/compose.panel.yaml` (and a decision/record on Horizon vs a queue driver, since architecture names Horizon), plus scheduler/worker startup hooks
-- `tools/verify_p2_04.py`, `tests/Feature/OutboxTransportTest.php`, `tests/Feature/TransportFailureTest.php`
-- updates to `tests/Feature/ModuleBoundaryTest.php` and `docs/02-architecture/module-boundaries.md`
-
-Acceptance criteria to prove with real tests, not documents:
-- **Contract:** versioned JSON messages matching `sms.result.v1` (schema version 1, `id`, `account_id`, `correlation_id`, timestamps, payload `occurrence_id/attempt_id/idempotency_key/fence/outcome`); reject/quarantine unknown versions/extra fields; no PHP serialization; Redis wakeups carry IDs only and never message bodies or secrets.
-- **Durability/idempotency:** one accepted event produces one outbox row; rollback produces zero; unique `(account_id, event_id)` and unique `(account_id, occurrence_id, effect_key)`; duplicate delivery yields one inbox row and one effect; attempt persisted before provider call; only unexpired lease/fence owner may complete; stale fence commits zero rows; `UNKNOWN` never auto-resends.
-- **Positive:** commit → outbox row; two workers → one provider call/one effect; priority then FIFO; recovery after worker kill between claim/call/commit.
-- **Negative:** wrong account, stale fence, mismatched correlation/attempt, duplicate event, unsupported version/extra field, direct cross-module access, secret/PII in Redis or logs all rejected with zero effects.
-- **Outage/recovery:** real Redis stop keeps queue rows in PostgreSQL and resumes after restart; PostgreSQL outage preserves attempts/leases; expired lease can be claimed with a higher fence; backpressure/cap returns a clear error with no half-written rows.
-- **Stop conditions:** schema/superprompt mismatch, unresolved Horizon decision, any failing baseline test, duplicate/missing effect, double execution, boundary breach, or payload/secret in Redis. **Rollback:** stop new workers/scheduler, revert code/queue config to prior commit, preserve volumes/data, drop only new tables after drain/backup and never `docker compose down -v`.
-
-### 3. Later phases
-
-- P2-05 through P2-10 remain pending; P3-01 through P3-09 remain pending and require an explicit owner command before starting. P3 work must follow ADR-0004 and the matrix in [project memory](PROJECT_MEMORY.md): registration/recovery, mandatory identity incl. bank-card number with masking, admin grants, controlled support UI, contacts/shared profile/custom fields, file import/recipients, single wallet balance with seven-day gift expiry. No P4 work without a new owner command.
+- P2-05 through P2-10 remain pending; P3-01 through P3-09 remain pending and require an explicit owner command before starting. P4 and later phases require a new explicit owner command.
+- G-19 (Horizon/`ext-pcntl`) remains open; adopting Horizon needs approved dependency/lock change, rebuilt image with `ext-pcntl`/verified `ext-posix`, `config/horizon.php`, Horizon service, and outage/shutdown tests.
+- External deferred gates remain un-simulated: VPS/staging/restore/rollback, second-device/member evidence, Phase B GitHub protection, D6 commercial/provider contracts, D7/GF-05.
+- Owner-dependent: real provider/setup settings entered through the product UI; live owner login and first real SMS verification; explicit P3 command; commercial/finance decisions.
 
 ## Open items, blockers, and owner decisions
 
-- **P2-03:** pending acceptance; missing cache/tab tests and honest MFA wording; needs independent review + verified evidence. Not blocked on external VPS.
-- **P2-04:** unimplemented; local work can proceed once author/architect chooses and records queue/Horizon approach and module edge; no real SMS during tests.
-- **Owner-dependent:** explicit command for P3; real provider/setup settings and live login/SMS verification performed by the owner through the product UI; commercial/finance decisions remain P5/owner. Do not request secrets in chat.
-- **Deferred external gates:** VPS/staging/restore/rollback, second-device/member and Phase B protection, D6 commercial contracts, D7/GF-05/human handoff, real provider capability mapping (G-06). These are not simulated.
-- **Stale docs to reconcile at the proper checkpoint:** `docs/00-governance/authority-and-change-control.md` still has 8/110 and 13-pending-P1 text; historical P1 UI digest `264d3373…` must not be reused for the new login UI; `p2-access-review.md` needs candidate revision and claim corrections.
+- **P2-03 (accepted 2026-12-21, local synthetic scope):** acceptance is recorded with receipt; real owner login/SMS are NOT RUN; password re-confirmation is not MFA; non-blocking observations are in [p2-access-review.md](07-plan/p2-access-review.md).
+- **P2-04 (accepted 2026-12-21, local PostgreSQL transport scope):** acceptance is recorded with receipt; Horizon/`ext-pcntl` absent (G-19); Redis outage test is real closed-port connection failure (not container stop); crash test is expired-lease recovery (not SIGKILL); worker/scheduler containers not started; non-blocking observations (a)–(k) are in [p2-04-outbox-review.md](07-plan/p2-04-outbox-review.md).
+- **Stale documentation watch:** historical `p0-*` reports keep their dated snapshots; G-16/G-19 and P2 review docs were reconciled in this round. `docs/07-plan/p1-ui-review.md` digest `264d3373…` must not be reused for the new login UI. P2-02 receipt's older "PHPUnit 11 tests 67 assertions" is historical text only. Compose tag `zeenet/php-fpm:8.5.14-p0.4` and release-lock `8.5.14-p0.11` are distinct artifacts.
 
 ## Reproduction commands
 
@@ -92,4 +78,4 @@ python -B tools/zn_ops.py scan --all
 python -B tools/zn_ops.py dashboard
 ```
 
-Publication goes through `python -B tools/zn_ops.py watch --once` only while holding the valid writer lease; after publication verify local HEAD, `origin/main`, `.zeenet/local/watch/last.json`, and release the lease. This memory update changes documentation only; no product code, plan-status row, or dashboard was changed by it.
+Publication goes through `python -B tools/zn_ops.py watch --once` only while holding the valid writer lease; after publication verify local `HEAD`, `origin/main`, `.zeenet/local/watch/last.json`, and release the lease. Never manually commit or push.

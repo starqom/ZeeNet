@@ -6,11 +6,11 @@
   "snapshot_date": "2026-12-21",
   "active_phase": "P2",
   "total": 118,
-  "pending": 99,
+  "pending": 97,
   "working": 0,
   "blocked": 0,
-  "accepted": 19,
-  "accepted_percent": 16.1,
+  "accepted": 21,
+  "accepted_percent": 17.8,
   "completion_basis": "accepted rows only; machine gate is authoritative",
   "repository_visibility": {
     "current": "public",
@@ -765,8 +765,8 @@
       "title": "Shared panel foundation and all menus",
       "objective": "Base customer and admin panel pages, role-based menus, and real examples of fields, tables, filters, and details modal.",
       "row_count": 10,
-      "accepted": 2,
-      "pending": 8,
+      "accepted": 4,
+      "pending": 6,
       "rows": [
         {
           "id": "P2-01",
@@ -831,19 +831,77 @@
           "id": "P2-03",
           "role": "zn-backend",
           "task": "Implement authentication, account scope control, and deny-by-default authorization at operation, row, and field level.",
-          "status": "pending",
+          "status": "accepted",
           "evidence_required": "Positive/negative tests for direct routes and other-account data. No sample template auth/permission bypass.",
-          "receipt": null,
-          "compliance_note": null
+          "receipt": {
+            "date": "2026-12-21",
+            "verdict": "accepted",
+            "basis": "Independent local code review PASS plus independent static database/devops, product and governance reviews PASS and pre-acceptance official gates on base 1286d67 with P2-03/P2-04 changes; real owner login/SMS and deployment NOT RUN",
+            "evidence": [
+              "docs/07-plan/p2-access-review.md",
+              "docs/07-plan/p2-04-outbox-review.md",
+              "tests/Feature/PanelAccessTest.php",
+              "tests/Feature/LoginRaceTest.php",
+              "tests/Feature/OwnerSetupTest.php",
+              "tools/panel_smoke.mjs"
+            ],
+            "review": {
+              "independent": true,
+              "rounds": 3,
+              "initial_verdict": "HOLD",
+              "final_verdict": "PASS",
+              "defects": [
+                "Password re-confirmation narrative and MFA boundary clarified; disabled-account/principal-before-OTP and three-issuance window tests added",
+                "Documentation/evidence pointers, Horizon precision, P2/P3 support boundary, and P0-17-time seed qualifier corrected after independent reviews"
+              ],
+              "checks": [
+                "Pre-acceptance backend gate exit 0: OK (42 tests, 658 assertions), run backend-1797864338571873400.json",
+                "Browser smoke exit 0 with synthetic sessions at nine guest widths plus admin 1280 and customer 390; no real owner login or SMS",
+                "Contracts 16 operations match OpenAPI 3.1; sms.result.v1 fixture/negatives PASS; frontend, lint, template, police (455/0), diff exit 0",
+                "Independent reviewers: zn-reviewer PASS (static + lint), zn-database static PASS, zn-devops PASS with commander-verified runtime facts, zn-product-manager PASS, zn-governance PASS"
+              ]
+            }
+          },
+          "compliance_note": "[2026-12-21T14:54:55Z UTC] P2-03 | پذیرش ردیف پس از گیت‌های رسمی و بازبینی‌های مستقل (pending ← accepted) | pending ← accepted | دلیل: پیاده‌سازی احراز هویت و کنترل دسترسی روی پایه 1286d67 با آزمون‌های واقعی PostgreSQL/Redis، مرورگر سنتتیک و قراردادها تأیید شد؛ هشت گیت رسمی پیش از پذیرش روی کاندید کاری با کد و آزمون ثابت (برخی اصلاحات مستندات پس از آن اعمال شد) با کد خروج ۰ اجرا شد (lint 14:44:02Z، frontend 14:44:10Z، backend 14:44:17Z با 42 آزمون و 658 ادعا، browser 14:45:38Z، contracts 14:47:57Z با ۱۶ عملیات، template 14:48:04Z با digest ba1b1122، police 14:48:04Z با 455 فایل و ۰ یافته، diff 14:48:06Z) و بازاعتبارسنجی نهایی درخت پذیرش‌شده پیش از انتشار اجرا می‌شود. | اثر: ورود فقط با موبایل ایرانی نرمال‌شده و رمز عبور، بررسی حساب و رمز پیش از هر OTP/SMS، توکن QmSms فقط در UI و رمزنگاری‌شده، سقف سه صدور در ۱۵ دقیقه و سه خطا در بازصدور، انقضای دو دقیقه، مصرف اتمیک، چرخش نشست و CSRF، اعمال Origin و CSRF، جداسازی حساب و تب و کش، کنترل‌های پشتیبانی با ممیزی و endpoint صف فقط برای ادمین پوشش داده شد؛ بازتأیید رمز برای تنظیمات MFA مستقل نیست و زمینه پشتیبانی P2-03 بخشی از P3-04 یا P3-05 نیست. | اصلاح: رفع ایرادهای مستقل کد و حاکمیت و محصول شامل شفاف‌سازی مرز P2 و P3، روایت MFA، قید زمان P0-17 برای نبود seed و نصب، دقت Horizon در composer.lock، تمایز OTP از موتور پیامک کمپین، حذف ارجاع‌های نادرست به شواهد نهایی و افزودن آزمون‌های حساب و اصلی غیرفعال و سقف سه صدور. | آزمون: backend با نتیجه OK (42 tests, 658 assertions) در backend-1797864338571873400.json؛ browser سنتتیک PASS در ۹ عرض مهمان ۳۲۰ تا ۱۴۴۰ و ادمین ۱۲۸۰ و مشتری ۳۹۰؛ contracts با ۱۶ عملیات OpenAPI؛ خروجی targeted PanelAccessTest پیش‌تر OK (17 tests, 379 assertions) گزارش شد؛ فایل‌های اجرای گیت‌ها در .zeenet/local/opencode/runs/ ثبت‌اند. | بازبین: zn-reviewer بازبینی مستقل کد PASS (ses_d67375f3fffeKFEaKojAmTAe36، فقط static و lint)، zn-database PASS ایستا (ses_d67055aa7ffdGaXVHcBPsdkaLW)، zn-devops PASS با شواهد تأییدشده commander (ses_d67055aa6ffeF7FxzPypdNlhdE)، zn-product-manager PASS (ses_d66f0e7ffffedK3aGdEQddcJxG)، zn-governance PASS (ses_d66f0e801ffecUybJFBTd1SAly)؛ سایر نقش‌ها عمدتاً به‌دلیل محدودیت sandbox گیت اجرا نکردند و شواهد ایستا ثبت کردند؛ zn-architect گیت contracts، zn-qa گیت browser و zn-frontend-qa گیت template را جداگانه در 13:22 تا 13:29Z روی همان پایه اجرا کردند. | باقی‌مانده: ورود واقعی مالک، جست‌وجوی اعتبار QmSms و تحویل واقعی پیامک (NOT RUN)؛ MFA واقعی TOTP/WebAuthn پیاده‌سازی نشده؛ مهاجرت از والیوم خالی و VPS و staging و second-device و D6 و D7 و GF-05 خارج از دامنه (NOT RUN یا BLOCKED)؛ P3 و P4 بدون دستور مالک ممنوع."
         },
         {
           "id": "P2-04",
           "role": "zn-backend",
           "task": "Build durable PostgreSQL outbox/inbox, Redis/Horizon support, separate worker and scheduler, lease, and backpressure.",
-          "status": "pending",
+          "status": "accepted",
           "evidence_required": "Redis/worker outage tests, outbox job recovery, zero duplicate effects, lock/timeout and priority tests; engine contract without PHP serialization.",
-          "receipt": null,
-          "compliance_note": null
+          "receipt": {
+            "date": "2026-12-21",
+            "verdict": "accepted",
+            "basis": "Independent local code review PASS plus independent static database/devops reviews (devops with commander-verified runtime facts), product and governance reviews PASS and pre-acceptance official gates on base 1286d67 with P2-03/P2-04 changes; Horizon/ext-pcntl gap and runtime drills remain NOT RUN/OPEN",
+            "evidence": [
+              "docs/07-plan/p2-04-outbox-review.md",
+              "docs/04-sms-engine/result-v1.schema.json",
+              "app/Modules/SmsEngine/Outbox.php",
+              "app/Modules/SmsEngine/Inbox.php",
+              "tests/Feature/OutboxQueueTest.php",
+              "infra/compose.panel.yaml"
+            ],
+            "review": {
+              "independent": true,
+              "rounds": 3,
+              "initial_verdict": "HOLD",
+              "final_verdict": "PASS",
+              "defects": [
+                "Added migration 000008 durable event columns and worker verification against the claimed outbox row before inbox dedupe",
+                "Documented coordinated rollback including panel/compose files, missing healthchecks, scheduler Redis nuance, empty otp_defaults edge case, and non-blocking DB/DevOps findings",
+                "Corrected evidence/gate pointers after governance review; clarified Compose p0.4 tag versus release-lock p0.11 and composer.lock Horizon conflict wording"
+              ],
+              "checks": [
+                "Pre-acceptance backend gate exit 0: OK (42 tests, 658 assertions), run backend-1797864338571873400.json",
+                "OutboxQueueTest targeted output previously reported OK (12 tests, 164 assertions); two-client PostgreSQL concurrency, closed-port Redis failure, expired lease and scheduler recovery covered",
+                "Contracts 16 operations match OpenAPI 3.1; sms.result.v1 fixture/negatives PASS; template, frontend, lint, police (455/0), diff exit 0",
+                "Independent reviewers: zn-reviewer PASS (static + lint), zn-database static PASS, zn-devops PASS with commander-verified runtime facts, zn-product-manager PASS, zn-governance PASS",
+                "Not claimed: Horizon/ext-pcntl (G-19 open), SIGKILL/container-stop drill, worker/scheduler container start, fresh-volume migration, real SMS/deployment"
+              ]
+            }
+          },
+          "compliance_note": "[2026-12-21T14:54:55Z UTC] P2-04 | پذیرش ردیف پس از گیت‌های رسمی و بازبینی‌های مستقل (pending ← accepted) | pending ← accepted | دلیل: انتقال پایدار PostgreSQL outbox و inbox و lease و fence با بیدارسازی فقط‌شناسه‌ای Redis، worker و scheduler جدا، اولویت و رزرو فوری، تلاش و تأخیر و سقف، قرنطینه، UNKNOWN ترمینال و sms.result.v1 بدون سریال‌سازی PHP روی پایه 1286d67 پیاده و آزمون شد؛ هشت گیت رسمی پیش از پذیرش روی کاندید کاری با کد و آزمون ثابت (برخی اصلاحات مستندات پس از آن اعمال شد) با کد خروج ۰ اجرا شد (lint 14:44:02Z، frontend 14:44:10Z، backend 14:44:17Z با 42 آزمون و 658 ادعا، browser 14:45:38Z، contracts 14:47:57Z با ۱۶ عملیات، template 14:48:04Z با digest ba1b1122، police 14:48:04Z با 455 فایل و ۰ یافته، diff 14:48:06Z) و بازاعتبارسنجی نهایی درخت پذیرش‌شده پیش از انتشار اجرا می‌شود. | اثر: ردیف outbox تنها منبع حقیقت است؛ Redis فقط شناسه رویداد را نگه می‌دارد و قطع آن داده را از دست نمی‌دهد؛ UNKNOWN ترمینال است و هرگز خودکار ارسال نمی‌شود؛ payload نامعتبر یا نامطابق قرنطینه می‌شود؛ زمان‌ها از clock_timestamp پایگاه داده می‌آیند؛ endpoint صف فقط ادمین و بدون payload است؛ Horizon و ext-pcntl مطابق G-19 نصب نیست و مسیر بومی مطابق دستور مالک در 2026-12-21 پذیرفته شد. | اصلاح: مهاجرت 000008 و ستون‌های پایدار، تأیید ردیف پایدار پیش از inbox، پورت‌های Contracts، rollback هماهنگ شامل panel و compose، ثبت نبود healthcheck، nuance وابستگی Redis در scheduler، نکات غیرمسدودکننده (a) تا (k) در مستند P2-04 و توضیح تمایز تصویر Compose با برچسب p0.4 از نسخه lock انتشار p0.11. | آزمون: backend با نتیجه OK (42 tests, 658 assertions) در backend-1797864338571873400.json؛ خروجی OutboxQueueTest پیش‌تر OK (12 tests, 164 assertions) گزارش شد؛ contracts شامل sms.result.v1 و ۱۶ عملیات؛ police با 455 فایل و ۰ یافته؛ آزمون هم‌زمانی دو کلاینت واقعی PostgreSQL، شکست اتصال واقعی به پورت بسته Redis (نه توقف کانتینر)، lease منقضی و بازیابی scheduler؛ SIGKILL و توقف واقعی کانتینر، شروع کانتینرهای worker و scheduler و مهاجرت از والیوم خالی اجرا نشد (NOT RUN). | بازبین: zn-reviewer بازبینی مستقل کد PASS (ses_d67375f3fffeKFEaKojAmTAe36)، zn-database PASS ایستا (ses_d67055aa7ffdGaXVHcBPsdkaLW)، zn-devops PASS ایستا با شواهد تأییدشده commander (ses_d67055aa6ffeF7FxzPypdNlhdE)، zn-product-manager PASS (ses_d66f0e7ffffedK3aGdEQddcJxG)، zn-governance PASS (ses_d66f0e801ffecUybJFBTd1SAly)؛ سایر نقش‌ها عمدتاً به‌دلیل sandbox گیت اجرا نکردند؛ zn-architect گیت contracts، zn-qa گیت browser و zn-frontend-qa گیت template را جداگانه در 13:22 تا 13:29Z روی همان پایه اجرا کردند. | باقی‌مانده: Horizon و ext-pcntl واقعی (G-19، باز)، SIGKILL و توقف واقعی کانتینر و شروع کانتینرهای worker و scheduler (NOT RUN)، مهاجرت از والیوم خالی (NOT RUN)، مصرف‌کننده تجاری P3+ و SMS واقعی (NOT RUN)؛ P3 و P4 بدون دستور مالک ممنوع؛ VPS و staging و second-device و D6 و D7 و GF-05 باز."
         },
         {
           "id": "P2-05",
@@ -1742,7 +1800,7 @@
       "D6 and live provider access: commercial/provider contracts; required before commercial implementation or live use",
       "D7 Graphify: mandatory before product code (P1-05+); owner-approved `graphifyy 0.9.118` installed offline with real local GF-01..GF-04 evidence PASS and independent read-only review PASS at candidate revision e2178c88169d8ec98b98588920dfbcaa6240e5be; local comparison reviewed separately under the 2026-12-20 token exception, human handoff deferred; `.zeenet/reports/Graphify.json` and P1-02..P1-04 receipts absent"
     ],
-    "next_action": "P2-03 local authentication and access control. Formal D7 and VPS remain open.",
+    "next_action": "P2-05..P2-10 pending; await owner direction. Formal D7 and VPS remain open.",
     "owner_decision_note": "Owner approval of P0-LDG-01 for local development was recorded 2026-12-19; independent read-only review PASS was recorded 2026-12-19 at revision eee1def1b369412b40bb2e12db991f4146936220. Current phase and counts are tracked at the top level.",
     "blocker_gap": null,
     "closure_gap": "G-18",

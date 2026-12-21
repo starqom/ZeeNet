@@ -25,6 +25,7 @@ Route::prefix('v1')->middleware([EncryptCookies::class, StartSession::class, Pan
         Route::put('settings/otp', [OtpSettingsController::class, 'update']);
         Route::get('session', 'current');
         Route::post('logout', 'logout');
+        Route::get('admin/queue', 'queue');
         Route::get('accounts/{account}', 'account')->whereUuid('account');
         Route::post('accounts/{account}/support', 'open')->whereUuid('account');
         Route::delete('support', 'close');
