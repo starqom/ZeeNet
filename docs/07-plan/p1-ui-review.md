@@ -1,6 +1,6 @@
 # Local dashboard review — 2026-12-21
 
-Reviewed web_digest `264d3373a804281b778405539bed283c8b235dde30279aa8789066c20e5b4aea`. QA PASS and Police PASS independently for this local UI. This is a development capture taken on a modified checkout. It does not certify a fixed release or deployed system.
+Reviewed web_digest `264d3373a804281b778405539bed283c8b235dde30279aa8789066c20e5b4aea`. QA PASS and Police PASS independently for this local UI. This is a development capture taken on a modified checkout. It does not certify a fixed release or deployed system. The exact reviewed web tree is preserved at Git revision 0f67ba5726f80902064881ea3549c89b5628c365 and unchanged at 27c8018. In a separate clean checkout of that revision run `python -B tools/zn_template.py verify`. The digest is the file manifest checksum, distinct from the Git revision. Later login changes require their own review.
 
 ## Execution and source
 

@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "ZeeNet diagnostics",
-    "version": "1.0.0",
-    "description": "Only the implemented v1 diagnostic routes are covered. The dashboard is available exclusively in local and testing environments."
+    "title": "ZeeNet local panel",
+    "version": "1.1.0",
+    "description": "ZeeNet API. Use a same-origin cookie and the CSRF header for state changes. Login checks mobile and password, then requires a session-bound SMS code."
   },
   "paths": {
     "/api/v1/health": {
@@ -132,6 +132,930 @@
                 "schema": {
                   "$ref": "#/components/schemas/Unavailable"
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/csrf": {
+      "get": {
+        "operationId": "panelCsrf",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "csrf": {
+                      "type": "string"
+                    },
+                    "setup": {
+                      "type": "boolean"
+                    },
+                    "defaults": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "csrf",
+                    "setup",
+                    "defaults"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/session": {
+      "get": {
+        "operationId": "panelSession",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "actor_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "role": {
+                      "enum": [
+                        "customer",
+                        "admin"
+                      ]
+                    },
+                    "account_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid"
+                    },
+                    "support_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid"
+                    },
+                    "csrf": {
+                      "type": "string"
+                    },
+                    "diagnostics": {
+                      "type": "boolean"
+                    },
+                    "can_configure": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "actor_id",
+                    "role",
+                    "account_id",
+                    "support_id",
+                    "csrf",
+                    "diagnostics",
+                    "can_configure"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials or inactive session"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ]
+      }
+    },
+    "/api/v1/login": {
+      "post": {
+        "operationId": "panelLogin",
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "expires_in": {
+                      "type": "integer"
+                    },
+                    "resend_after": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "expires_in",
+                    "resend_after"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid credentials"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Provider did not confirm request"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mobile": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true,
+                    "maxLength": 72
+                  }
+                },
+                "required": [
+                  "mobile",
+                  "password"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/logout": {
+      "post": {
+        "operationId": "panelLogout",
+        "responses": {
+          "204": {
+            "description": "Logged out"
+          },
+          "401": {
+            "description": "Invalid credentials or inactive session"
+          },
+          "419": {
+            "description": "Expired CSRF or missing JSON Content-Type"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account}": {
+      "get": {
+        "operationId": "panelAccount",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "created_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials or inactive session"
+          },
+          "404": {
+            "description": "Resource unavailable in this scope"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Support-Id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Required during support access"
+          }
+        ]
+      }
+    },
+    "/api/v1/accounts/{account}/support": {
+      "post": {
+        "operationId": "openSupport",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "actor_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "role": {
+                      "enum": [
+                        "customer",
+                        "admin"
+                      ]
+                    },
+                    "account_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid"
+                    },
+                    "support_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid"
+                    },
+                    "csrf": {
+                      "type": "string"
+                    },
+                    "diagnostics": {
+                      "type": "boolean"
+                    },
+                    "can_configure": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "actor_id",
+                    "role",
+                    "account_id",
+                    "support_id",
+                    "csrf",
+                    "diagnostics",
+                    "can_configure"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials or inactive session"
+          },
+          "419": {
+            "description": "Expired CSRF or missing JSON Content-Type"
+          },
+          "404": {
+            "description": "Resource unavailable in this scope"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 160
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/support": {
+      "delete": {
+        "operationId": "closeSupport",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "actor_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "role": {
+                      "enum": [
+                        "customer",
+                        "admin"
+                      ]
+                    },
+                    "account_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid"
+                    },
+                    "support_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid"
+                    },
+                    "csrf": {
+                      "type": "string"
+                    },
+                    "diagnostics": {
+                      "type": "boolean"
+                    },
+                    "can_configure": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "actor_id",
+                    "role",
+                    "account_id",
+                    "support_id",
+                    "csrf",
+                    "diagnostics",
+                    "can_configure"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials or inactive session"
+          },
+          "419": {
+            "description": "Expired CSRF or missing JSON Content-Type"
+          },
+          "404": {
+            "description": "Resource unavailable in this scope"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Support-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Required during support access"
+          }
+        ]
+      }
+    },
+    "/api/v1/login/verify": {
+      "post": {
+        "operationId": "verifyLogin",
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "actor_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "role": {
+                      "enum": [
+                        "customer",
+                        "admin"
+                      ]
+                    },
+                    "account_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid"
+                    },
+                    "support_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid"
+                    },
+                    "csrf": {
+                      "type": "string"
+                    },
+                    "diagnostics": {
+                      "type": "boolean"
+                    },
+                    "can_configure": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "actor_id",
+                    "role",
+                    "account_id",
+                    "support_id",
+                    "csrf",
+                    "diagnostics",
+                    "can_configure"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid credentials"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 6,
+                    "maxLength": 6,
+                    "writeOnly": true
+                  }
+                },
+                "required": [
+                  "code"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/setup": {
+      "post": {
+        "operationId": "createOwner",
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not available"
+          },
+          "409": {
+            "description": "Already initialized"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Provider did not confirm request"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "string"
+                  },
+                  "variable": {
+                    "type": "string"
+                  },
+                  "pattern_id": {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9]+$"
+                      }
+                    ]
+                  },
+                  "format": {
+                    "enum": [
+                      "string",
+                      "object"
+                    ]
+                  },
+                  "token": {
+                    "type": "string",
+                    "writeOnly": true
+                  },
+                  "setup_key": {
+                    "type": "string",
+                    "writeOnly": true
+                  },
+                  "mobile": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true,
+                    "maxLength": 72
+                  },
+                  "password_confirmation": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true,
+                    "maxLength": 72
+                  }
+                },
+                "required": [
+                  "from",
+                  "variable",
+                  "pattern_id",
+                  "format",
+                  "token",
+                  "setup_key",
+                  "mobile",
+                  "password",
+                  "password_confirmation"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/otp": {
+      "get": {
+        "operationId": "readOtpSettings",
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "from": {
+                      "type": "string"
+                    },
+                    "variable": {
+                      "type": "string"
+                    },
+                    "pattern_id": {
+                      "oneOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^[0-9]+$"
+                        }
+                      ]
+                    },
+                    "format": {
+                      "enum": [
+                        "string",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "variable",
+                    "pattern_id",
+                    "format"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid credentials"
+          },
+          "403": {
+            "description": "Access denied"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateOtpSettings",
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "from": {
+                      "type": "string"
+                    },
+                    "variable": {
+                      "type": "string"
+                    },
+                    "pattern_id": {
+                      "oneOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^[0-9]+$"
+                        }
+                      ]
+                    },
+                    "format": {
+                      "enum": [
+                        "string",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "variable",
+                    "pattern_id",
+                    "format"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid credentials"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Provider did not confirm request"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "string"
+                  },
+                  "variable": {
+                    "type": "string"
+                  },
+                  "pattern_id": {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9]+$"
+                      }
+                    ]
+                  },
+                  "format": {
+                    "enum": [
+                      "string",
+                      "object"
+                    ]
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true,
+                    "maxLength": 72
+                  },
+                  "token": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "writeOnly": true
+                  }
+                },
+                "required": [
+                  "from",
+                  "variable",
+                  "pattern_id",
+                  "format",
+                  "password"
+                ]
               }
             }
           }
@@ -326,6 +1250,14 @@
             "type": "string"
           }
         }
+      }
+    },
+    "securitySchemes": {
+      "panelSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "zeenet_production_session",
+        "description": "Encrypted HttpOnly session. Local and isolated test profiles use their own cookie names."
       }
     }
   }

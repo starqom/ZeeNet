@@ -1,0 +1,13 @@
+services:
+  app:
+    environment:
+      ZN_SETUP_FILE: /run/secrets/setup_key
+      ZN_DEFAULTS_FILE: /run/secrets/otp_defaults
+    secrets:
+      - setup_key
+      - otp_defaults
+secrets:
+  otp_defaults:
+    file: ./secrets/live/otp_defaults
+  setup_key:
+    file: ./secrets/live/setup_key

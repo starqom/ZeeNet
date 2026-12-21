@@ -23,7 +23,7 @@ export function AppSidebar() {
         ))}
       </SidebarContent>
       <SidebarFooter className='group-data-[collapsible=icon]:hidden'>
-        <span className='text-muted-foreground px-2 text-xs'>محیط توسعهٔ محلی</span>
+        <span className='text-muted-foreground px-2 text-xs'>پنل زی‌نت</span>
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

@@ -15,7 +15,7 @@ Usage: infra/stack.sh [--env dev|test|staging] <command> [args...]
 Environment profiles (single compose.yaml, separate project/volumes/secrets):
   dev      local development, 127.0.0.1:8282 (default)
   test     deterministic tests, 127.0.0.1:18080
-  staging  shared staging definition, 0.0.0.0:8080 (not deployed in P0-04)
+  staging  shared staging definition, 0.0.0.0:18282 (not deployed in P0-04)
 
 Commands:
   init      Create missing ignored secret files for the selected environment
@@ -62,10 +62,12 @@ done
 
 case "$ENV_NAME" in
     dev|test|staging) ;;
+    live) [[ "$COMMAND" == init ]] || { echo "Use panel.sh live" >&2; exit 2; } ;;
     *) echo "ERROR: unknown environment '$ENV_NAME' (expected dev, test, or staging)" >&2; exit 2 ;;
 esac
 
 PROFILE="$INFRA_DIR/env/${ENV_NAME}.env"
+if [[ "$ENV_NAME" == live ]]; then PROFILE+=".example"; fi
 [[ -f "$PROFILE" ]] || { echo "ERROR: profile not found: $PROFILE" >&2; exit 2; }
 
 if [[ -z "$COMMAND" ]]; then

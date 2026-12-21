@@ -46,8 +46,15 @@ def check_engine():
     print("PASS sms.result.v1 fixture, negative and missing field checks")
 
 
-def check_api(meta):
+def check_api(meta, routes):
     api = read("docs/02-architecture/openapi.json")
+    if routes:
+        actual = {('/' + row['uri'], method.lower()) for row in read(routes)
+                  for method in row['method'].split('|') if method != 'HEAD'}
+        documented = {(path, method) for path, methods in api['paths'].items() for method in methods}
+        if actual != documented:
+            raise ValueError(f"Laravel/OpenAPI mismatch {actual ^ documented}")
+        print(f"PASS {len(actual)} Laravel operations match OpenAPI")
     if meta:
         Draft202012Validator(read(meta)).validate(api)
         print("PASS OpenAPI 3.1 structure")
@@ -76,6 +83,7 @@ def check_api(meta):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--oas-schema", type=Path)
+    parser.add_argument("--routes", type=Path)
     args = parser.parse_args()
     check_engine()
-    check_api(args.oas_schema)
+    check_api(args.oas_schema, args.routes)

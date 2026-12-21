@@ -1,150 +1,123 @@
 import { useState } from 'react'
-import { z } from 'zod'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { Link, useNavigate } from '@tanstack/react-router'
-import { Loader2, LogIn } from 'lucide-react'
-import { toast } from 'sonner'
-import { IconFacebook, IconGithub } from '@/assets/brand-icons'
-import { useAuthStore } from '@/stores/auth-store'
-import { sleep, cn } from '@/lib/utils'
+import { panelRequest, sessionSchema } from '@/stores/auth-store'
 import { Button } from '@/components/ui/button'
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
 
-const formSchema = z.object({
-  email: z.email({
-    error: (iss) => (iss.input === '' ? 'Please enter your email' : undefined),
-  }),
-  password: z
-    .string()
-    .min(1, 'Please enter your password')
-    .min(7, 'Password must be at least 7 characters long'),
-})
-
-interface UserAuthFormProps extends React.HTMLAttributes<HTMLFormElement> {
-  redirectTo?: string
-}
-
-export function UserAuthForm({
-  className,
-  redirectTo,
-  ...props
-}: UserAuthFormProps) {
-  const [isLoading, setIsLoading] = useState(false)
-  const navigate = useNavigate()
-  const { auth } = useAuthStore()
-
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      email: '',
-      password: '',
-    },
-  })
-
-  function onSubmit(data: z.infer<typeof formSchema>) {
-    setIsLoading(true)
-
-    toast.promise(sleep(2000), {
-      loading: 'Signing in...',
-      success: () => {
-        setIsLoading(false)
-
-        // Mock successful authentication with expiry computed at success time
-        const mockUser = {
-          accountNo: 'ACC001',
-          email: data.email,
-          role: ['user'],
-          exp: Date.now() + 24 * 60 * 60 * 1000, // 24 hours from now
-        }
-
-        // Set user and access token
-        auth.setUser(mockUser)
-        auth.setAccessToken('mock-access-token')
-
-        // Redirect to the stored location or default to dashboard
-        const targetPath = redirectTo || '/'
-        navigate({ to: targetPath, replace: true })
-
-        return `Welcome back, ${data.email}!`
-      },
-      error: 'Error',
-    })
-  }
-
+export function UserAuthForm() {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [verify, setVerify] = useState(false)
+  const [mobile, setMobile] = useState('')
   return (
-    <Form {...form}>
-      <form
-        onSubmit={form.handleSubmit(onSubmit)}
-        className={cn('grid gap-3', className)}
-        {...props}
-      >
-        <FormField
-          control={form.control}
-          name='email'
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Email</FormLabel>
-              <FormControl>
-                <Input placeholder='name@example.com' {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name='password'
-          render={({ field }) => (
-            <FormItem className='relative'>
-              <FormLabel>Password</FormLabel>
-              <FormControl>
-                <PasswordInput placeholder='********' {...field} />
-              </FormControl>
-              <FormMessage />
-              <Link
-                to='/forgot-password'
-                className='text-muted-foreground absolute end-0 -top-0.5 text-sm font-medium hover:opacity-75'
-              >
-                Forgot password?
-              </Link>
-            </FormItem>
-          )}
-        />
-        <Button className='mt-2' disabled={isLoading}>
-          {isLoading ? <Loader2 className='animate-spin' /> : <LogIn />}
-          Sign in
+    <form
+      className='grid gap-5'
+      onSubmit={async (e) => {
+        e.preventDefault()
+        const form = e.currentTarget
+        const data = Object.fromEntries(new FormData(form))
+        setBusy(true)
+        setError('')
+        try {
+          const { csrf } = await panelRequest('csrf')
+          if (verify) {
+            sessionSchema.parse(
+              await panelRequest('login/verify', 'POST', csrf, data)
+            )
+            window.location.replace('/')
+          } else {
+            await panelRequest('login', 'POST', csrf, data)
+            setMobile(String(data.mobile))
+            form.reset()
+            setVerify(true)
+          }
+        } catch (err) {
+          const status = err instanceof Error ? err.message : ''
+          if (!['401', '419', '422', '429', '503'].includes(status)) {
+            setError('ارتباط با سرویس برقرار نشد. کمی بعد دوباره تلاش کنید.')
+            return
+          }
+          setError(
+            status === '429'
+              ? 'تعداد درخواست‌ها زیاد است. برای ارسال مجدد حداقل یک دقیقه صبر کنید.'
+              : status === '503'
+                ? 'ارسال پیامک تأیید نشد. کمی بعد دوباره تلاش کنید.'
+                : status === '419'
+                  ? 'نشست منقضی شد. صفحه را تازه کنید.'
+                  : verify
+                    ? 'کد نادرست یا منقضی است. پس از سه تلاش ناموفق باید کد تازه بگیرید.'
+                    : 'شماره موبایل یا رمز عبور معتبر نیست.'
+          )
+        } finally {
+          setBusy(false)
+        }
+      }}
+    >
+      {verify ? (
+        <div className='grid gap-3'>
+          <label className='grid gap-2 text-sm'>
+            کد پیامک‌شده به <bdi>{mobile}</bdi>
+            <Input
+              dir='ltr'
+              name='code'
+              inputMode='numeric'
+              autoComplete='one-time-code'
+              required
+              pattern='[0-9۰-۹٠-٩]{6}'
+              maxLength={6}
+              className='text-center tracking-widest'
+            />
+          </label>
+          <p className='text-muted-foreground text-xs'>
+            کد شش‌رقمی تا دو دقیقه معتبر است.
+          </p>
+        </div>
+      ) : (
+        <>
+          <label className='grid gap-2 text-sm'>
+            شماره موبایل
+            <Input
+              dir='ltr'
+              name='mobile'
+              inputMode='tel'
+              autoComplete='username'
+              required
+              defaultValue={mobile}
+              maxLength={25}
+            />
+          </label>
+          <label className='grid gap-2 text-sm'>
+            رمز عبور
+            <PasswordInput
+              name='password'
+              autoComplete='current-password'
+              required
+              maxLength={72}
+            />
+          </label>
+        </>
+      )}
+      {error && (
+        <p role='alert' className='text-destructive text-sm'>
+          {error}
+        </p>
+      )}
+      <Button disabled={busy}>
+        {busy ? 'در حال بررسی…' : verify ? 'تأیید کد و ورود' : 'دریافت کد ورود'}
+      </Button>
+      {verify && (
+        <Button
+          type='button'
+          variant='ghost'
+          disabled={busy}
+          onClick={() => {
+            setVerify(false)
+            setError('')
+          }}
+        >
+          تغییر شماره یا درخواست کد جدید
         </Button>
-
-        <div className='relative my-2'>
-          <div className='absolute inset-0 flex items-center'>
-            <span className='w-full border-t' />
-          </div>
-          <div className='relative flex justify-center text-xs uppercase'>
-            <span className='bg-background text-muted-foreground px-2'>
-              Or continue with
-            </span>
-          </div>
-        </div>
-
-        <div className='grid grid-cols-2 gap-2'>
-          <Button variant='outline' type='button' disabled={isLoading}>
-            <IconGithub className='h-4 w-4' /> GitHub
-          </Button>
-          <Button variant='outline' type='button' disabled={isLoading}>
-            <IconFacebook className='h-4 w-4' /> Facebook
-          </Button>
-        </div>
-      </form>
-    </Form>
+      )}
+    </form>
   )
 }

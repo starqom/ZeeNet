@@ -1,6 +1,6 @@
 # Local module boundaries (P2-02)
 
-The composition root in AppServiceProvider binds AccountDirectory to PostgreSQL. Other ports describe future dependencies and have no bindings, routes or commercial effects. Only the four diagnostics in [OpenAPI](openapi.json) are active.
+The composition root in AppServiceProvider binds AccountDirectory to PostgreSQL. Other ports describe future dependencies and have no bindings, routes or commercial effects. The original four diagnostics have been extended by [panel authentication and owner settings](../07-plan/p2-access-review.md). See [OpenAPI](openapi.json) for implemented routes.
 
 ## Dependency tree and ownership
 
@@ -9,7 +9,7 @@ The composition root in AppServiceProvider binds AccountDirectory to PostgreSQL.
 | Accounts | none | accounts, principals, grants, support sessions, verification |
 | Contacts | Accounts | profiles, notebooks, memberships, custom fields |
 | Finance | Accounts | wallet ledger, reservations, gift expiry, prices |
-| Providers | Accounts | line assignments, provider configuration |
+| Providers | Accounts | line assignments, provider configuration, OTP dispatch attempts |
 | Campaigns | Accounts, Contacts, Finance, Providers | revisions, snapshots, approval, acceptance outbox |
 | SmsEngine | none | claims, attempts, provider receipts, result outbox |
 

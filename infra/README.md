@@ -1,6 +1,6 @@
 # ZeeNet V5 — P0-04 Infrastructure Baseline
 
-This directory is the minimal Docker Compose baseline for the P0-04 environment row. It runs Nginx, PHP-FPM, PostgreSQL, and Redis on one private data network. It is the primary local Docker development baseline under the owner's 2026-12-19 sequencing decision ([ADR-0002](../docs/02-architecture/adr-0002-local-docker-development-first.md)); real VPS deployment testing is deferred to pre-official-release. It is infrastructure only: no Laravel application, product code, provider calls, or real data.
+This directory is the minimal Docker Compose baseline for the P0-04 environment row. It runs Nginx, PHP-FPM, PostgreSQL, and Redis on one private data network. It is the primary local Docker development baseline under the owner's 2026-12-19 sequencing decision ([ADR-0002](../docs/02-architecture/adr-0002-local-docker-development-first.md)); real VPS deployment testing is deferred to pre-official-release. The panel overlays below add the Laravel application.
 
 ## What is pinned
 
@@ -21,7 +21,7 @@ There is one `compose.yaml` and three small non-secret profiles under `env/`:
 |---|---|---|---|
 | `dev` | `zeenet-dev` | `127.0.0.1:8282` | Local development |
 | `test` | `zeenet-test` | `127.0.0.1:18080` | Deterministic verification |
-| `staging` | `zeenet-staging` | `0.0.0.0:8080` | Staging definition only; not deployed in P0-04 |
+| `staging` | `zeenet-staging` | `0.0.0.0:18282` | Staging definition only; not deployed in P0-04 |
 
 Only Nginx publishes a host port. PostgreSQL and Redis have no `ports` entries and are attached only to the internal `backend` network. The app is on `edge` and `backend`; Nginx is only on `edge`. Named volumes are project-scoped, so each environment keeps independent PostgreSQL and Redis data. Staging TLS termination and real host provisioning are deferred to the pre-official-release VPS stage and do not block local development or `P0-LDG-01`.
 
@@ -117,8 +117,16 @@ After running `./infra/stack.sh --env dev start`, open [service status](http://l
 
 Use Git Bash from the repository root with Docker Desktop running. Run `bash infra/install-php.sh` after cloning or changing composer.lock. The pinned Composer image validates and audits the lock, skips plugins and scripts, and mounts only the dependency manifests and vendor directory. The PHP-FPM launcher checks the Redis and PostgreSQL extensions. The committed lock excludes optional package author email fields.
 
-Run `bash infra/panel.sh dev start` for the application on http://localhost:8282. The P0 stack and panel share the dev project. Use the panel launcher to keep Laravel enabled. Secrets are created under the ignored profile directory. Never commit that directory. The development launcher runs outstanding migrations. Use `bash infra/panel.sh dev stop` to stop without dropping volumes.
+For development only, run `bash infra/panel.sh dev start` on http://localhost:8282. The P0 stack and panel share the dev project. Use the panel launcher to keep Laravel enabled. Secrets are created under the ignored profile directory. Never commit that directory. The development launcher runs outstanding migrations. Use `bash infra/panel.sh dev stop` to stop without dropping volumes.
 
 Run `bash infra/panel.sh test start` before `bash infra/panel.sh test test`. The latter runs PHPUnit. Run `python -B tools/verify_p1_api.py` against this isolated instance to exercise real service interruptions. This temporarily stops each test dependency, restores it, restarts PHP and Nginx and verifies readiness and the startup revision. Keep test data synthetic. Run `bash infra/panel.sh test stop` when done.
 
 Laravel provides GET /api/v1/health for liveness, /api/v1/ready for PostgreSQL and Redis and /api/v1/version for the startup revision. The P0 status page remains at /status. A dirty checkout appends -modified at startup.
+
+## Single-host application
+
+Run the locked web build with `pnpm build` inside web, then `bash infra/panel.sh live start` from the repository root. Only one of live and dev can own the loopback port 8282 at a time. Stop the previous profile first. Live runs the built web bundle directly through Nginx with APP_ENV=production and separate volumes. Use http://localhost:8282 on the host. This deployment is restricted to loopback. External deployment still requires TLS and a reviewed host configuration.
+
+On first use, copy the one-time key from the private file infra/secrets/live/setup_key into the local setup page. Supply the owner's mobile and a unique password. Enter the provider token, sender, numeric pattern ID and exact variable name. The optional ignored otp_defaults file may prefill only non-secret fields. Secure the secrets directory and retain a protected backup of the application key. Never put the key or provider token in a ticket, chat, source file or screenshot.
+
+The owner logs in with mobile, password and the SMS code. Open the login SMS settings from the owner dashboard to change the configuration. An empty replacement token preserves the current token. The credit probe validates access, but successful pattern delivery requires a real login. Do not retry an uncertain provider submission automatically.

@@ -80,7 +80,7 @@ expected_names = {
 expected_ports = {
     "dev": ("127.0.0.1", "8282"),
     "test": ("127.0.0.1", "18080"),
-    "staging": ("0.0.0.0", "8080"),
+    "staging": ("0.0.0.0", "18282"),
 }
 expected_images = {
     "nginx": "nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
@@ -130,7 +130,7 @@ for env in envs:
     port = ports[0]
     assert port.get("host_ip") == expected_ports[env][0], (env, port)
     assert port.get("published") == expected_ports[env][1], (env, port)
-    assert port.get("target") == 8080 and port.get("protocol") == "tcp", (env, port)
+    assert port.get("target") == 8282 and port.get("protocol") == "tcp", (env, port)
     assert {port.get("published") for port in ports}.isdisjoint({"5432", "6379"})
 
     assert set(services["nginx"].get("networks", {})) == {"edge"}
@@ -251,7 +251,7 @@ for service, item in by_service.items():
     bindings = host.get("PortBindings") or {}
     if service == "nginx":
         assert bindings == {
-            "8080/tcp": [{"HostIp": "127.0.0.1", "HostPort": "18080"}]
+            "8282/tcp": [{"HostIp": "127.0.0.1", "HostPort": "18080"}]
         }, bindings
     else:
         assert not bindings, (service, bindings)

@@ -29,6 +29,8 @@ export function PasswordInput({
       />
       <Button
         type='button'
+        aria-label='نمایش رمز عبور'
+        aria-pressed={showPassword}
         size='icon'
         variant='ghost'
         disabled={disabled}

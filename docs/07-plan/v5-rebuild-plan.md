@@ -11,27 +11,27 @@ This document is a refined, public-safe summary of the V5 rebuild plan. The auth
 | Source schema | `zeenet-plan-v5` |
 | Generation | `laravel-docker-vps-01` |
 | Source plan SHA-256 | `658bef83843654ef2a9e6d3c32eca537ff51cf03c1a25ec398490014bc80fefe` |
-| Snapshot date | 2026-12-20 |
-| Active phase | `P1` (entered 2026-12-19 in local Docker scope with all 14 P1 rows pending at entry; P1-01 accepted 2026-12-20 for bounded local capacity measurement only after independent review, leaving 13 P1 rows pending; GF-05 remains blocked) |
+| Snapshot date | 2026-12-21 (27c8018) |
+| Active phase | P2, local Docker scope. Formal GF-05, human handoff and staging remain deferred. |
 | Total rows | **118** |
-| Accepted rows | **8** (P0-01, P0-02, P0-03, P0-04, P0-10, P0-11, P0-17, P1-01) |
-| Pending rows | **110** |
+| Accepted rows | **19** |
+| Pending rows | **99** |
 | Working / blocked rows in source plan | 0 / 0 (blockers below are execution findings, not plan-status mutations) |
 | Completion basis | Accepted rows only; the machine gate is authoritative |
-| P0 local-development readiness gate | **`P0-LDG-01` accepted 2026-12-19** — owner-approved 2026-12-19 and independent read-only review PASS at `eee1def1b369412b40bb2e12db991f4146936220`; P1 entered in local Docker scope with all 14 P1 rows pending and no receipts at entry; P1-01 was accepted 2026-12-20 after independent review for bounded local capacity measurement only, leaving 13 P1 rows pending |
+| P0 local-development readiness gate | P0-LDG-01 accepted 2026-12-19 for local development |
 | Repository visibility | **Public** by owner decision, refined public-safe material only; ADR-0003 applies across phases |
 
 All legacy evidence, checkmarks, scores, receipts, operation approvals, and tests remain historical only. The V5 generation started from 118 pending rows and zero accepted; none of the older material carries forward as acceptance evidence. Current statuses and receipts live in [`plan-status.json`](plan-status.json).
 
 ## Phase overview
 
-Phase titles and objectives are English refinements of the source plan. Row counts and IDs are exact. Only P0-01, P0-02, P0-03, P0-04, P0-10, P0-11, P0-17, and P1-01 are accepted with receipts; all other rows are pending with no receipt.
+See [plan-status.json](plan-status.json) for row receipts and authoritative current counts.
 
 | Phase | Refined title | Objective | Rows | Accepted | Gate / status note |
 |---|---|---|---:|---:|---|
 | `P0` | New infrastructure, Docker, collaboration, and deferred VPS publication | Reproducible local Docker environment and the independent P0 local-development readiness gate; real VPS deployment and two-device handoff are deferred. | 18 | 7 | P0-01, P0-02, P0-03, P0-04, P0-10, P0-11, and P0-17 accepted after independent review (P0-10 local dashboard scope, P0-11 local pipeline/image scope, P0-17 read-only provenance scope only); P0-05..P0-09 have local candidate tooling/evidence pending independent review or real evidence; P0-14/P0-16 have local synthetic test-profile recovery/rollback candidate checks but remain pending/deferred for real VPS evidence; host-dependent rows P0-12..P0-16 are deferred to pre-official-release; P0-18 and second-device/member evidence are suspended until the next developer joins; none blocks `P0-LDG-01`. |
-| `P1` | Laravel, Graphify, and the main Persian dashboard | Real Laravel API with PostgreSQL and Redis, the pinned `shadcn-admin` dashboard as the genuine base, and local Docker integration. | 14 | 1 | **Active phase**, entered 2026-12-19 in local Docker scope after `P0-LDG-01` acceptance; P1-01 accepted 2026-12-20 for the bounded local Docker test-profile capacity measurement only after independent review, leaving 13 P1 rows pending with no receipts. Graphify GF-01..GF-04 real local evidence PASS and was included in the 2026-12-20 independent review PASS, while GF-05 remains **blocked** on a second member and `.zeenet/reports/Graphify.json` is intentionally absent; P1-02..P1-04 remain pending. Read-only Vite/Axios review identified candidates `vite 7.3.8`/`axios 1.22.0` with no install or lock edit; P1-06 seeding/P1-07 dependency replacement remain pending. D7 Graphify remains a hard gate before product code; P1-14 staging publication is deferred to pre-official-release. |
-| `P2` | Shared panel foundation and all menus | Base customer and admin panel pages, role-based menus, and real examples of fields, tables, filters, and details modal. | 10 | 0 | Depends on P1; D6 operation contracts unresolved; `tenant_id`/scope semantics open. |
+| `P1` | Laravel, Graphify, and the main Persian dashboard | Real Laravel API with PostgreSQL and Redis, the pinned `shadcn-admin` dashboard as the genuine base, and local Docker integration. | 14 | 10 | P1-02 to P1-04 remain pending formal evidence. P1-14 requires staging. |
+| `P2` | Shared panel foundation and all menus | Base customer and admin panel pages, role-based menus, and real examples of fields, tables, filters, and details modal. | 10 | 2 | Active. P2-01 and P2-02 accepted. P2-03 pending. |
 | `P3` | Identity, roles, contacts, and recipients | Registration, login, identity verification, permissions, and contact notebooks with synthetic data. | 9 | 0 | D6 commercial operations required from P3 onward. Rows P3-04, P3-05, P3-06, P3-08, P3-09 are reconciled in the refined snapshot; P3-03 reviewed as a dependency. |
 | `P4` | Providers, lines, tariffs, and pre-invoice | Admin configures line and tariff; customer sees a test message cost with an authorized line. | 7 | 0 | Public-safety checks; D6 provider catalog/contracts; provider/line/tariff rules and negative privacy tests. |
 | `P5` | Wallet, ledger, payment, and refunds | Single wallet and financial ledger page, test top-up, receipt, invoice, and refund details. | 9 | 0 | D6 commercial contract; G-10 tax/accounting confirmation; owner reserve/settlement and same-source refund rules. Rows P5-01, P5-03 are reconciled in the refined snapshot. |
@@ -42,7 +42,7 @@ Phase titles and objectives are English refinements of the source plan. Row coun
 | `P10` | Integrated test, capacity, security, and recovery | Reviewable report of all versions' behavior, real host limits, recovery, and release blockers. | 9 | 0 | Host/VPS required for LB-A01..A06 and recovery tests; real external services only under separate authorization. |
 | `P11` | Manual release and operational handoff | Signed version, health report, operations guide, and formal handoff to the owner. | 7 | 0 | Separate written owner authorization for production; no automatic deployment; tests never connect to production. |
 
-**Total: 118 rows, 8 accepted, 110 pending.** Per-phase counts P0..P11 = 18 / 14 / 10 / 9 / 7 / 9 / 12 / 11 / 6 / 6 / 9 / 7.
+**Total: 118 rows, 19 accepted, 99 pending.** Per-phase counts P0..P11 = 18 / 14 / 10 / 9 / 7 / 9 / 12 / 11 / 6 / 6 / 9 / 7.
 
 `blocked` and `working` are valid plan-row statuses but the source plan contains only `pending`; blockers recorded in these docs are execution observations. The refined snapshot records acceptance only with a receipt and does not mutate the source plan.
 
@@ -54,13 +54,13 @@ The owner decision recorded 2026-12-19 in [ADR-0002](../02-architecture/adr-0002
 - VPS provisioning, real deployment, restore/failure testing, and staging publication move to the pre-official-release stage.
 - Second-device testing is suspended until the next developer joins.
 - External dependencies (D6, live provider access, GitHub Phase B settings, registry/CI, VPS) do not block local development.
-- P1 starts only after independent acceptance of `P0-LDG-01` (owner-approved and independently accepted 2026-12-19; P1 entered in local Docker scope with all 14 P1 rows pending at entry; P1-01 accepted 2026-12-20 for bounded local capacity measurement only, leaving 13 P1 rows pending).
+- P1 local entry was approved on 2026-12-19. The local exception does not close formal D7.
 
 The gate is defined in [P0 local development readiness gate](p0-local-development-gate-report.md). Its machine-readable status is only in [`plan-status.json`](plan-status.json) under `development_gate`; the gate report is the human-readable evidence record. The gate is **accepted 2026-12-19** after owner approval and independent read-only review PASS. No plan row is accepted by the gate, and no unperformed test is marked accepted. Initial read-only P1 environment, D7 Graphify, and UI-BASE-01 prerequisite findings are in the [P1 start readiness assessment](p1-start-readiness-assessment.md).
 
 ## Execution queues and P1 entry
 
-P1 is the active phase, entered in local Docker scope on 2026-12-19. `P1-01` was accepted 2026-12-20 for the bounded local Docker test-profile capacity measurement only after independent read-only review PASS at candidate revision `e2178c88169d8ec98b98588920dfbcaa6240e5be` with non-blocking observations recorded; the remaining 13 P1 rows are `pending` with `receipt: null`. Graphify GF-01..GF-04 real local CLI evidence PASS and was included in that review PASS, while GF-05 is **blocked** on the independent second member, D7 is not complete, and `.zeenet/reports/Graphify.json` is intentionally absent; `P1-02`..`P1-04` remain pending with no receipts or `facts.graph_sha256`. Read-only dependency review identified safe compatible candidate targets `vite 7.3.8` and `axios 1.22.0` with no package install, lock edit, template seed, or UI work; P1-06/P1-07 remain pending behind UI-BASE-01 seeding/install and final dependency review. P1-05+ product code remains blocked by D7; P1-14 staging publication is deferred to pre-official-release. See the [P1 start readiness assessment](p1-start-readiness-assessment.md), [P1 Graphify evaluation report](p1-graphify-evaluation-report.md), [P1 dependency review](p1-dependency-review.md), and [P1-01 capacity report](p1-01-capacity-report.md).
+P2 is active locally. See [P1 comparison](p1-local-comparison.md) for the development exception, [local dashboard review](p1-ui-review.md) for P1 and the ledger for the latest receipts.
 
 The P0 queue below records the accepted rows, pending candidate tooling, and deferred host/second-device work. P0 is no longer the active phase; dependencies are described in the evidence column of the source plan rather than inferred here.
 
@@ -116,15 +116,15 @@ The archived `v5-kit/PLAN.json` is not edited. The refined [`plan-status.json`](
 
 ## Mandatory gates and sequencing
 
-- **P0 only.** The execution brief restricts P0 work until `P0-LDG-01` acceptance. Owner approval was recorded 2026-12-19 and independent read-only review returned PASS at revision `eee1def1b369412b40bb2e12db991f4146936220`; the gate was accepted 2026-12-19 and P1 entered in local Docker scope with all P1 rows pending at entry; P1-01 was later accepted 2026-12-20 for bounded local capacity measurement only after independent review, leaving 13 P1 rows pending. Product code and Laravel implementation are not authorized by this baseline before their own D7/UI-BASE-01 gates and evidence, and P0-04 provides only the minimal Compose infrastructure under `infra/`.
+- P0-LDG-01 was independently accepted before local P1 work began. VPS and separate-device checks remain deferred.
 - **D6 commercial contract:** unresolved; reconstructed OpenAPI (159 operations) is non-original, unapproved, and `release-ready=false`. Required before commercial implementation from P3 onward and before live provider use.
 - **D7 Graphify:** mandatory before product code (P1-05+ and later implementation). On 2026-12-19 the owner approved exact `graphifyy 0.9.118` (Apache-2.0, upstream commit `5ce8fceff41d1b636f872b6206b917ec2af7ac54`, wheel SHA-256 `f572453c275e82dcc052f6cf7fa79c0a5a14eaefab08ac9112e31edf7b9d75aa`, lock SHA-256 `4dd7753ff213ccc380df64181b2b92f3127c3af60cc2f7ac7734e43cf7a7ad13`) and local-only offline execution; GF-01..GF-04 real local evidence PASS and was included in independent review PASS on 2026-12-20, but GF-05 and the 17-skill/`H01`-`H06` with/without-graph benchmark are blocked on an independent second member, `.zeenet/reports/Graphify.json` is intentionally absent, and P1-02..P1-04 remain pending with no receipts. P1-05+ product code and Laravel setup remain blocked. See the [P1 Graphify evaluation report](p1-graphify-evaluation-report.md).
 - **UI-BASE-01:** exact upstream template pin and license are verified read-only from an approved mirror and accepted (P0-17; no source copied into this repo); seeding is a P1 action with its own base receipt, dependency review/replacement of banned Vite/Axios versions, screenshot/review evidence, and independent two-role approval.
 - **Public repository:** apply the [publication checklist](../00-governance/repository-visibility.md#publication-checklist) across phases.
 - **Host and second device:** deferred by owner decision (G-04). VPS rows move to pre-official-release; second-device testing is suspended until the next developer joins. Rows remain pending, are not skipped, simulated, or waived, and do not block `P0-LDG-01`.
-- **Independent acceptance:** no acceptance without real evidence, matched revision/hash/log, and independent reviewer/supervisor approval recorded in the V5 machine gate. P0-01, P0-02, P0-03, P0-04, P0-10, P0-11, P0-17, and P1-01 have met this and are accepted; all other rows remain pending. `P0-LDG-01` was owner-approved and independently accepted on 2026-12-19 at reviewed revision `eee1def1b369412b40bb2e12db991f4146936220`, and P1 entered in local Docker scope; P1-01 was accepted 2026-12-20 for bounded local capacity measurement only at reviewed candidate revision `e2178c88169d8ec98b98588920dfbcaa6240e5be`, leaving 13 P1 rows pending. Four-line reporting (`Result / Evidence / Blocker / Next step`) applies to every status update.
+- **Independent acceptance** requires actual evidence, a matched revision or digest and independent review. Gate approval does not grant row acceptance.
 - **Governance changes by the owner:** future amendments to plan text, status, or gates follow [authority and change control](../00-governance/authority-and-change-control.md) and require new evidence; this snapshot does not change the archived `PLAN.json`.
 
 ## Sanitized status snapshot
 
-[`plan-status.json`](plan-status.json) contains the machine-readable refined snapshot: schema metadata, 118 rows with exact IDs/roles, English task/evidence refinements, `status: "pending"` for 110 rows, `status: "accepted"` with receipts for P0-01, P0-02, P0-03, P0-04, P0-10, P0-11, P0-17, and P1-01, `compliance_note` only on the ten amendment rows, active phase `P1`, current total/accepted/pending counts, and accepted `development_gate` for `P0-LDG-01`. Only P1-01 is accepted from P1, for bounded local capacity measurement only; all other P1 evidence does not change any other row status. Raw Persian plan text is not copied into this repository.
+[plan-status.json](plan-status.json) contains the authoritative per-phase totals, evidence and pending rows. The P2 snapshot at 27c8018 has 19 accepted and 99 pending.

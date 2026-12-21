@@ -40,6 +40,10 @@ final class ModuleBoundaryTest extends TestCase
 
         // Check table literals and SQL strings, including schema-qualified joins.
         $tables = ['accounts' => 'Accounts', 'readiness_observations' => 'Infrastructure'];
+        foreach (['panel_principals', 'panel_grants', 'login_challenges', 'support_sessions', 'panel_audit'] as $table) {
+            $tables[$table] = 'Accounts';
+        }
+        $tables['otp_settings'] = $tables['otp_dispatches'] = 'Providers';
         foreach ((new NodeFinder)->findInstanceOf($nodes, Node\Scalar\String_::class) as $literal) {
             foreach ($tables as $table => $writer) {
                 if ($owner !== $writer && preg_match('/\b'.preg_quote($table, '/').'\b/i', $literal->value)) {

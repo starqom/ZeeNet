@@ -11,7 +11,9 @@
     "src/components/layout/data/sidebar-data.ts": "Retain the original layout, restrict navigation to working routes and adapt narrow RTL controls",
     "src/components/layout/main.tsx": "Retain the original layout, restrict navigation to working routes and adapt narrow RTL controls",
     "src/components/layout/top-nav.tsx": "Retain the original layout, restrict navigation to working routes and adapt narrow RTL controls",
+    "src/components/password-input.tsx": "Expose Persian accessible name and toggle state",
     "src/components/search.tsx": "Localize visible and assistive strings in the existing component for Persian RTL",
+    "src/components/sign-out-dialog.tsx": "Invalidate server session before returning to login",
     "src/components/skip-to-main.tsx": "Localize visible and assistive strings in the existing component for Persian RTL",
     "src/components/theme-switch.tsx": "Localize visible and assistive strings in the existing component for Persian RTL",
     "src/components/ui/command.tsx": "Localize visible and assistive strings in the existing component for Persian RTL",
@@ -20,6 +22,13 @@
     "src/components/ui/sidebar.tsx": "Localize visible and assistive strings in the existing component for Persian RTL",
     "src/config/fonts.ts": "Bundle licensed fonts locally and apply Persian typography without changing the template palette or spacing",
     "src/context/direction-provider.tsx": "Localize visible and assistive strings in the existing component for Persian RTL",
+    "src/features/auth/auth-layout.tsx": "Localize branding and fit narrow screens",
+    "src/features/auth/forgot-password/components/forgot-password-form.tsx": "Remove simulated recovery and credential logging pending real recovery",
+    "src/features/auth/otp-settings.tsx": "Owner setup and authenticated provider settings with write-only token",
+    "src/features/auth/otp/components/otp-form.tsx": "Reuse server-bound two-step flow instead of accepting arbitrary digits",
+    "src/features/auth/sign-in/components/user-auth-form.tsx": "Require mobile and password then SMS verification, separate network errors",
+    "src/features/auth/sign-in/index.tsx": "Distinguish first installation from returning login",
+    "src/features/auth/sign-up/components/sign-up-form.tsx": "Remove demo password handling pending real registration",
     "src/features/chats/data/convo.json": "Remove external sample portraits",
     "src/features/dashboard/components/overview.tsx": "Display PostgreSQL measurements from Laravel in the existing dashboard with explicit operational states",
     "src/features/dashboard/index.tsx": "Display PostgreSQL measurements from Laravel in the existing dashboard with explicit operational states",
@@ -29,6 +38,9 @@
     "src/main.tsx": "Restrict the application graph to the actual dashboard and remove sample redirects and external integrations",
     "src/routeTree.gen.ts": "Restrict the application graph to the actual dashboard and remove sample redirects and external integrations",
     "src/routes/__root.tsx": "Restrict the application graph to the actual dashboard and remove sample redirects and external integrations",
+    "src/routes/_authenticated/index.tsx": "Separate scoped account overview from development diagnostics",
+    "src/routes/_authenticated/route.tsx": "Gate the retained template layout and show support context, exit and owner settings",
+    "src/stores/auth-store.ts": "Replace browser token storage with server session validation and CSRF requests",
     "src/styles/index.css": "Bundle licensed fonts locally and apply Persian typography without changing the template palette or spacing",
     "src/styles/theme.css": "Bundle licensed fonts locally and apply Persian typography without changing the template palette or spacing",
     "tsconfig.app.json": "Restrict the application graph to the actual dashboard and remove sample redirects and external integrations",
@@ -38,42 +50,44 @@
   "components": {
     "dashboard": {
       "file": "src/features/dashboard/index.tsx",
-      "used_by": "src/routes/_authenticated/index.tsx",
-      "reason": "Use the original dashboard route"
+      "reason": "Use the original dashboard route",
+      "used_by": "src/routes/_authenticated/index.tsx"
     },
     "header": {
       "file": "src/components/layout/header.tsx",
-      "used_by": "src/features/dashboard/index.tsx",
-      "reason": "Keep the upstream header and trigger"
+      "reason": "Keep the upstream header and trigger",
+      "used_by": "src/features/dashboard/index.tsx"
     },
     "layout": {
       "file": "src/components/layout/authenticated-layout.tsx",
-      "used_by": "src/routes/_authenticated/route.tsx",
-      "reason": "Keep upstream inset, layout and sidebar providers"
+      "reason": "Keep upstream inset, layout and sidebar providers",
+      "used_by": "src/routes/_authenticated/route.tsx"
     },
     "sidebar": {
       "file": "src/components/layout/app-sidebar.tsx",
-      "used_by": "src/components/layout/authenticated-layout.tsx",
-      "reason": "Display the local route using the original sidebar"
+      "reason": "Display the local route using the original sidebar",
+      "used_by": "src/components/layout/authenticated-layout.tsx"
     },
     "table": {
       "file": "src/components/ui/table.tsx",
-      "used_by": "src/features/dashboard/index.tsx",
-      "reason": "Show recent database measurements"
+      "reason": "Show recent database measurements",
+      "used_by": "src/features/dashboard/index.tsx"
     },
     "theme": {
       "file": "src/context/theme-provider.tsx",
-      "used_by": "src/main.tsx",
-      "reason": "Keep the original theme provider"
+      "reason": "Keep the original theme provider",
+      "used_by": "src/main.tsx"
     },
     "ui": {
       "file": "src/components/ui/card.tsx",
-      "used_by": "src/features/dashboard/index.tsx",
-      "reason": "Reuse upstream KPI cards"
+      "reason": "Reuse upstream KPI cards",
+      "used_by": "src/features/dashboard/index.tsx"
     }
   },
   "delta": {
-    "added": [],
+    "added": [
+      "src/features/auth/otp-settings.tsx"
+    ],
     "deleted": [],
     "modified": [
       "index.html",
@@ -87,7 +101,9 @@
       "src/components/layout/data/sidebar-data.ts",
       "src/components/layout/main.tsx",
       "src/components/layout/top-nav.tsx",
+      "src/components/password-input.tsx",
       "src/components/search.tsx",
+      "src/components/sign-out-dialog.tsx",
       "src/components/skip-to-main.tsx",
       "src/components/theme-switch.tsx",
       "src/components/ui/command.tsx",
@@ -96,6 +112,12 @@
       "src/components/ui/sidebar.tsx",
       "src/config/fonts.ts",
       "src/context/direction-provider.tsx",
+      "src/features/auth/auth-layout.tsx",
+      "src/features/auth/forgot-password/components/forgot-password-form.tsx",
+      "src/features/auth/otp/components/otp-form.tsx",
+      "src/features/auth/sign-in/components/user-auth-form.tsx",
+      "src/features/auth/sign-in/index.tsx",
+      "src/features/auth/sign-up/components/sign-up-form.tsx",
       "src/features/chats/data/convo.json",
       "src/features/dashboard/components/overview.tsx",
       "src/features/dashboard/index.tsx",
@@ -105,22 +127,25 @@
       "src/main.tsx",
       "src/routeTree.gen.ts",
       "src/routes/__root.tsx",
+      "src/routes/_authenticated/index.tsx",
+      "src/routes/_authenticated/route.tsx",
+      "src/stores/auth-store.ts",
       "src/styles/index.css",
       "src/styles/theme.css",
       "tsconfig.app.json",
       "vite.config.ts"
     ]
   },
-  "evidence": "docs/07-plan/p1-ui-review.md",
+  "evidence": "docs/07-plan/p2-access-review.md",
   "police": "PASS",
   "qa": "PASS",
   "screenshots": {
     "original-desktop.png": "b135955af12c7b4c7712337b31afe83c5d57d71e6d601709eafced1cff3dda19",
     "original-mobile.png": "4644ed4cf37bc81fc4f375db0b6e6045636bbb1ada8fd40e227aaf2872f8d7de",
-    "result-desktop.png": "1da9fccbf1f912c4f1c43d15aa48d6f09971078eed3811aea41c8caa58525076",
-    "result-mobile.png": "e1e338c138b1b4345b824cb0b49d7a2413a3736d2e666c468f9943cdbca8e24b",
+    "result-desktop.png": "69cc0c6f6f88d4540aea4da473e1657c7b75ed9525182d14584323e4b8daf61e",
+    "result-mobile.png": "3afe291251a808cdfd9d057f543e259715ebc689efe2025773a3ac028726db18",
     "rtl-desktop.png": "05e8307310da2a59ec6907d4b72102918b600a4bfbed8212cab2ce799ac5e938",
     "rtl-mobile.png": "f6812552271fe5087a86b1950c1235325fa971e1b629bbf357b3ec1dc4b3db3c"
   },
-  "web_digest": "264d3373a804281b778405539bed283c8b235dde30279aa8789066c20e5b4aea"
+  "web_digest": "ba1b11224292ad4d65ec6a473d5bedcc3231fc22b3018a4cecdda5a0d06d7f4e"
 }
