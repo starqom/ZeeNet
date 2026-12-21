@@ -8,9 +8,9 @@
   "lease_id": "2127cd5f-2cfc-4f27-9a73-0c3ea283deed",
   "owner": "starqom",
   "recovery": null,
-  "released_at": null,
+  "released_at": "2026-12-21T11:53:03.650555Z",
   "schema": "zeenet-lease-v1",
   "session_id": "cfe58699-c78d-4781-8540-36c26c870b55",
-  "state": "active",
+  "state": "released",
   "ttl_seconds": 3600
 }
