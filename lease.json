@@ -14,9 +14,9 @@
     "previous_owner": "opencode",
     "reason": "lease-expired"
   },
-  "released_at": null,
+  "released_at": "2026-12-22T23:30:09.764010Z",
   "schema": "zeenet-lease-v1",
   "session_id": "6cc743f0-9f17-4423-b6b9-d8f7629b7ded",
-  "state": "active",
+  "state": "released",
   "ttl_seconds": 7200
 }
