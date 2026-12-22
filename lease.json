@@ -1,16 +1,22 @@
 {
-  "acquired_at": "2026-12-22T14:42:40.504099Z",
+  "acquired_at": "2026-12-22T21:02:29.916727Z",
   "base_sha": "6e20754db690f1298f98dcfea2bd951f8bbfba7e",
   "branch": "main",
   "device_id": "dev-e22fbd3c-c2dc-474f-8877-119087992548",
-  "expires_at": "2026-12-22T17:07:20.370333Z",
-  "heartbeat_at": "2026-12-22T15:07:20.370333Z",
-  "lease_id": "6c03b7e7-79cd-4da0-899b-1ff3afeaebdc",
+  "expires_at": "2026-12-22T23:02:29.916727Z",
+  "heartbeat_at": "2026-12-22T21:02:29.916727Z",
+  "lease_id": "4878e385-6914-4429-a2f3-f908c1491d95",
   "owner": "opencode",
-  "recovery": null,
+  "recovery": {
+    "mode": "expired",
+    "previous_expires_at": "2026-12-22T17:07:20.370333Z",
+    "previous_lease_id": "6c03b7e7-79cd-4da0-899b-1ff3afeaebdc",
+    "previous_owner": "opencode",
+    "reason": "lease-expired"
+  },
   "released_at": null,
   "schema": "zeenet-lease-v1",
-  "session_id": "ee1691bf-d332-4589-93fd-f15008424c70",
+  "session_id": "6cc743f0-9f17-4423-b6b9-d8f7629b7ded",
   "state": "active",
   "ttl_seconds": 7200
 }
