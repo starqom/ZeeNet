@@ -1,22 +1,22 @@
 {
-  "acquired_at": "2026-12-21T20:56:51.083351Z",
+  "acquired_at": "2026-12-22T09:46:19.402670Z",
   "base_sha": "6bc37111e27e0e379e0aa4a56981ccfd7bc0d56b",
   "branch": "main",
   "device_id": "dev-e22fbd3c-c2dc-474f-8877-119087992548",
-  "expires_at": "2026-12-22T00:56:51.083351Z",
-  "heartbeat_at": "2026-12-21T20:56:51.083351Z",
-  "lease_id": "5585d786-f8b4-4d25-9c9f-53e72eb8be7d",
+  "expires_at": "2026-12-22T13:46:19.402670Z",
+  "heartbeat_at": "2026-12-22T09:46:19.402670Z",
+  "lease_id": "c28024da-bf99-46fe-9b72-3a509d3dec9c",
   "owner": "starqom",
   "recovery": {
     "mode": "expired",
-    "previous_expires_at": "2026-12-21T17:15:25.465257Z",
-    "previous_lease_id": "c7b20969-87d8-4f3f-8ffe-7327a07aaa43",
+    "previous_expires_at": "2026-12-22T00:56:51.083351Z",
+    "previous_lease_id": "5585d786-f8b4-4d25-9c9f-53e72eb8be7d",
     "previous_owner": "starqom",
-    "reason": "session resumed after host restart; expired lease recovered for owner-authorized ZN-R1 writer shift"
+    "reason": "expired writer lease recovered for owner-authorized ZN-R1 final verification and publication"
   },
   "released_at": null,
   "schema": "zeenet-lease-v1",
-  "session_id": "a18c2fd6-d971-4f2b-8fc4-fa7bb64d6f3a",
+  "session_id": "a0db7f47-3364-4f79-981d-965b7d87739d",
   "state": "active",
   "ttl_seconds": 14400
 }
