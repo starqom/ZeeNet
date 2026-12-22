@@ -14,6 +14,8 @@ use App\Modules\SmsEngine\Outbox;
 use App\Modules\SmsEngine\RedisWakeup;
 use App\Modules\SmsEngine\SchedulerLease;
 use App\Modules\SmsEngine\SmsResultCodec;
+use App\Support\LiveReadinessDependencies;
+use App\Support\ReadinessDependencies;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -29,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(WakeupSignal::class, RedisWakeup::class);
         $this->app->bind(SchedulerLeaseStore::class, SchedulerLease::class);
         $this->app->bind(ResultCodec::class, SmsResultCodec::class);
+        $this->app->bind(ReadinessDependencies::class, LiveReadinessDependencies::class);
     }
 
     /**
@@ -36,8 +39,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        foreach (glob(app_path('Modules/*/Migrations'), GLOB_ONLYDIR) ?: [] as $path) {
-            $this->loadMigrationsFrom($path);
+        if ($this->app->runningInConsole()) {
+            foreach (glob(app_path('Modules/*/Migrations'), GLOB_ONLYDIR) ?: [] as $path) {
+                $this->loadMigrationsFrom($path);
+            }
         }
     }
 }

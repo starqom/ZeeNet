@@ -1,0 +1,54 @@
+{
+  "schema": "zeenet-perf-budget-v1",
+  "description": "Bounded local warm-path budgets for the isolated ZeeNet test stack. These are regression thresholds, not production SLO or VPS capacity claims. Warm /api/v1/health P95 must stay below 200 ms. Absolute limits are paired with relative comparison against a recorded baseline report.",
+  "samples": 50,
+  "warmup": 3,
+  "load": {
+    "concurrency": 8,
+    "total_requests": 160,
+    "warmup_per_worker": 2,
+    "mix": {
+      "health": 25,
+      "ready": 15,
+      "session_authenticated": 15,
+      "settings_otp": 15,
+      "admin_queue": 15,
+      "dashboard": 15
+    }
+  },
+  "absolute": {
+    "min_checks": 28,
+    "endpoints": {
+      "healthz": {"max_median_ms": 60, "max_p95_ms": 120},
+      "health": {"max_median_ms": 120, "max_p95_ms": 200},
+      "version": {"max_median_ms": 120, "max_p95_ms": 200},
+      "ready": {"max_median_ms": 300, "max_p95_ms": 600},
+      "csrf": {"max_median_ms": 150, "max_p95_ms": 300},
+      "session_unauthenticated": {"max_median_ms": 150, "max_p95_ms": 300},
+      "session_authenticated": {"max_median_ms": 150, "max_p95_ms": 300},
+      "support_targets": {"max_median_ms": 250, "max_p95_ms": 400},
+      "settings_otp": {"max_median_ms": 250, "max_p95_ms": 400},
+      "admin_queue": {"max_median_ms": 250, "max_p95_ms": 400},
+      "dashboard": {"max_median_ms": 300, "max_p95_ms": 600},
+      "account": {"max_median_ms": 250, "max_p95_ms": 400}
+    },
+    "load": {
+      "max_error_rate": 0.0,
+      "max_p95_ms": 1000,
+      "max_p99_ms": 2000
+    }
+  },
+  "relative": {
+    "max_latency_ratio": 1.75,
+    "min_delta_ms": 10.0,
+    "max_cpu_ratio": 2.0,
+    "min_cpu_delta_ms": 5.0,
+    "min_relative_checks": 40
+  },
+  "invariants": {
+    "require_no_runtime_bind_mounts": true,
+    "require_runtime_cache": true,
+    "require_opcache": true,
+    "min_autoload_classmap_classes": 3000
+  }
+}

@@ -1,41 +1,35 @@
 # Local Laravel overlay. Keep the P0 smoke stack independently reproducible.
+# Runtime code and vendor come from the versioned panel image; no host source bind mounts.
 services:
   app:
+    image: ${ZN_PANEL_IMAGE:?panel image required}
+    pull_policy: never
+    build: !reset null
     working_dir: /srv/zeenet
     environment: &panel_environment
       APP_ENV: ${ZN_APP_ENV:?panel wrapper required}
       APP_KEY_FILE: /run/secrets/app_key
+      DB_PASSWORD_FILE: /run/secrets/postgres_password
+      REDIS_PASSWORD_FILE: /run/secrets/redis_password
       PGCONNECT_TIMEOUT: "2"
       LOG_CHANNEL: stderr
       APP_DEBUG: "false"
     secrets:
       - app_key
-    volumes:
-      - ../app:/srv/zeenet/app:ro
-      - ../artisan:/srv/zeenet/artisan:ro
-      - ../bootstrap:/srv/zeenet/bootstrap:ro
-      - type: tmpfs
-        target: /srv/zeenet/bootstrap/cache
-        tmpfs:
-          mode: 01777
-      - ../composer.json:/srv/zeenet/composer.json:ro
-      - ../config:/srv/zeenet/config:ro
-      - ../database:/srv/zeenet/database:ro
-      - ../public:/srv/zeenet/public:ro
-      - ../routes:/srv/zeenet/routes:ro
+    volumes: !override
       - panel_storage:/srv/zeenet/storage
-      - ../vendor:/srv/zeenet/vendor:ro
-      - ../tests:/srv/zeenet/tests:ro
-      - ../phpunit.xml:/srv/zeenet/phpunit.xml:ro
+    tmpfs:
+      - /srv/zeenet/bootstrap/cache:mode=0700,size=8m
+      - /tmp:mode=1777,size=8m
   collector:
     profiles: [dev-collector]
-    image: zeenet/php-fpm:8.5.14-p0.4
+    image: ${ZN_PANEL_IMAGE:?panel image required}
     pull_policy: never
     working_dir: /srv/zeenet
-    user: www-data
     init: true
     read_only: true
     cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
     security_opt: ["no-new-privileges:true"]
     networks: [backend]
     restart: unless-stopped
@@ -57,17 +51,9 @@ services:
       REDIS_HOST: redis
       REDIS_PASSWORD_FILE: /run/secrets/redis_password
     secrets: [postgres_password, redis_password, app_key]
-    volumes:
-      - ../app:/srv/zeenet/app:ro
-      - ../artisan:/srv/zeenet/artisan:ro
-      - ../bootstrap:/srv/zeenet/bootstrap:ro
-      - ../composer.json:/srv/zeenet/composer.json:ro
-      - ../config:/srv/zeenet/config:ro
-      - ../routes:/srv/zeenet/routes:ro
-      - ../vendor:/srv/zeenet/vendor:ro
     tmpfs:
-      - /srv/zeenet/bootstrap/cache:mode=1777,size=4m
-      - /srv/zeenet/storage:mode=1777,size=4m
+      - /srv/zeenet/bootstrap/cache:mode=0700,size=8m
+      - /srv/zeenet/storage:mode=0750,size=4m
       - /tmp:mode=1777,size=4m
     deploy:
       resources:
@@ -81,13 +67,13 @@ services:
         max-file: "2"
   worker:
     profiles: [outbox]
-    image: zeenet/php-fpm:8.5.14-p0.4
+    image: ${ZN_PANEL_IMAGE:?panel image required}
     pull_policy: never
     working_dir: /srv/zeenet
-    user: www-data
     init: true
     read_only: true
     cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
     security_opt: ["no-new-privileges:true"]
     networks: [backend]
     restart: unless-stopped
@@ -106,17 +92,9 @@ services:
       REDIS_HOST: redis
       REDIS_PASSWORD_FILE: /run/secrets/redis_password
     secrets: [postgres_password, redis_password, app_key]
-    volumes:
-      - ../app:/srv/zeenet/app:ro
-      - ../artisan:/srv/zeenet/artisan:ro
-      - ../bootstrap:/srv/zeenet/bootstrap:ro
-      - ../composer.json:/srv/zeenet/composer.json:ro
-      - ../config:/srv/zeenet/config:ro
-      - ../routes:/srv/zeenet/routes:ro
-      - ../vendor:/srv/zeenet/vendor:ro
     tmpfs:
-      - /srv/zeenet/bootstrap/cache:mode=1777,size=4m
-      - /srv/zeenet/storage:mode=1777,size=4m
+      - /srv/zeenet/bootstrap/cache:mode=0700,size=8m
+      - /srv/zeenet/storage:mode=0750,size=4m
       - /tmp:mode=1777,size=4m
     stop_grace_period: 30s
     deploy:
@@ -131,13 +109,13 @@ services:
         max-file: "2"
   scheduler:
     profiles: [outbox]
-    image: zeenet/php-fpm:8.5.14-p0.4
+    image: ${ZN_PANEL_IMAGE:?panel image required}
     pull_policy: never
     working_dir: /srv/zeenet
-    user: www-data
     init: true
     read_only: true
     cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
     security_opt: ["no-new-privileges:true"]
     networks: [backend]
     restart: unless-stopped
@@ -156,17 +134,9 @@ services:
       REDIS_HOST: redis
       REDIS_PASSWORD_FILE: /run/secrets/redis_password
     secrets: [postgres_password, redis_password, app_key]
-    volumes:
-      - ../app:/srv/zeenet/app:ro
-      - ../artisan:/srv/zeenet/artisan:ro
-      - ../bootstrap:/srv/zeenet/bootstrap:ro
-      - ../composer.json:/srv/zeenet/composer.json:ro
-      - ../config:/srv/zeenet/config:ro
-      - ../routes:/srv/zeenet/routes:ro
-      - ../vendor:/srv/zeenet/vendor:ro
     tmpfs:
-      - /srv/zeenet/bootstrap/cache:mode=1777,size=4m
-      - /srv/zeenet/storage:mode=1777,size=4m
+      - /srv/zeenet/bootstrap/cache:mode=0700,size=8m
+      - /srv/zeenet/storage:mode=0750,size=4m
       - /tmp:mode=1777,size=4m
     stop_grace_period: 30s
     deploy:
@@ -180,7 +150,7 @@ services:
         max-size: "1m"
         max-file: "2"
   nginx:
-    volumes:
+    volumes: !override
       - ./nginx/panel.conf:/etc/nginx/conf.d/default.conf:ro
       - ./nginx/ui-${ZN_ENV:?profile required}.conf:/etc/nginx/zeenet-ui.conf:ro
       - ../web/dist:/srv/zeenet/dist:ro

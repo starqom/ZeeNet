@@ -1,0 +1,64 @@
+{
+  "schema": "zeenet-panel-image-lock-v1",
+  "image": {
+    "repository": "zeenet/panel",
+    "test_repository": "zeenet/panel-test",
+    "version": "1.0.0",
+    "php_image": "php:8.5.14-fpm-alpine@sha256:4507451ecf88b13d3b00819654ed6e76e296253f618a8d84404761dcf8385a63",
+    "composer_image": "composer@sha256:d301f89c4b4af25be5c735b80cac42e3caaa06c638006b10fa81ab39c4d92646",
+    "pecl_redis": "redis-6.3.0",
+    "required_extensions": [
+      "PDO",
+      "pdo_pgsql",
+      "redis"
+    ],
+    "forbidden_extensions": [
+      "xdebug",
+      "pcov"
+    ]
+  },
+  "context": {
+    "dockerfile": "infra/panel/Dockerfile"
+  },
+  "runtime": {
+    "healthcheck_path": "/usr/local/bin/zn-healthcheck.php",
+    "forbidden_commands": [
+      "apk",
+      "pecl",
+      "pear",
+      "peardev",
+      "phpize",
+      "php-config",
+      "docker-php-ext-configure",
+      "docker-php-ext-enable",
+      "docker-php-ext-install",
+      "docker-php-source",
+      "gcc",
+      "g++",
+      "make",
+      "autoconf",
+      "composer",
+      "node",
+      "npm",
+      "pnpm"
+    ],
+    "forbidden_paths": [
+      "/usr/local/include/php",
+      "/usr/local/lib/php/build",
+      "/usr/local/lib/php/PEAR",
+      "/usr/local/lib/php/pearcmd.php",
+      "/usr/local/lib/php/peclcmd.php",
+      "/usr/local/bin/pecl",
+      "/usr/local/bin/peclcmd.php",
+      "/usr/local/bin/pear",
+      "/usr/local/bin/phpize",
+      "/usr/local/bin/php-config",
+      "/usr/local/bin/docker-php-ext-install",
+      "/sbin/apk",
+      "/srv/zeenet/bootstrap/cache/config.php",
+      "/srv/zeenet/bootstrap/cache/routes-v7.php"
+    ],
+    "max_image_bytes": 268435456,
+    "min_autoload_classes": 3000
+  }
+}

@@ -11,7 +11,7 @@ This document is a refined, public-safe summary of the V5 rebuild plan. The auth
 | Source schema | `zeenet-plan-v5` |
 | Generation | `laravel-docker-vps-01` |
 | Source plan SHA-256 | `658bef83843654ef2a9e6d3c32eca537ff51cf03c1a25ec398490014bc80fefe` |
-| Snapshot date | 2026-12-22 (ledger authoritative; published base `6bc3711` plus current uncommitted ZN-R1 panel changes; counts unchanged) |
+| Snapshot date | 2026-12-22 UTC (ledger authoritative; published base `6e20754` plus current uncommitted performance implementation candidate; counts unchanged) |
 | Active phase | P2, local Docker scope. Formal GF-05, human handoff and staging remain deferred. |
 | Total rows | **118** |
 | Accepted rows | **21** |

@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Modules\Accounts\Mobile;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Env;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -21,7 +20,7 @@ final class OwnerSetupTest extends TestCase
         $file = tempnam(sys_get_temp_dir(), 'setup-');
         $key = Str::random(48);
         file_put_contents($file, $key);
-        Env::getRepository()->set('ZN_SETUP_FILE', $file);
+        config(['zeenet.files.ZN_SETUP_FILE' => $file]);
         try {
             Http::preventStrayRequests();
             Http::fake(['https://api-payamak.com/api/v3/rest/my/credit' => Http::sequence()
@@ -58,7 +57,7 @@ final class OwnerSetupTest extends TestCase
             $this->postJson('/api/v1/setup', $body)->assertNotFound();
             Http::assertSentCount(2);
         } finally {
-            Env::getRepository()->clear('ZN_SETUP_FILE');
+            config(['zeenet.files.ZN_SETUP_FILE' => null]);
             unlink($file);
         }
     }
@@ -73,8 +72,10 @@ final class OwnerSetupTest extends TestCase
             'from' => '777', 'pattern_id' => 88, 'variable' => 'custom-code',
             'format' => 'object', 'token' => 'never-return-this', 'extra' => 'hidden',
         ], JSON_THROW_ON_ERROR));
-        Env::getRepository()->set('ZN_SETUP_FILE', $setup);
-        Env::getRepository()->set('ZN_DEFAULTS_FILE', $defaults);
+        config([
+            'zeenet.files.ZN_SETUP_FILE' => $setup,
+            'zeenet.files.ZN_DEFAULTS_FILE' => $defaults,
+        ]);
         try {
             $response = $this->withServerVariables(['REMOTE_ADDR' => 'fd02:'.bin2hex(random_bytes(2)).'::3'])
                 ->getJson('/api/v1/csrf')->assertOk()
@@ -98,8 +99,10 @@ final class OwnerSetupTest extends TestCase
             $this->getJson('/api/v1/csrf')->assertOk()
                 ->assertJsonPath('defaults.from', '500010');
         } finally {
-            Env::getRepository()->clear('ZN_SETUP_FILE');
-            Env::getRepository()->clear('ZN_DEFAULTS_FILE');
+            config([
+                'zeenet.files.ZN_SETUP_FILE' => null,
+                'zeenet.files.ZN_DEFAULTS_FILE' => null,
+            ]);
             unlink($setup);
             unlink($defaults);
         }

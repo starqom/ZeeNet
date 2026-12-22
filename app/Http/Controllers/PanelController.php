@@ -19,9 +19,11 @@ final class PanelController
 
     public function csrf(Request $request)
     {
-        $setup = env('ZN_SETUP_FILE') && ! $this->sms->owner();
+        $setupPath = config('zeenet.files.ZN_SETUP_FILE');
+        $setup = is_string($setupPath) && $setupPath !== '' && ! $this->sms->owner();
         $defaults = ['from' => '500010', 'pattern_id' => 1891, 'variable' => 'verification-code', 'format' => 'string'];
-        if ($setup && env('ZN_DEFAULTS_FILE')) {
+        $defaultsPath = config('zeenet.files.ZN_DEFAULTS_FILE');
+        if ($setup && is_string($defaultsPath) && $defaultsPath !== '') {
             try {
                 $custom = json_decode(SecretFile::read('ZN_DEFAULTS_FILE'), true, 512, JSON_THROW_ON_ERROR);
                 if (is_array($custom)) {

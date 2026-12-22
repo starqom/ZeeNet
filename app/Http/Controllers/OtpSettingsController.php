@@ -29,7 +29,8 @@ final class OtpSettingsController
 
     public function setup(Request $request)
     {
-        abort_unless(env('ZN_SETUP_FILE') && ! $this->sms->owner(), 404);
+        $setupPath = config('zeenet.files.ZN_SETUP_FILE');
+        abort_unless(is_string($setupPath) && $setupPath !== '' && ! $this->sms->owner(), 404);
         abort_if(RateLimiter::hit('setup:'.$request->ip(), 60) > 5, 429);
         $data = $request->validate([
             'setup_key' => ['required', 'string'], 'mobile' => ['required', 'string', 'max:25'],

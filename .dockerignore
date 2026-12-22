@@ -1,0 +1,20 @@
+# Never upload local state, dependencies, secrets, built assets, or docs to Docker.
+.git
+.gitattributes
+.gitignore
+.zeenet
+.github
+vendor
+node_modules
+web
+docs
+storage
+bootstrap/cache
+secrets
+infra/secrets
+tools
+release
+*.md
+*.log
+*.tmp
+*.bak
