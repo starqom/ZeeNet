@@ -48,8 +48,11 @@ final class QmSms
 
     public function save(string $owner, #[\SensitiveParameter] array $fields): void
     {
+        $fields = array_intersect_key($fields, array_flip(['token', 'from', 'pattern_id', 'variable', 'format']));
         $prior = $this->settings();
-        $fields['token'] = $fields['token'] ?? $prior['token'] ?? '';
+        if (! array_key_exists('token', $fields) || $fields['token'] === null || $fields['token'] === '') {
+            $fields['token'] = $prior['token'] ?? '';
+        }
         abort_if($fields['token'] === '', 422);
         $check = $this->post('my/credit', $fields['token'], []);
         abort_unless(in_array($check['return']['status'] ?? null, [200, '200'], true)

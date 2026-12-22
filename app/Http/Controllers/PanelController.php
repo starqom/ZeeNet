@@ -20,12 +20,23 @@ final class PanelController
     public function csrf(Request $request)
     {
         $setup = env('ZN_SETUP_FILE') && ! $this->sms->owner();
-        $defaults = $setup && env('ZN_DEFAULTS_FILE')
-            ? json_decode(SecretFile::read('ZN_DEFAULTS_FILE'), true) : [];
+        $defaults = ['from' => '500010', 'pattern_id' => 1891, 'variable' => 'verification-code', 'format' => 'string'];
+        if ($setup && env('ZN_DEFAULTS_FILE')) {
+            try {
+                $custom = json_decode(SecretFile::read('ZN_DEFAULTS_FILE'), true, 512, JSON_THROW_ON_ERROR);
+                if (is_array($custom)) {
+                    $defaults = array_replace($defaults, array_intersect_key(
+                        $custom, array_flip(['from', 'pattern_id', 'variable', 'format'])
+                    ));
+                }
+            } catch (\Throwable) {
+                // Missing or malformed local defaults never block setup; public defaults stay in effect.
+            }
+        }
 
         return response()->json([
             'csrf' => $request->session()->token(), 'setup' => $setup,
-            'defaults' => (object) array_intersect_key($defaults, array_flip(['from', 'pattern_id', 'variable', 'format'])),
+            'defaults' => $setup ? (object) array_intersect_key($defaults, array_flip(['from', 'pattern_id', 'variable', 'format'])) : (object) [],
         ]);
     }
 
@@ -90,7 +101,8 @@ final class PanelController
 
     public function logout(Request $request)
     {
-        $this->access->actor($request);
+        $actor = $this->access->actor($request);
+        $this->access->support($request, $actor);
         $this->access->close($request);
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -103,11 +115,23 @@ final class PanelController
         return response()->json($this->access->projection($request, $this->access->actor($request), $account));
     }
 
+    public function supportTargets(Request $request)
+    {
+        $actor = $this->access->actor($request);
+
+        return response()->json(['targets' => $this->access->supportTargets($request, $actor)]);
+    }
+
     public function open(Request $request, string $account)
     {
         $actor = $this->access->actor($request);
         $data = $request->validate(['reason' => ['required', 'string', 'max:160']]);
-        $this->access->open($request, $actor, $account, $data['reason']);
+        $reason = trim($data['reason']);
+        if ($reason === '') {
+            $this->access->denied($actor->id, $account, 'support.open');
+            abort(422);
+        }
+        $this->access->open($request, $actor, $account, $reason);
 
         return $this->current($request);
     }
@@ -116,7 +140,11 @@ final class PanelController
     {
         $actor = $this->access->actor($request);
         $support = $this->access->support($request, $actor);
-        abort_unless($support && $support->id === $request->header('X-Support-Id'), 404);
+        $header = (string) $request->header('X-Support-Id');
+        if (! $support || ! hash_equals($support->id, $header)) {
+            $this->access->denied($actor->id, $support?->account_id, 'support.close');
+            abort(404);
+        }
         $this->access->close($request);
 
         return $this->current($request);

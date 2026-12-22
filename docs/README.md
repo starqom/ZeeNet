@@ -1,188 +1,240 @@
 # ZeeNet V5 Documentation Map
 
-This is the proposed documentation structure for the public, refined ZeeNet V5 baseline. It separates current requirements and architecture from historical material, keeps decisions traceable to archive-relative sources, and gives each topic a single canonical home.
+Reconciled 2026-12-22 against the repository working tree (base `6bc37111e27e0e379e0aa4a56981ccfd7bc0d56b` plus the current uncommitted panel changes). This is the single navigation map for the public, refined ZeeNet V5 baseline. It gives each topic one canonical reference, records the per-file documentation disposition from a fresh inventory, and keeps historical/provenance material separate from current rules.
 
-## Proposed structure
+**Status authority:** [`07-plan/plan-status.json`](07-plan/plan-status.json) is the **only** authoritative source for plan-row status, receipts, accepted/pending counts, phase order, and percentages. The Persian dashboard under `.zeenet/local/dashboard/index.html` is generated from it. Any count written in prose or in a historical report is a dated snapshot and loses to the ledger.
+
+## Current documentation tree
 
 ```text
-.
-├── .gitattributes
-├── .gitignore
-├── README.md
-├── infra/
-│   ├── README.md
-│   ├── compose.yaml
-│   ├── env/
-│   ├── nginx/
-│   ├── php/
-│   ├── redis/
-│   ├── smoke/
-│   ├── stack.sh
-│   └── verify.sh
-├── release/
-│   └── runtime.lock.json
-├── tools/
-│   ├── zn_lease.py
-│   ├── zn_lease.sh
-│   ├── verify_p0_05.py
-│   ├── verify_p0_05.sh
-│   ├── probe_github_access.py
-│   ├── main_protection.py
-│   ├── zn_shift.py
-│   ├── zn_shift.sh
-│   ├── verify_p0_06_07.py
-│   ├── verify_p0_06_07.sh
-│   ├── zn_ops.py
-│   ├── zn_ops.sh
-│   ├── verify_p0_08_09_10.py
-│   ├── verify_p0_08_09_10.sh
-│   ├── zn_release.py
-│   ├── zn_release.sh
-│   ├── verify_p0_11.py
-│   ├── verify_p0_11.sh
-│   ├── zn_recovery.py
-│   ├── zn_recovery.sh
-│   ├── verify_p0_14_16.py
-│   ├── verify_p0_14_16.sh
-│   ├── zn_template.py
-│   ├── verify_p0_17.py
-│   ├── verify_p0_17.sh
-│   ├── zn_checklist.py
-│   ├── measure_p1_01.py
-│   ├── p1_graph_evidence.py
-│   └── graph_check.py
-└── docs/
-    ├── README.md
-    ├── 00-governance/
-    │   ├── authority-and-change-control.md
-    │   ├── repository-visibility.md
-    │   ├── repository-access-policy.md
-    │   ├── source-register.md
-    │   ├── source-register.json
-    │   ├── conflicts-register.md
-    │   └── gaps-and-missing-items.md
-    ├── 01-requirements/
-    │   ├── business-requirements.md
-    │   ├── security-and-access-requirements.md
-    │   └── non-functional-requirements.md
-    ├── 02-architecture/
-    │   ├── adr-0001-v5-platform-architecture.md
-    │   ├── adr-0002-local-docker-development-first.md
-    │   ├── v5-architecture.md
-    │   ├── data-and-integration.md
-    │   └── security-and-privacy.md
-    ├── 03-finance/
-    │   ├── wallet-and-billing.md
-    │   └── refunds-and-settlement.md
-    ├── 04-sms-engine/
-    │   ├── sms-engine-contract.md
-    │   ├── campaign-and-messaging-rules.md
-    │   └── inbox-and-monitoring.md
-    ├── 05-ui/
-    │   └── ui-and-ux-standards.md
-    ├── 06-operations/
-    │   ├── capacity-and-performance.md
-    │   ├── delivery-gates-and-evidence.md
-    │   ├── phase-b-protection-and-ci-plan.md
-    │   └── writer-lease-workflow.md
-    ├── 07-plan/
-    │   ├── v5-rebuild-plan.md
-    │   ├── plan-status.json
-    │   ├── p0-01-execution-report.md
-    │   ├── p0-03-execution-report.md
-    │   ├── p0-04-execution-report.md
-    │   ├── p0-05-execution-report.md
-    │   ├── p0-11-execution-report.md
-    │   ├── p0-17-execution-report.md
-    │   ├── p0-local-development-gate-report.md
-    │   ├── p1-01-capacity-report.md
-    │   ├── p1-graphify-evaluation-report.md
-    │   ├── p1-dependency-review.md
-    │   └── p1-start-readiness-assessment.md
-    └── 08-analysis/
-        ├── requirements-extraction-matrix.md
-        └── historical-and-superseded-material.md
+docs/
+├── README.md                         # this map, canonical topics, inventory, glossary
+├── PROJECT_MEMORY.md                 # durable context and decisions (not a status ledger)
+├── PHASE_HANDOFF.md                  # session continuation handoff (not a status ledger)
+├── 00-governance/
+│   ├── authority-and-change-control.md
+│   ├── repository-visibility.md
+│   ├── repository-access-policy.md
+│   ├── source-register.md
+│   ├── source-register.json
+│   ├── conflicts-register.md
+│   └── gaps-and-missing-items.md
+├── 01-requirements/
+│   ├── business-requirements.md
+│   ├── security-and-access-requirements.md
+│   └── non-functional-requirements.md
+├── 02-architecture/
+│   ├── adr-0001-v5-platform-architecture.md
+│   ├── adr-0002-local-docker-development-first.md
+│   ├── adr-0003-public-repository.md
+│   ├── adr-0004-local-account-boundaries.md
+│   ├── v5-architecture.md
+│   ├── module-boundaries.md
+│   ├── data-and-integration.md
+│   ├── security-and-privacy.md
+│   └── openapi.json
+├── 03-finance/
+│   ├── wallet-and-billing.md
+│   └── refunds-and-settlement.md
+├── 04-sms-engine/
+│   ├── sms-engine-contract.md
+│   ├── campaign-and-messaging-rules.md
+│   ├── inbox-and-monitoring.md
+│   └── result-v1.schema.json
+├── 05-ui/
+│   ├── page-map.md
+│   └── ui-and-ux-standards.md
+├── 06-operations/
+│   ├── capacity-and-performance.md
+│   ├── delivery-gates-and-evidence.md
+│   ├── phase-b-protection-and-ci-plan.md
+│   └── writer-lease-workflow.md
+├── 07-plan/
+│   ├── plan-status.json              # sole machine-readable status ledger
+│   ├── v5-rebuild-plan.md
+│   ├── p0-01-execution-report.md
+│   ├── p0-03-execution-report.md
+│   ├── p0-04-execution-report.md
+│   ├── p0-05-execution-report.md
+│   ├── p0-11-execution-report.md
+│   ├── p0-17-execution-report.md
+│   ├── p0-local-development-gate-report.md
+│   ├── p0-local-review.md
+│   ├── p1-01-capacity-report.md
+│   ├── p1-05-local.md
+│   ├── p1-06-source.md
+│   ├── p1-dependency-review.md
+│   ├── p1-graphify-evaluation-report.md
+│   ├── p1-local-comparison.md
+│   ├── p1-start-readiness-assessment.md
+│   ├── p1-ui-review.md
+│   ├── p2-access-review.md
+│   ├── p2-04-outbox-review.md
+│   └── zn-r1-panel-review.md          # current ZN-R1 review evidence (added this round)
+└── 08-analysis/
+    ├── requirements-extraction-matrix.md
+    └── historical-and-superseded-material.md
 ```
 
-## Document ownership and purpose
+Repository-level counterparts remain at the root: `README.md` (entry point), `AGENTS.md` (V5 working agreement, not the missing archive `rc11-final/AGENTS.md`), `infra/` (Docker baseline and panel overlay), `release/runtime.lock.json` (accepted P0-11 release lock), `tools/` (lease, shift, watcher/dashboard, release, template, Graphify, recovery, contract/panel checks), `web/` (seeded/pinned upstream source and panel UI), `app/`, `routes/`, `tests/`, and `docs/`.
 
-| Path | Purpose |
+## Single canonical reference per topic
+
+| Topic | Canonical reference | Notes / what it does not decide |
+|---|---|---|
+| Plan row status, receipts, counts, percentages | [`07-plan/plan-status.json`](07-plan/plan-status.json) | Only ledger; prose snapshots never override it. |
+| Source precedence, change and acceptance rules | [`00-governance/authority-and-change-control.md`](00-governance/authority-and-change-control.md) | How a row may move to `accepted`. |
+| Public safety, visibility, publishable material | [`00-governance/repository-visibility.md`](00-governance/repository-visibility.md) | ADR-0003 public-across-phases rule. |
+| Repository access policy and GitHub capability | [`00-governance/repository-access-policy.md`](00-governance/repository-access-policy.md) | P0-05 remains pending; Phase B draft is separate. |
+| Writer lease protocol and recovery | [`06-operations/writer-lease-workflow.md`](06-operations/writer-lease-workflow.md) | Lease CLI/wrapper rules; local shift session is separate. |
+| Delivery gates, evidence levels, non-claims | [`06-operations/delivery-gates-and-evidence.md`](06-operations/delivery-gates-and-evidence.md) | Gate definitions and current dated snapshot. |
+| Open gaps and deferred external gates | [`00-governance/gaps-and-missing-items.md`](00-governance/gaps-and-missing-items.md) | Canonical blocker labels parsed by the dashboard. |
+| Resolved/current conflicts and amendment rationale | [`00-governance/conflicts-register.md`](00-governance/conflicts-register.md) | Older vs current resolution trail. |
+| Source provenance and archive integrity | [`00-governance/source-register.json`](00-governance/source-register.json) / [`00-governance/source-register.md`](00-governance/source-register.md) | 67 classified sources; raw files stay archive-only. |
+| Product scope, roles, journeys | [`01-requirements/business-requirements.md`](01-requirements/business-requirements.md) | Security/NFR docs add obligations, not scope expansion. |
+| Security, privacy, access requirements | [`01-requirements/security-and-access-requirements.md`](01-requirements/security-and-access-requirements.md) | Includes OTP/2FA and sensitive data rules. |
+| Architecture and sequencing decisions | [ADR-0001](02-architecture/adr-0001-v5-platform-architecture.md), [ADR-0002](02-architecture/adr-0002-local-docker-development-first.md), [ADR-0003](02-architecture/adr-0003-public-repository.md), [ADR-0004](02-architecture/adr-0004-local-account-boundaries.md) | ADR IDs are stable and preserved. |
+| Module/API/data boundaries and contracts | [`02-architecture/module-boundaries.md`](02-architecture/module-boundaries.md) and [`02-architecture/openapi.json`](02-architecture/openapi.json) | OpenAPI covers implemented local panel API; D6 remains unresolved. |
+| UI routes, roles, screen matrix | [`05-ui/page-map.md`](05-ui/page-map.md) | Current local routes plus proposed/blocked family matrix. |
+| UI standards, template pin, RTL/Jalali rules | [`05-ui/ui-and-ux-standards.md`](05-ui/ui-and-ux-standards.md) | UI-BASE-01 evidence rules. |
+| SMS engine contract and result event | [`04-sms-engine/sms-engine-contract.md`](04-sms-engine/sms-engine-contract.md) and [`04-sms-engine/result-v1.schema.json`](04-sms-engine/result-v1.schema.json) | Replaceable-engine boundary; no engine may touch business tables. |
+| Durable outbox/inbox/worker/scheduler design | [`07-plan/p2-04-outbox-review.md`](07-plan/p2-04-outbox-review.md), [`02-architecture/module-boundaries.md`](02-architecture/module-boundaries.md) | Native PostgreSQL transport; Horizon/`ext-pcntl` gap is G-19. |
+| Finance rules | [`03-finance/wallet-and-billing.md`](03-finance/wallet-and-billing.md) and [`03-finance/refunds-and-settlement.md`](03-finance/refunds-and-settlement.md) | Commercial values and D6 contracts remain blocked. |
+| Durable session context | [`PROJECT_MEMORY.md`](PROJECT_MEMORY.md) and [`PHASE_HANDOFF.md`](PHASE_HANDOFF.md) | Context only; never a status ledger. |
+| Historical/superseded material | [`08-analysis/historical-and-superseded-material.md`](08-analysis/historical-and-superseded-material.md) | Not active instructions or evidence. |
+
+## Fresh inventory and per-file decisions (2026-12-22)
+
+Inventory method: fresh recursive file listing of `docs/` on 2026-12-22 compared with the real routes/controllers/schema in `routes/api.php`, `app/Http/Controllers`, `app/Modules`, `tools/`, and `web/src`. The fresh inventory contained 56 files; this round added one new evidence report (`07-plan/zn-r1-panel-review.md`), so the current tree contains 57 documentation files. Decision vocabulary: **Keep** (accurate; retained unchanged), **Update** (targeted reconciliation edits in this round), **Rewrite** (rebuilt content map). No original file was deleted or moved: every path is linked from current docs, a historical report, a ledger receipt, or provenance records, and preserving paths avoids breaking receipt evidence. No original file was merged: overlapping topics are resolved by the canonical-reference table above, while dated execution reports remain historical records.
+
+| File | Decision | Reason / disposition |
+|---|---|---|
+| `README.md` | Rewrite | Rebuilt tree, canonical topics, inventory, link check, glossary; removed stale "proposed" tree and no-seed claim. |
+| `PROJECT_MEMORY.md` | Update | Replace stale base/lease/pre-publication snapshot with current published base and pending local changes; keep durable decisions. |
+| `PHASE_HANDOFF.md` | Update | Replace stale 1286d67 continuation state with current base, gates, and next steps; keep format and non-claims. |
+| `00-governance/authority-and-change-control.md` | Keep | Source precedence and change rules remain accurate. |
+| `00-governance/repository-visibility.md` | Keep | ADR-0003 public-across-phases and safety rules accurate. |
+| `00-governance/repository-access-policy.md` | Keep | P0-05 pending status and Phase A/B separation accurate. |
+| `00-governance/source-register.md` | Keep | Human-readable classification of 67 sources; archive integrity unchanged. |
+| `00-governance/source-register.json` | Keep | Machine-readable provenance; validated JSON. |
+| `00-governance/conflicts-register.md` | Keep | Conflict resolution and amendment rationale trail preserved. |
+| `00-governance/gaps-and-missing-items.md` | Update | Clarified G-03 local-comparison scope (no formal benchmark claim) and G-12 `zn_template.py` seed capability for P1. |
+| `01-requirements/business-requirements.md` | Keep | Product scope, roles and journeys unchanged. |
+| `01-requirements/security-and-access-requirements.md` | Keep | Security/OTP/sensitive-data obligations unchanged. |
+| `01-requirements/non-functional-requirements.md` | Keep | Reliability/performance/localization obligations unchanged. |
+| `02-architecture/adr-0001-v5-platform-architecture.md` | Keep | Accepted architecture ADR; ID and provenance preserved. |
+| `02-architecture/adr-0002-local-docker-development-first.md` | Keep | Sequencing ADR; local-first and deferred-gate wording accurate. |
+| `02-architecture/adr-0003-public-repository.md` | Keep | Public visibility ADR; accurate. |
+| `02-architecture/adr-0004-local-account-boundaries.md` | Keep | Account-scoped/admin-support boundary decisions accurate. |
+| `02-architecture/v5-architecture.md` | Keep | Target architecture and historical boundary accurate. |
+| `02-architecture/module-boundaries.md` | Keep | Module edges and table ownership match `ModuleBoundaryTest`. |
+| `02-architecture/data-and-integration.md` | Keep | Entity ownership and integration boundaries accurate. |
+| `02-architecture/security-and-privacy.md` | Keep | Trust boundaries and data classification accurate. |
+| `02-architecture/openapi.json` | Update | Added the real `GET /api/v1/admin/support-targets` operation and updated the v1.2.0 panel contract; validated by `check_contracts.py` against real routes. |
+| `03-finance/wallet-and-billing.md` | Keep | IRR integer policy and wallet rules accurate. |
+| `03-finance/refunds-and-settlement.md` | Keep | Refund lifecycle rules accurate. |
+| `04-sms-engine/sms-engine-contract.md` | Keep | Engine boundary and adapter contract accurate. |
+| `04-sms-engine/campaign-and-messaging-rules.md` | Keep | Campaign limits and recipient rules accurate. |
+| `04-sms-engine/inbox-and-monitoring.md` | Keep | Inbox ACL and monitoring rules accurate. |
+| `04-sms-engine/result-v1.schema.json` | Keep | Language-neutral `sms.result.v1` schema validated by contracts check. |
+| `05-ui/page-map.md` | Update | Authority paragraph now lists the real active local routes (`/`, `/users`, `/settings/otp`, sign-in/logout) and current admin/support UI slice; proposed/deferred matrix unchanged. |
+| `05-ui/ui-and-ux-standards.md` | Keep | Template pin, Persian RTL, Jalali/rial and privacy standards accurate. |
+| `06-operations/capacity-and-performance.md` | Keep | Capacity targets and stop conditions accurate. |
+| `06-operations/delivery-gates-and-evidence.md` | Update | Refreshed baseline snapshot date/SHA; corrected `zn_template.py` seed wording for P1; kept D6/D7/deferred gate boundaries. |
+| `06-operations/phase-b-protection-and-ci-plan.md` | Keep | Draft plan only; no setting applied. |
+| `06-operations/writer-lease-workflow.md` | Keep | Lease commands/protocol accurate. |
+| `07-plan/plan-status.json` | Update | Sole ledger: snapshot date/notes refreshed with 2026-12-22 status, no row status or receipt fabricated. |
+| `07-plan/v5-rebuild-plan.md` | Update | Snapshot line now names the published base `6bc3711` plus current uncommitted ZN-R1 changes; counts remain ledger-only and unchanged. |
+| `07-plan/p0-01-execution-report.md` | Keep | Historical accepted report; dated snapshot preserved. |
+| `07-plan/p0-03-execution-report.md` | Keep | Historical accepted report; dated snapshot preserved. |
+| `07-plan/p0-04-execution-report.md` | Keep | Historical accepted report; dated snapshot preserved. |
+| `07-plan/p0-05-execution-report.md` | Update | Replaced a broken anchor link with the existing canonical repository-visibility path; historical content preserved. |
+| `07-plan/p0-11-execution-report.md` | Keep | Historical accepted report; local-only scope preserved. |
+| `07-plan/p0-17-execution-report.md` | Keep | Historical accepted read-only provenance report; later P1 seed capability is recorded in current docs/ledger. |
+| `07-plan/p0-local-development-gate-report.md` | Keep | Accepted gate record; preserved. |
+| `07-plan/p0-local-review.md` | Keep | Historical review record; preserved. |
+| `07-plan/p1-01-capacity-report.md` | Keep | Accepted local capacity report; preserved. |
+| `07-plan/p1-05-local.md` | Keep | Local foundation evidence record; preserved. |
+| `07-plan/p1-06-source.md` | Keep | Seed provenance evidence record; preserved. |
+| `07-plan/p1-dependency-review.md` | Update | Clarified historical pre-install tense; candidate targets are not claimed as installed by that review. |
+| `07-plan/p1-graphify-evaluation-report.md` | Keep | Local GF-01..GF-04 report with GF-05/D7 blocker; accurate. |
+| `07-plan/p1-local-comparison.md` | Keep | Development-only comparison amendment; does not grant D7/GF-05 or receipts. |
+| `07-plan/p1-start-readiness-assessment.md` | Keep | Historical start assessment; current status explicitly delegated to ledger. |
+| `07-plan/p1-ui-review.md` | Keep | Historical UI evidence with its digest; not reusable for the current panel UI. |
+| `07-plan/p2-access-review.md` | Keep | Independent P2-03 review record and non-blocking observations. |
+| `07-plan/p2-04-outbox-review.md` | Keep | Independent P2-04 review record and non-blocking observations. |
+| `08-analysis/historical-and-superseded-material.md` | Keep | Historical-material boundary accurate. |
+| `08-analysis/requirements-extraction-matrix.md` | Keep | Source-to-requirement traceability accurate. |
+
+New evidence file added after the 56-file inventory: `07-plan/zn-r1-panel-review.md` — **Add** — current ZN-R1 review evidence carrying the current `web_digest`, screenshot hashes, executed local checks, and role records; no original doc was deleted or merged.
+
+### Conflicts reconciled in this round
+
+- **Stale tree map / proposed wording:** the old `README.md` tree omitted ADRs 0003/0004, `openapi.json`, `page-map.md`, P1/P2 reports, and JSON schemas. Rebuilt from the actual 56-file inventory; current tree is the 56 original files plus the new current-review evidence file, 57 files total.
+- **False "no seed command" claim:** `tools/zn_template.py` now exposes `inspect`, `seed`, `diff`, `draft`, and `verify`; P0-17 acceptance remains read-only provenance, while P1-06/P1-07 used the seed/dependency workflow and carry their own ledger receipts. Corrected in this map, `delivery-gates-and-evidence.md`, and gap G-12.
+- **Stale UI map:** `page-map.md` said only `/` was active. The real local UI now serves `/` (diagnostics/account dashboard and sign-in), `/users` (admin support-target list with row details/support actions), and `/settings/otp` (owner-only OTP settings); full P2-05 menus/profile remain pending. Updated without promoting any proposed/P3 row.
+- **D7 / local comparison wording:** G-03 no longer implies a completed formal benchmark; it records the 2026-12-20 development-only comparison and keeps formal GF-05, second-member handoff, exact usage, and `.zeenet/reports/Graphify.json` open.
+- **Dependency review tense:** candidate versions are clearly labeled as review-time candidates; later P1-06/P1-07 completion is cited only to the ledger.
+- **Stale memory/handoff snapshots:** both now reference base `6bc3711` (published by watcher) and the current uncommitted panel changes instead of the pre-publication `1286d67` state.
+- **Historical reports:** P0/P1/P2 dated reports keep their original snapshots and receipts; no historical ID, ADR ID, provenance hash, or report was deleted or rewritten to look current.
+
+## Repository tooling map
+
+| Tool(s) | Role and scope |
 |---|---|
-| `README.md` | Repository entry point, current status, guardrails, non-claims |
-| `infra/README.md` | P0-04 minimal Docker Compose infrastructure baseline: pinned images, environment profiles, networks, secrets, limits, commands, verification, non-claims |
-| `tools/zn_lease.py`, `tools/zn_lease.sh` | P0-05 agent-agnostic writer-lease CLI + shared Bash wrapper (row pending acceptance; cooperative client-side control) |
-| `tools/verify_p0_05.py`, `tools/verify_p0_05.sh` | Deterministic local P0-05 lease verification against a temporary bare remote; no GitHub or Docker dependency |
-| `tools/probe_github_access.py` | Read-only GitHub server-side access-control state/capability probe; GET requests only |
-| `tools/main_protection.py` | Owner-confirmed Phase A classic branch-protection plan/apply helper for `main`; read-only by default, explicit `--apply --confirm-owner` required for the single PUT mutation |
-| `tools/zn_shift.py`, `tools/zn_shift.sh` | Independent P0-06/P0-07 agent-agnostic team bootstrap/shift CLI + shared Bash wrapper: `bootstrap`, `sync`/`sync --check`, `stop`, `end-shift`, `recover`, `validate`, `status`, shared `launch` for OpenCode/Claude Code/Codex |
-| `tools/verify_p0_06_07.py`, `tools/verify_p0_06_07.sh` | Deterministic local P0-06/P0-07 fixture verification (bootstrap, wrapper/launcher, sync/stale, network loss, conflicts, crashed lock expiry, corrupt lock); no GitHub mutation, force-push, auto-stash, or container start |
-| `tools/zn_ops.py`, `tools/zn_ops.sh` | P0-08/P0-09/P0-10 local ops CLI + shared Bash wrapper: debounced lease-guarded watcher with affected checks, receipt, fast-forward commit/push (no force-push/auto-stash/deletion); secret/sensitive/private-data scanner; Persian RTL A4 dashboard generator reading status rows/ticks/percentage/active step from `plan-status.json` plus blocker labels from the canonical gaps register, with `--watch` refresh, separate local/GitHub/VPS cards, and the `data-version="vps"` card labeled `نسخه VPS` showing **Unknown** until real deployment, and the accepted `P0-LDG-01` gate/deferred-scope section from `plan-status.json` (gate accepted 2026-12-19; P0-10 accepted local scope; P0-08/P0-09 pending) |
-| `tools/verify_p0_08_09_10.py`, `tools/verify_p0_08_09_10.sh` | Deterministic local P0-08/P0-09/P0-10 fixture verification (single watcher lock, lease/session block, debounce reset, affected-test failure/worktree-change/stale-base blocks, receipt/commit/push/lease checkpoint, synthetic secret/sensitive-data negatives, A4/RTL dashboard counts/blocks/versions/gate section, `--watch` auto-refresh); no GitHub/VPS mutation or row acceptance |
-| `tools/zn_release.py`, `tools/zn_release.sh` | P0-11 accepted local immutable-release pipeline CLI + shared Bash wrapper (`inspect`, `release`, `verify-manifest`): reads only fixed-revision Git objects, enforces clean HEAD/worktree, lock/lint/build/scan/health/manifest gates, revision-scoped immutable image tag and ignored manifest; no code-sync/Git/registry/VPS mutation |
-| `tools/verify_p0_11.py`, `tools/verify_p0_11.sh` | Deterministic local P0-11 fixture verification against temporary Git repos and the local Docker daemon: lock/tamper/fixed-revision/forbidden-instruction/PECL/healthcheck negatives, failing build/scan/health gates create no tag/manifest, immutable-tag conflict, positive release, manifest verification; local fixture scope only; accepted as P0-11 evidence |
-| `tools/zn_recovery.py`, `tools/zn_recovery.sh` | P0-14/P0-16 local test-profile helper (pending/deferred external gate): PostgreSQL custom-format backup/restore with confirmation/digest guards, Redis protection check/manual snapshot backup, local image deploy/rollback with real health and data checks, automatic restoration of the previous healthy image, and ignored local state; never contacts GitHub/registry/VPS and never removes named volumes |
-| `tools/verify_p0_14_16.py`, `tools/verify_p0_14_16.sh` | Deterministic local P0-14/P0-16 synthetic-data verification: PostgreSQL dump/restore negative cases and destructive-loss restore, Redis AOF/protection/snapshot/isolated restore, restart persistence, controlled unhealthy release failure, stale/no-op deploy and stale-state refusal, rollback rejection, and healthy rollback with data intact; local test profile only, no row acceptance |
-| `tools/zn_template.py` | P0-17 accepted read-only upstream template provenance inspector (`inspect`): reads local Git objects from an approved mirror at the pinned commit, verifies commit/tree/parent/blobs/file count/license/package/lock metadata, fails closed on mismatch; no seed/copy/install command |
-| `tools/verify_p0_17.py`, `tools/verify_p0_17.sh` | P0-17 accepted deterministic provenance verification and ignored witness snapshot writer (`.zeenet/local/template/witness.json`): synthetic mismatch/malformed negatives, upstream identity check, witness/ignored-path guard, refuses `web/` or `.zeenet/template/base.json`; read-only scope |
-| `tools/zn_checklist.py` | Shared receipt digest helper: LF/UTF-8-no-BOM SHA-256 for the Graphify report path contract (`digest(path)`) and CLI `digest <path>`; no evidence creation or approval |
-| `tools/measure_p1_01.py` | P1-01 bounded local Docker `test`-profile capacity measurement: approved ceilings/scenarios/thresholds, idle/load CPU and memory, `/healthz` and `/` p95/p99, `pgbench` SELECT, Redis operations/eviction, disk floor, cost and stop conditions; raw JSON stays under Git-ignored `.zeenet/local/p1-01/`, never removes named volumes |
-| `tools/p1_graph_evidence.py` | P1 local Graphify GF-01..GF-04 evidence harness: real approved CLI execution in isolated local environment, sensitive-environment stripping, loopback-only network guard, current-state query/explain/path evidence, clean/dirty scan controls, stale-graph rejection/refresh/diff/pre-merge control; no GF-05 fabrication, no `.zeenet/reports/Graphify.json`, raw artifacts stay under Git-ignored `.zeenet/local/graphify/` |
-| `tools/graph_check.py` | Fail-closed local D7 structural checker and LF-normalized scope fingerprint (`--fingerprint`): validates provenance, local run/graph/report structure, freshness, receipt `facts.graph_sha256` linkage; reports missing report as blocked and cannot prove attribution or benchmark correctness |
-| `release/runtime.lock.json` | P0-11 release lock: pinned base digest, image version, PECL `redis-6.3.0`, required/forbidden extensions, SHA-256 of locked `infra/php` context inputs, healthcheck path, runtime scan policy and size budget |
-| `docs/README.md` | This map, reading order, and structure rationale |
-| `00-governance/authority-and-change-control.md` | Source precedence, status vocabulary, change and acceptance rules |
-| `00-governance/repository-visibility.md` | Public/private status, publication checks, publishable vs forbidden material |
-| `00-governance/repository-access-policy.md` | P0-05 access policy (pending row): five-developer seats, MFA/personal credentials, least privilege, writer-lease/viewer rules, owner-confirmed Phase A `main` protection, deferred Phase B server-side targets, suspended second-member/device evidence |
-| `00-governance/source-register.md` | Human-readable classification of all 67 sources, archive integrity summary |
-| `00-governance/source-register.json` | Machine-readable source inventory with hashes, classes, authority, disposition |
-| `00-governance/conflicts-register.md` | Older/current conflicts and how each is resolved or still open |
-| `00-governance/gaps-and-missing-items.md` | Missing `AGENTS.md`, missing evidence, open owner/architecture inputs |
-| `01-requirements/business-requirements.md` | Current product model, roles, journeys, contacts, recipients, providers, campaigns |
-| `01-requirements/security-and-access-requirements.md` | Identity, OTP/2FA, authorization, sensitive data, files/exports, threat controls |
-| `01-requirements/non-functional-requirements.md` | Reliability, performance, recoverability, observability, localization, engineering quality |
-| `02-architecture/adr-0001-v5-platform-architecture.md` | Accepted V5 platform architecture ADR (P0-02): Laravel/Docker/VPS, PostgreSQL, Redis, SMS-engine boundary, template-first UI, gates and consequences; sequencing amended by ADR-0002 |
-| `02-architecture/adr-0002-local-docker-development-first.md` | Historical local entry and deferred staging policy |
-| `02-architecture/v5-architecture.md` | Active target architecture vs historical runtime, deployment and environment boundaries |
-| `02-architecture/data-and-integration.md` | Module/entity ownership, data rules, durable messaging, API/report/export boundaries |
-| `02-architecture/security-and-privacy.md` | Trust boundaries, data classification, secret/PII handling, privacy architecture |
-| `03-finance/wallet-and-billing.md` | IRR integer policy, wallet, top-up/tax, panel purchase, gifts, pricing snapshots, invoices |
-| `03-finance/refunds-and-settlement.md` | Reservation/release/settlement lifecycle, billable statuses, refund destination, aggregated refund row |
-| `04-sms-engine/sms-engine-contract.md` | Replaceable engine boundary, ownership, queue/lease/idempotency, adapter contract |
-| `04-sms-engine/campaign-and-messaging-rules.md` | Campaign limits, recipient rules, scheduling, segmentation boundary, polling, reporting |
-| `04-sms-engine/inbox-and-monitoring.md` | Inbound inbox ACL, monitoring domains, incident handling, reports/exports |
-| `05-ui/ui-and-ux-standards.md` | Template pin, Iranian RTL/Jalali/rial UI rules, tables, cards, modal, privacy projection |
-| `06-operations/capacity-and-performance.md` | Capacity target, experiments, metrics, stop conditions, host constraints |
-| `06-operations/delivery-gates-and-evidence.md` | Formal gates, local evidence and independent review requirements |
-| `06-operations/phase-b-protection-and-ci-plan.md` | Draft Phase B GitHub protection and CI plan (deferred): current baseline, personal/organization/private options, required PR/lease check design, CI security boundary, onboarding/MFA, temporary write grants, owner-gated rollout, rollback, and non-claims; no setting applied |
-| `06-operations/writer-lease-workflow.md` | P0-05 shared writer-lease commands, exit codes, shift/viewer/recovery procedures (including `zn_shift stop`/`end-shift`/`recover`), and OpenCode/Claude Code/Codex protocol |
-| `07-plan/v5-rebuild-plan.md` | Refined V5 plan summary, phase counts, local-Docker-first sequencing and accepted `P0-LDG-01` status, P0 queue, P1 entry status, privacy status |
-| `07-plan/plan-status.json` | Authoritative ledger. Consult it for current counts, receipts, and pending rows; prose snapshots are historical context only. |
-| `07-plan/p0-01-execution-report.md` | P0-01 scope, accepted evidence, independent review result, non-claims, four-line report |
-| `07-plan/p0-03-execution-report.md` | Accepted P0-03 environment validation: exact tool versions, resources, access, container probe, ADR-0001 compatibility, checklist, and review record |
-| `07-plan/p0-04-execution-report.md` | Accepted P0-04 minimal Docker Compose infrastructure baseline: pinned images, profiles, private network, volumes, secrets, resource limits, verification evidence, checklist, and review record |
-| `07-plan/p0-05-execution-report.md` | Pending P0-05 independent deliverables: access policy, writer-lease tooling, local deterministic lease verification transcript, read-only GitHub capability snapshot, suspended second-member/unauthorized-push evidence, candidate review record, and pointer to the draft Phase B plan |
-| `07-plan/p0-11-execution-report.md` | Accepted P0-11 immutable-release pipeline: hardened runtime Dockerfile, release lock, gate design, deterministic fixture transcript, actual local release evidence at fixed revision `40eb10b9d67d`, independent review record, non-claims (no registry/CI/VPS) |
-| `07-plan/p0-local-development-gate-report.md` | Accepted `P0-LDG-01` local-development readiness gate: criteria and evidence, deferred external gates, independent review checklist, acceptance record, non-claims; owner approval and independent read-only review PASS recorded 2026-12-19; P1 entered in local scope with all rows pending at entry (P1-01 later accepted 2026-12-20) |
-| `07-plan/p1-01-capacity-report.md` | P1-01 owner-approved pre-load local limits/scenarios/thresholds/cost and bounded PASS measurements on the existing test profile; tooling-defect note, reproduction, non-claims; independent review PASS and P1-01 accepted 2026-12-20 with non-blocking observations recorded; receipt in `plan-status.json` |
-| `07-plan/p1-graphify-evaluation-report.md` | P1 Graphify evaluation: owner-approved provenance/offline isolated install, real local GF-01..GF-04 PASS evidence included in independent review PASS on 2026-12-20, GF-05/D7 blocker, absent `.zeenet/reports/Graphify.json`, non-claims; P1-02..P1-04 remain pending with no receipts |
-| `07-plan/p1-dependency-review.md` | P1-06/P1-07 pre-install read-only dependency review snapshot: pinned upstream package/lock facts, banned Vite/Axios versions, compatible candidate `vite 7.3.8`/`axios 1.22.0` with OSV check, no install/lock edit at review time, non-claims; candidate scope confirmed in independent review; P1-06/P1-07 were subsequently accepted (current status and receipts only in `plan-status.json`) |
-| `07-plan/p1-start-readiness-assessment.md` | Historical P1 entry and capacity review, superseded for counts by the plan ledger |
-| `07-plan/p0-17-execution-report.md` | Accepted P0-17 read-only upstream provenance: pinned commit/tree/blobs/license/package/lock, banned dependency versions for P1 review, witness snapshot, deterministic verifier transcript, independent review record, no-seeding evidence |
-| `08-analysis/requirements-extraction-matrix.md` | Traceability from source documents to refined requirement topics |
-| `08-analysis/historical-and-superseded-material.md` | What is historical only and must not guide active implementation |
+| `tools/zn_lease.py`, `.sh` | Shared writer-lease CLI/wrapper (`status`, `acquire`, `renew`, `release`, `guard`, `recover`); cooperative Git-ref lock. |
+| `tools/verify_p0_05.*` | Deterministic local fixture verification of lease protocol and failure cases. |
+| `tools/probe_github_access.py`, `tools/main_protection.py` | Read-only GitHub capability probe and owner-confirmed Phase A branch-protection helper; Phase B remains a draft. |
+| `tools/zn_shift.py`, `.sh`, `tools/verify_p0_06_07.*` | Agent-agnostic local shift lifecycle (`bootstrap`, `sync`, `stop`, `end-shift`, `recover`, `validate`, `status`, shared `launch`) and fixture verification. |
+| `tools/zn_ops.py`, `.sh` | Local watcher (`watch --once`), public-safety scanner (`scan --all`), and Persian A4 dashboard generator (`dashboard`) reading `plan-status.json` plus canonical gap labels. |
+| `tools/verify_p0_08_09_10.*` | Deterministic local fixture verification for watcher/scan/dashboard. |
+| `tools/zn_release.py`, `.sh`, `tools/verify_p0_11.*` | Local immutable-release pipeline (`inspect`, `release`, `verify-manifest`) using `release/runtime.lock.json`; no registry/VPS/Git mutation. |
+| `tools/zn_recovery.py`, `.sh`, `tools/verify_p0_14_16.*` | Local synthetic test-profile PostgreSQL dump/restore, Redis protection/snapshot/restore, restart persistence, and local image deploy/rollback checks. |
+| `tools/zn_template.py` | Template tooling: `inspect` (read-only provenance acceptance for P0-17), `seed` (P1-06 controlled extraction), `diff`, `draft`, `verify` (review/screenshot metadata checks; does not prove reviewer authenticity or visual correctness). |
+| `tools/verify_p0_17.*`, `tools/verify_ui_receipts.py` | P0-17 witness verification against an approved mirror and in-memory UI receipt guard tests. |
+| `tools/zn_checklist.py` | LF/UTF-8-no-BOM SHA-256 digest helper used by the Graphify report contract. |
+| `tools/measure_p1_01.py`, `tools/p1_graph_evidence.py`, `tools/graph_check.py` | Bounded local capacity measurement, local Graphify GF-01..GF-04 evidence harness, and fail-closed Graphify structural/fingerprint checker. |
+| `tools/verify_p1_api.py`, `tools/verify_p1_seed.py`, `tools/check_web_lock.mjs` | Isolated P1 API outage/contract checks, P1-06 seed check against an approved mirror, and offline pnpm-lock banned/source check. |
+| `tools/check_contracts.py` | Offline contract verification: real route list vs `docs/02-architecture/openapi.json`, plus `sms.result.v1` schema fixtures/negatives. |
+| `tools/panel_smoke.mjs` | Current panel browser acceptance smoke against the compiled `web/dist` and isolated test API on `127.0.0.1:18080` with synthetic fixtures cleaned in `finally`. |
+| `tools/ui_smoke.mjs` | Template/reference capture smoke (`original`, `rtl`, `result` stages) using local Playwright dependency. |
+| `infra/panel.sh`, Compose overlay files | Local live/test diagnostic stacks on `127.0.0.1:8282` and `127.0.0.1:18080`; automated checks and tests use synthetic fixtures and never call a real provider/SMS service, while owner-run live provider setup/verification remains a separate unclaimed step. |
+
+## Inline glossary
+
+| Term | Meaning in this repository |
+|---|---|
+| `P0`..`P11` | Plan phases; only P0–P3 are within current owner mission, and P3+ need explicit owner command before starting. |
+| Row / receipt | Plan row in `plan-status.json`; `receipt` records accepted evidence and review. Empty receipt = not accepted. |
+| `P0-LDG-01` | Local Docker Development Readiness Gate, accepted 2026-12-19 for local synthetic scope only. |
+| `P1-02`..`P1-04` / `GF-01`..`GF-05` | Graphify evaluation rows and gate evidence items; GF-05/formal D7 remain blocked. |
+| `D6` | Unresolved commercial/provider contract gate (`release-ready=false`). |
+| `D7` | Graphify gate; formal closure/production remains open despite local GF-01..GF-04 evidence. |
+| `UI-BASE-01` | Template provenance/evidence gate for the pinned `satnaing/shadcn-admin` source. |
+| Writer lease | Single-writer Git ref lock managed by `tools/zn_lease.py`/`.sh`; others are viewers while active. |
+| Panel session / actor | Server-side session for an authenticated `panel_principals` row; actor is never replaced by a customer identity during support. |
+| Support context | Time-limited admin access context (`support_sessions`, `X-Support-Id`) revalidated on every request, audited, and ended explicitly or on expiry/revocation. |
+| Outbox / inbox / lease / fence | P2-04 durable PostgreSQL transport: queued result rows, transactional dedupe, worker lease with fencing token, Redis ID-only wakeup. |
+| Masked projection | Server returns only allow-listed fields (e.g. masked account IDs); no private payloads or provider tokens. |
+| Evidence level | Distinguishes executed local tests, static review, deterministic fixture, live/real delivery, and unrun/deferred gates. Never conflate a fake/mocked run with real delivery. |
+| `PASS` / `FAIL` / `BLOCKED` / `HOLD` / `NOT RUN` | Reporting states used honestly: executed success, executed failure, blocked by missing dependency/evidence, held pending decision, or not executed. |
 
 ## Reading order
 
 - **New contributor:** root `README.md` -> authority -> repository visibility/access policy -> business requirements -> V5 architecture -> [ADR-0002](02-architecture/adr-0002-local-docker-development-first.md) -> [gate report](07-plan/p0-local-development-gate-report.md) -> plan status.
 - **Before acting as a writer or reviewer:** [repository access policy](00-governance/repository-access-policy.md) -> [writer-lease workflow](06-operations/writer-lease-workflow.md) -> [delivery gates and evidence](06-operations/delivery-gates-and-evidence.md) -> [gate report](07-plan/p0-local-development-gate-report.md) -> deferred draft [Phase B protection and CI plan](06-operations/phase-b-protection-and-ci-plan.md) only when separately authorized.
-- **Before implementation:** `delivery-gates-and-evidence.md` -> `p0-local-development-gate-report.md` -> `conflicts-register.md` -> `gaps-and-missing-items.md` -> `p1-start-readiness-assessment.md` and the P1 local preparation reports (capacity, Graphify evaluation, dependency review) -> domain-specific requirement and architecture docs.
+- **Before implementation:** `delivery-gates-and-evidence.md` -> `p0-local-development-gate-report.md` -> `conflicts-register.md` -> `gaps-and-missing-items.md` -> P1 local reports (capacity, Graphify evaluation, dependency review) -> module/API/UI contracts.
 - **Before touching money or sending:** financial docs -> SMS engine docs -> security requirements -> architecture security/privacy.
-- **Before UI work:** UI standards -> template pin and evidence rules in delivery gates.
+- **Before UI work:** UI standards -> page map -> template pin and evidence rules in delivery gates.
 - **Audit/provenance:** source register -> requirements extraction matrix -> historical material.
+
+## Link and encoding verification
+
+Run after the 2026-12-22 reconciliation: relative Markdown links and in-document anchors are checked locally with a deterministic script; every documentation file is UTF-8 without BOM, LF line endings, and all JSON files parse. Result: **57 documentation files (53 Markdown, 4 JSON), 629 relative links checked, 0 broken paths or anchors, 0 encoding/BOM/CRLF/JSON issues.**
 
 ## Structure rationale
 
-- **One topic, one canonical doc.** Requirements state the obligation; architecture/domain docs explain boundaries and constraints; analysis docs trace provenance.
+- **One topic, one canonical reference.** Requirements state the obligation; architecture/domain docs explain boundaries; reports preserve evidence; analysis docs trace provenance.
 - **Current vs historical is explicit.** Superseded RC11 material is not mixed silently into active rules; conflicts are resolved in the register.
 - **Public-safe by construction.** Raw private sources, exact commercial values, gift amounts, secrets, and personal data stay out of Git. Reader-facing values are symbolic or rule-based, not copies of archive rate tables.
-- **Plan status is evidence-driven.** This tree summarizes the refined snapshot; the archived source plan is not mutated, and acceptance is recorded only with required evidence and independent review.
+- **Plan status is evidence-driven.** Acceptance is recorded only with required evidence and independent review in `plan-status.json`; this tree does not carry status counts.

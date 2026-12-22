@@ -4,7 +4,15 @@
 
 Current scope follows ADR-0004, the conflicts register, the business requirements and the UI standards in this repository. Archive references are owner decisions, RC11 document 02 sections 2–4 and its RC8 and RC11 screen appendices, Global_UI_Standards_FA.md and domain documents 04–08. Use the family numbers to trace the source. The UI design inventory is a reconstructed draft. The operation index matched the SHA-256 of its OpenAPI reconstruction and all family links matched the UI inventory. This verifies traceability only.
 
-Only the local diagnostic dashboard at / is active. All routes below are proposed navigation targets or nested actions. The matrix does not enable a route, issue a grant or authorize implementation in later phases. Do not show disabled sample links. A future menu comes from the server. It must reflect the current account, grants and feature availability, with separate authorization on each API request.
+The baseline matrix below is a **proposed navigation target registry**. It does not enable a route, issue a grant or authorize implementation in later phases. Do not show disabled sample links. A future menu comes from the server. It must reflect the current account, grants and feature availability, with separate authorization on each API request.
+
+### Implemented local routes (2026-12-22 working tree on published base `6bc3711`)
+
+- `/` — sign-in gate at the root when unauthenticated; authenticated account/diagnostics dashboard (`داشبورد` for admins with local diagnostics or `داشبورد حساب` for customers). No global session-impersonation bar; no demo sample routes.
+- `/users` — admin-only support-target list for active accounts where the authenticated admin holds both `support.open` and `account.read`, excluding the actor. Each row exposes independent details (`جزئیات کاربر`) and support-entry (`ورود به پنل این کاربر`) actions. Unauthorized admins and customers get no list; during an active support context the page explains that support is active and blocks further enumeration. Support entry requires a non-empty reason (≤160 chars), shows a persistent banner with masked target, denies admin-only settings/queue/targets while active, and ends via `پایان پشتیبانی` or server expiry/revocation. This is a bounded local UI slice of support access (ADR-0004); it is not full P3-05 role/grant administration and does not accept any pending row.
+- `/settings/otp` — owner-only OTP provider settings (QmSms REST v3): shows public defaults (`500010`, pattern `1891`, variable `verification-code`, string format when applicable), requires password re-confirmation for sensitive changes, accepts an optional new token (empty token preserves the stored encrypted token), and never returns the token to the browser. Non-owner admins see `دسترسی مجاز نیست` / API 403; customers are denied.
+- **Sign out:** account menu (`منوی حساب کاربری`) -> `خروج از حساب` -> server `POST /api/v1/logout` invalidates the session before returning to sign-in; both tabs/sessions become unauthenticated; browser Back/Refresh remain logged out.
+- P2-05..P2-10 (full menus/settings/profile, MoneyInput, Jalali date pickers, generic DataTable, five stat cards, details-eye config) and all P3+ routes remain pending; the matrix rows below are not implemented by this local slice unless listed above.
 
 ## Reading the matrix
 

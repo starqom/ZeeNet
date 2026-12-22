@@ -1,10 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
-import {
-  currentSession,
-  panelRequest,
-  type PanelSession,
-} from '@/stores/auth-store'
+import { panelRequest, type PanelSession } from '@/stores/auth-store'
+import { usePanelSession } from '@/features/auth/session-context'
 import { Button } from '@/components/ui/button'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Header } from '@/components/layout/header'
@@ -17,17 +14,12 @@ export const Route = createFileRoute('/_authenticated/')({
 })
 
 function PanelHome() {
-  const session = useQuery({
-    queryKey: ['panel-session'],
-    queryFn: currentSession,
-    refetchOnMount: false,
-  })
-  if (!session.data) return null
-  if (session.data.diagnostics && !session.data.account_id) return <Dashboard />
+  const session = usePanelSession()
+  if (session.diagnostics && !session.account_id) return <Dashboard />
   return (
     <AccountOverview
-      key={session.data.support_id ?? session.data.actor_id}
-      session={session.data}
+      key={session.support_id ?? session.actor_id}
+      session={session}
     />
   )
 }
@@ -41,13 +33,14 @@ function AccountOverview({ session }: { session: PanelSession }) {
       session.support_id,
     ],
     enabled: Boolean(session.account_id),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       panelRequest(
         'accounts/' + session.account_id,
         'GET',
         undefined,
         undefined,
-        session.support_id ?? undefined
+        session.support_id ?? undefined,
+        signal
       ),
     retry: false,
     gcTime: 0,
@@ -73,11 +66,17 @@ function AccountOverview({ session }: { session: PanelSession }) {
           <CardContent className='grid gap-3 text-sm leading-7'>
             {session.account_id ? (
               account.isError ? (
-                <Button onClick={() => window.location.reload()}>
-                  بررسی دوبارهٔ دسترسی
-                </Button>
+                <div className='grid gap-3'>
+                  <p role='alert'>
+                    دریافت اطلاعات این حساب ممکن نشد یا دسترسی به آن تغییر کرده
+                    است.
+                  </p>
+                  <Button onClick={() => void account.refetch()}>
+                    بررسی دوبارهٔ دسترسی
+                  </Button>
+                </div>
               ) : account.isPending ? (
-                'در حال دریافت حساب…'
+                <p role='status'>در حال دریافت حساب…</p>
               ) : (
                 <>
                   <p>شناسه حساب</p>
@@ -98,8 +97,8 @@ function AccountOverview({ session }: { session: PanelSession }) {
                 <p>ورود دومرحله‌ای با رمز عبور و پیامک تأیید شد.</p>
                 {session.can_configure && (
                   <p>
-                    برای تغییر خط فرستنده، الگو یا توکن از «تنظیمات پیامک ورود»
-                    استفاده کنید.
+                    برای تغییر خط فرستنده، الگو یا توکن، از مسیر «مدیریت ←
+                    تنظیمات ← پیامک ورود» استفاده کنید.
                   </p>
                 )}
               </>

@@ -3,6 +3,7 @@
 namespace App\Modules\Accounts;
 
 use App\Modules\Accounts\Contracts\AccountDirectory;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -39,11 +40,66 @@ final class PanelAccess
             ->pluck('ability')->all();
     }
 
-    private function audit(string $actor, string $target, string $action, bool $allowed): void
+    private function canSupport(object $actor, string $target): bool
+    {
+        return $actor->role === 'admin' && $this->accounts->isActive($target)
+            && array_diff(['support.open', 'account.read'], $this->grants($actor, $target)) === [];
+    }
+
+    private function audit(string $actor, ?string $target, string $action, bool $allowed): void
     {
         DB::table('panel_audit')->insert([
             'actor_id' => $actor, 'target_id' => $target, 'action' => $action, 'allowed' => $allowed,
         ]);
+    }
+
+    public function denied(string $actor, ?string $target, string $action): void
+    {
+        $this->audit($actor, $target, $action, false);
+    }
+
+    private function maskId(string $id): string
+    {
+        return '••••-••••-••••-'.strtoupper(substr($id, -4));
+    }
+
+    /**
+     * Minimal support target list. Only active accounts with both current grants
+     * are returned; disabled accounts, revoked/future grants and the actor itself
+     * are excluded. Active support contexts cannot enumerate other targets.
+     */
+    public function supportTargets(Request $request, object $actor): array
+    {
+        if ($actor->role !== 'admin') {
+            $this->audit($actor->id, null, 'support.targets', false);
+            abort(403);
+        }
+        if ($request->session()->has('support') && $this->support($request, $actor)) {
+            $this->audit($actor->id, null, 'support.targets', false);
+            abort(403);
+        }
+        $query = DB::table('accounts as a')
+            ->join('panel_grants as g', 'g.account_id', '=', 'a.id')
+            ->where('g.principal_id', $actor->id)
+            ->whereIn('g.ability', ['support.open', 'account.read'])
+            ->whereNull('g.revoked_at')
+            ->where('g.granted_at', '<=', now())
+            ->whereNull('a.disabled_at')
+            ->groupBy('a.id')
+            ->havingRaw('count(distinct g.ability) = 2')
+            ->orderBy('a.id');
+        $self = array_values(array_filter([$actor->id, $actor->account_id], 'is_string'));
+        if ($self !== []) {
+            $query->whereNotIn('a.id', $self);
+        }
+        $rows = $query->pluck('a.id')->all();
+        $this->audit($actor->id, null, 'support.targets', true);
+
+        return array_map(fn (string $id) => [
+            'account_id' => $id,
+            'label' => 'حساب کاربری '.strtoupper(substr($id, -4)),
+            'masked_id' => $this->maskId($id),
+        ], $rows);
     }
 
     public function support(Request $request, object $actor): ?object
@@ -52,23 +108,48 @@ final class PanelAccess
         if (! $id || $actor->role !== 'admin') {
             return null;
         }
-        $row = DB::table('support_sessions')->where('id', $id)->where('actor_id', $actor->id)
-            ->whereNull('ended_at')->where('expires_at', '>', now())->first();
-        if (! $row || ! $this->accounts->isActive($row->account_id)
-            || array_diff(['support.open', 'account.read'], $this->grants($actor, $row->account_id))) {
-            $this->close($request);
+        $row = DB::table('support_sessions')->where('id', $id)->where('actor_id', $actor->id)->first();
+        if (! $row) {
+            $request->session()->forget('support');
+            return null;
+        }
+        if ($row->ended_at !== null) {
+            $request->session()->forget('support');
+            return null;
+        }
+        if (CarbonImmutable::parse($row->expires_at)->lte(now())) {
+            $this->endSessionRow($row, 'support.expire');
+            $request->session()->forget('support');
+            return null;
+        }
+        if (! $this->canSupport($actor, $row->account_id)) {
+            $this->endSessionRow($row, 'support.revoke');
+            $request->session()->forget('support');
             return null;
         }
 
         return $row;
     }
 
+    private function endSessionRow(object $row, string $action): void
+    {
+        $updated = DB::table('support_sessions')->where('id', $row->id)
+            ->where('actor_id', $row->actor_id)->whereNull('ended_at')
+            ->update(['ended_at' => now()]);
+        if ($updated) {
+            $this->audit($row->actor_id, $row->account_id, $action, false);
+        }
+    }
+
     public function open(Request $request, object $actor, string $target, string $reason): string
     {
-        $allowed = $actor->role === 'admin' && $this->accounts->isActive($target)
-            && ! array_diff(['support.open', 'account.read'], $this->grants($actor, $target));
+        $reason = trim($reason);
+        $self = $target === $actor->id || ($actor->account_id !== null && $target === $actor->account_id);
+        $allowed = $actor->role === 'admin' && ! $self && $reason !== ''
+            && mb_strlen($reason) <= 160 && $this->canSupport($actor, $target);
         $this->audit($actor->id, $target, 'support.open', $allowed);
         abort_unless($allowed, 404);
+        $this->support($request, $actor);
         $this->close($request);
         $id = (string) Str::uuid();
         DB::table('support_sessions')->insert([
@@ -86,8 +167,12 @@ final class PanelAccess
             $row = DB::table('support_sessions')->where('id', $id)
                 ->where('actor_id', $request->session()->get('actor'))->whereNull('ended_at')->first();
             if ($row) {
-                DB::table('support_sessions')->where('id', $id)->update(['ended_at' => now()]);
-                $this->audit($row->actor_id, $row->account_id, 'support.close', true);
+                $updated = DB::table('support_sessions')->where('id', $id)
+                    ->where('actor_id', $row->actor_id)->whereNull('ended_at')
+                    ->update(['ended_at' => now()]);
+                if ($updated) {
+                    $this->audit($row->actor_id, $row->account_id, 'support.close', true);
+                }
             }
         }
     }
@@ -95,15 +180,18 @@ final class PanelAccess
     public function projection(Request $request, object $actor, string $target): array
     {
         $support = $this->support($request, $actor);
-        $allowed = $actor->role === 'customer' ? $actor->account_id === $target
-            : $support && $support->account_id === $target && $support->id === $request->header('X-Support-Id');
-        $this->audit($actor->id, $target, 'account.read', $allowed);
-        abort_unless($allowed, 404);
         $fields = ['id'];
         if ($actor->role === 'customer' || in_array('account.created_at', $this->grants($actor, $target), true)) {
             $fields[] = 'created_at';
         }
+        $row = $this->accounts->isActive($target)
+            ? DB::table('accounts')->where('id', $target)->whereNull('disabled_at')->first($fields)
+            : null;
+        $allowed = $row !== null && ($actor->role === 'customer' ? $actor->account_id === $target
+            : $support && $support->account_id === $target && $support->id === $request->header('X-Support-Id'));
+        $this->audit($actor->id, $target, 'account.read', (bool) $allowed);
+        abort_unless($allowed, 404);
 
-        return (array) DB::table('accounts')->where('id', $target)->whereNull('disabled_at')->firstOrFail($fields);
+        return (array) $row;
     }
 }

@@ -20,7 +20,7 @@
 
 ## Safe candidate evaluation (read-only)
 
-Registry metadata and OSV queries were checked read-only on 2026-12-19. These are candidate replacement targets for the later controlled `P1-07` lock update; they are **not installed or lock-resolved yet**.
+Registry metadata and OSV queries were checked read-only on 2026-12-19. These were candidate replacement targets at review time and are **not a claim that they were installed or lock-resolved by this review**; the later controlled P1-06/P1-07 work completed seeding, dependency replacement, lock generation, and acceptance with its own receipts in `plan-status.json`.
 
 | Package | Banned versions | Candidate | Candidate facts | Banned-version facts |
 |---|---|---|---|---|

@@ -28,7 +28,11 @@ final class OwnerSetupTest extends TestCase
                 ->push(['status' => 401], 401)
                 ->push(['return' => ['status' => 200], 'data' => ['credit' => 100]])]);
             $this->withServerVariables(['REMOTE_ADDR' => 'fd01:'.bin2hex(random_bytes(2)).'::2']);
-            $response = $this->getJson('/api/v1/csrf')->assertJsonPath('setup', true);
+            $response = $this->getJson('/api/v1/csrf')->assertJsonPath('setup', true)
+                ->assertJsonPath('defaults.from', '500010')
+                ->assertJsonPath('defaults.pattern_id', 1891)
+                ->assertJsonPath('defaults.variable', 'verification-code')
+                ->assertJsonPath('defaults.format', 'string');
             $cookie = config('session.cookie');
             $this->withCredentials()->withUnencryptedCookie($cookie, $response->getCookie($cookie, false)->getValue());
             $this->withHeader('X-CSRF-TOKEN', $response->json('csrf'));
@@ -56,6 +60,48 @@ final class OwnerSetupTest extends TestCase
         } finally {
             Env::getRepository()->clear('ZN_SETUP_FILE');
             unlink($file);
+        }
+    }
+
+    public function test_setup_defaults_are_public_whitelisted_and_bad_file_falls_back(): void
+    {
+        $this->assertSame('testing', config('app.env'));
+        $setup = tempnam(sys_get_temp_dir(), 'setup-');
+        $defaults = tempnam(sys_get_temp_dir(), 'defaults-');
+        file_put_contents($setup, Str::random(48));
+        file_put_contents($defaults, json_encode([
+            'from' => '777', 'pattern_id' => 88, 'variable' => 'custom-code',
+            'format' => 'object', 'token' => 'never-return-this', 'extra' => 'hidden',
+        ], JSON_THROW_ON_ERROR));
+        Env::getRepository()->set('ZN_SETUP_FILE', $setup);
+        Env::getRepository()->set('ZN_DEFAULTS_FILE', $defaults);
+        try {
+            $response = $this->withServerVariables(['REMOTE_ADDR' => 'fd02:'.bin2hex(random_bytes(2)).'::3'])
+                ->getJson('/api/v1/csrf')->assertOk()
+                ->assertJsonPath('setup', true)
+                ->assertJsonPath('defaults.from', '777')
+                ->assertJsonPath('defaults.pattern_id', 88)
+                ->assertJsonPath('defaults.variable', 'custom-code')
+                ->assertJsonPath('defaults.format', 'object')
+                ->assertJsonMissingPath('defaults.token')
+                ->assertJsonMissingPath('defaults.extra');
+            $this->assertStringNotContainsString('never-return-this', $response->getContent());
+
+            file_put_contents($defaults, '{invalid json');
+            $this->getJson('/api/v1/csrf')->assertOk()
+                ->assertJsonPath('defaults.from', '500010')
+                ->assertJsonPath('defaults.pattern_id', 1891)
+                ->assertJsonPath('defaults.variable', 'verification-code')
+                ->assertJsonPath('defaults.format', 'string');
+
+            file_put_contents($defaults, 'null');
+            $this->getJson('/api/v1/csrf')->assertOk()
+                ->assertJsonPath('defaults.from', '500010');
+        } finally {
+            Env::getRepository()->clear('ZN_SETUP_FILE');
+            Env::getRepository()->clear('ZN_DEFAULTS_FILE');
+            unlink($setup);
+            unlink($defaults);
         }
     }
 }

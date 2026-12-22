@@ -11,40 +11,65 @@ export const sessionSchema = z.object({
 })
 export type PanelSession = z.infer<typeof sessionSchema>
 
+export const supportTargetSchema = z.object({
+  account_id: z.uuid(),
+  label: z.string().min(1).max(80),
+  masked_id: z.string().min(1).max(40),
+})
+export type SupportTarget = z.infer<typeof supportTargetSchema>
+
+export const supportTargetsSchema = z.object({
+  targets: z.array(supportTargetSchema),
+})
+
+export const otpSettingsSchema = z.object({
+  from: z.string(),
+  pattern_id: z.union([z.number(), z.string()]),
+  variable: z.string(),
+  format: z.enum(['string', 'object']),
+})
+export type OtpSettingsValues = z.infer<typeof otpSettingsSchema>
+
 export async function panelRequest(
   path: string,
   method = 'GET',
   csrf?: string,
   data?: object,
-  support?: string
+  support?: string,
+  signal?: AbortSignal
 ) {
   const response = await fetch('/api/v1/' + path, {
     method,
     cache: 'no-store',
     credentials: 'same-origin',
+    signal,
     headers: {
       Accept: 'application/json',
-      'Content-Type': 'application/json',
+      ...(method !== 'GET' && { 'Content-Type': 'application/json' }),
       ...(csrf && { 'X-CSRF-TOKEN': csrf }),
       ...(support && { 'X-Support-Id': support }),
     },
-    body: data && JSON.stringify(data),
+    body: method !== 'GET' && data !== undefined ? JSON.stringify(data) : undefined,
   })
   if (!response.ok) throw new Error(String(response.status))
   return response.status === 204 ? null : response.json()
 }
 
-export async function currentSession() {
+export async function currentSession(signal?: AbortSignal) {
   try {
-    return sessionSchema.parse(await panelRequest('session'))
+    return sessionSchema.parse(
+      await panelRequest('session', 'GET', undefined, undefined, undefined, signal)
+    )
   } catch (error) {
     if (error instanceof Error && error.message === '401') return null
     throw error
   }
 }
 
-export async function logout() {
-  const session = await currentSession()
-  if (session) await panelRequest('logout', 'POST', session.csrf)
-  window.location.replace('/')
+export async function logout(csrf: string) {
+  await panelRequest('logout', 'POST', csrf, {})
+}
+
+export function maskAccountId(id: string) {
+  return '••••-••••-••••-' + id.slice(-4).toUpperCase()
 }

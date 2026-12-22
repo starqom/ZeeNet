@@ -26,6 +26,8 @@ final class PanelAccessTest extends TestCase
     private string $a;
     private string $b;
     private string $secret;
+    private string $token;
+    private bool $creditUp = true;
     private string $csrf;
     private string $cookie;
     private LoginChallenges $otp;
@@ -42,12 +44,14 @@ final class PanelAccessTest extends TestCase
         while ($this->mobile2 === $this->mobile) {
             $this->mobile2 = '09'.random_int(100000000, 999999999);
         }
-        $token = Str::random(36);
+        $this->token = Str::random(36);
         Http::preventStrayRequests();
-        Http::fake(function ($request) use ($token) {
-            $this->assertTrue($request->hasHeader('Authorization', $token));
+        Http::fake(function ($request) {
+            $this->assertTrue($request->hasHeader('Authorization', $this->token));
             if (str_ends_with($request->url(), '/my/credit')) {
-                return Http::response(['return' => ['status' => 200], 'data' => ['credit' => 100]]);
+                return $this->creditUp
+                    ? Http::response(['return' => ['status' => 200], 'data' => ['credit' => 100]])
+                    : Http::response(['status' => 503], 503);
             }
             $this->assertSame('https://api-payamak.com/api/v3/rest/sms/pattern-send', $request->url());
             $allowed = [self::recipient($this->mobile), self::recipient($this->mobile2)];
@@ -63,7 +67,7 @@ final class PanelAccessTest extends TestCase
                 : Http::response(['status' => 404], 404);
         });
         app(QmSms::class)->save($this->actor, [
-            'from' => '1234', 'token' => $token, 'pattern_id' => 12, 'variable' => 'test-code', 'format' => 'string',
+            'from' => '1234', 'token' => $this->token, 'pattern_id' => 12, 'variable' => 'test-code', 'format' => 'string',
         ]);
         $this->otp = app(LoginChallenges::class);
         DB::table('accounts')->insert([['id' => $this->a], ['id' => $this->b]]);
@@ -119,6 +123,20 @@ final class PanelAccessTest extends TestCase
         DB::table('panel_grants')->insert([
             'principal_id' => $this->actor, 'account_id' => $account, 'ability' => $ability,
         ]);
+    }
+
+    private function promoteAdmin(): void
+    {
+        DB::table('panel_principals')->where('id', $this->actor)->update([
+            'role' => 'admin', 'account_id' => null, 'password_hash' => Hash::make($this->secret),
+        ]);
+    }
+
+    private function grantRow(string $account, string $ability, array $extra = []): void
+    {
+        DB::table('panel_grants')->insert([
+            'principal_id' => $this->actor, 'account_id' => $account, 'ability' => $ability,
+        ] + $extra);
     }
 
     public function test_direct_routes_and_csrf(): void
@@ -450,5 +468,202 @@ final class PanelAccessTest extends TestCase
         $this->login($this->issue());
         DB::table('panel_principals')->where('id', $this->actor)->update(['role' => 'admin', 'account_id' => null]);
         $this->getJson('/api/v1/session')->assertUnauthorized();
+    }
+
+    public function test_support_target_list_is_denied_for_customer_with_audit(): void
+    {
+        $this->login($this->issue());
+        $response = $this->getJson('/api/v1/admin/support-targets')->assertForbidden();
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('private', (string) $response->headers->get('Cache-Control'));
+        $this->assertDatabaseHas('panel_audit', [
+            'actor_id' => $this->actor, 'action' => 'support.targets', 'allowed' => false,
+        ]);
+    }
+
+    public function test_support_target_list_projects_only_fully_granted_active_accounts_and_stale_tab_is_blocked(): void
+    {
+        $this->promoteAdmin();
+        $disabled = (string) Str::uuid();
+        $partial = (string) Str::uuid();
+        $future = (string) Str::uuid();
+        $revoked = (string) Str::uuid();
+        $self = $this->actor;
+        DB::table('accounts')->insert(['id' => $disabled, 'disabled_at' => now()]);
+        foreach ([$partial, $future, $revoked, $self] as $id) {
+            DB::table('accounts')->insert(['id' => $id]);
+        }
+        foreach ([$this->a, $this->b] as $active) {
+            $this->grantRow($active, 'support.open');
+            $this->grantRow($active, 'account.read');
+        }
+        foreach (['support.open', 'account.read'] as $ability) {
+            $this->grantRow($disabled, $ability);
+            $this->grantRow($partial, $ability);
+            $this->grantRow($future, $ability, ['granted_at' => now()->addHour()]);
+            $this->grantRow($revoked, $ability, ['revoked_at' => now()]);
+            $this->grantRow($self, $ability);
+        }
+        DB::table('panel_grants')->where('principal_id', $this->actor)
+            ->where('account_id', $partial)->where('ability', 'account.read')->delete();
+
+        $this->login($this->issue());
+        $listed = $this->getJson('/api/v1/admin/support-targets')->assertOk();
+        $this->assertStringContainsString('no-store', (string) $listed->headers->get('Cache-Control'));
+        $targets = $listed->json('targets');
+        $expected = [$this->a, $this->b];
+        sort($expected);
+        $this->assertSame($expected, array_column($targets, 'account_id'));
+        foreach ($targets as $target) {
+            $this->assertSame(['account_id', 'label', 'masked_id'], array_keys($target));
+            $suffix = strtoupper(substr($target['account_id'], -4));
+            $this->assertSame('••••-••••-••••-'.$suffix, $target['masked_id']);
+            $this->assertStringContainsString($suffix, $target['label']);
+        }
+        $this->assertStringNotContainsString($this->mobile, $listed->getContent());
+        $this->assertDatabaseHas('panel_audit', [
+            'actor_id' => $this->actor, 'action' => 'support.targets', 'allowed' => true,
+        ]);
+
+        $openA = $this->postJson('/api/v1/accounts/'.$this->a.'/support', ['reason' => 'first target'])->assertOk();
+        $idA = $openA->json('support_id');
+        $this->assertSame($this->a, $openA->json('account_id'));
+        $this->withHeader('X-Support-Id', $idA)->getJson('/api/v1/accounts/'.$this->a)
+            ->assertOk()->assertJsonPath('id', $this->a);
+        $this->getJson('/api/v1/admin/support-targets')->assertForbidden();
+        $this->assertSame(1, DB::table('panel_audit')
+            ->where('actor_id', $this->actor)->where('action', 'support.targets')->where('allowed', false)->count());
+
+        $openB = $this->postJson('/api/v1/accounts/'.$this->b.'/support', ['reason' => 'second target'])->assertOk();
+        $idB = $openB->json('support_id');
+        $this->assertNotSame($idA, $idB);
+        $this->assertNotNull(DB::table('support_sessions')->where('id', $idA)->value('ended_at'));
+        $this->withHeader('X-Support-Id', $idA)->getJson('/api/v1/accounts/'.$this->a)->assertNotFound();
+        $this->withHeader('X-Support-Id', $idB)->getJson('/api/v1/accounts/'.$this->b)
+            ->assertOk()->assertJsonPath('id', $this->b);
+        $this->withHeader('X-Support-Id', $idB)->deleteJson('/api/v1/support')
+            ->assertOk()->assertJsonPath('support_id', null)->assertJsonPath('account_id', null);
+        $this->getJson('/api/v1/admin/support-targets')->assertOk();
+    }
+
+    public function test_support_reason_validation_audit_events_expiry_revocation_and_logout(): void
+    {
+        $this->promoteAdmin();
+        $this->grantRow($this->b, 'support.open');
+        $this->grantRow($this->b, 'account.read');
+        $login = $this->login($this->issue());
+        $csrf = $login->json('csrf');
+        $path = '/api/v1/accounts/'.$this->b.'/support';
+        $deniedBefore = DB::table('panel_audit')->where('action', 'support.open')->where('allowed', false)->count();
+        $this->postJson($path, [])->assertUnprocessable();
+        $this->postJson($path, ['reason' => str_repeat('x', 161)])->assertUnprocessable();
+        $this->postJson($path, ['reason' => "   \t\n "])->assertUnprocessable();
+        $this->assertSame($deniedBefore, DB::table('panel_audit')
+            ->where('action', 'support.open')->where('allowed', false)->count());
+
+        $unknown = (string) Str::uuid();
+        $this->postJson('/api/v1/accounts/'.$unknown.'/support', ['reason' => 'unknown'])->assertNotFound();
+        $this->postJson('/api/v1/accounts/'.$this->actor.'/support', ['reason' => 'self'])->assertNotFound();
+        $this->postJson('/api/v1/accounts/'.$this->a.'/support', ['reason' => 'no grant'])->assertNotFound();
+        foreach ([$unknown, $this->actor, $this->a] as $target) {
+            $this->assertDatabaseHas('panel_audit', [
+                'actor_id' => $this->actor, 'target_id' => $target, 'action' => 'support.open', 'allowed' => false,
+            ]);
+        }
+
+        $reason = ' '.str_repeat('a', 158).' ';
+        $opened = $this->postJson($path, ['reason' => $reason])->assertOk();
+        $id = $opened->json('support_id');
+        $this->assertDatabaseHas('support_sessions', [
+            'id' => $id, 'reason' => trim($reason), 'actor_id' => $this->actor, 'account_id' => $this->b,
+        ]);
+        $this->getJson('/api/v1/session')->assertOk()
+            ->assertJsonPath('support_id', $id)
+            ->assertJsonPath('account_id', $this->b)
+            ->assertJsonPath('can_configure', false);
+
+        DB::table('support_sessions')->where('id', $id)->update(['expires_at' => now()->subMinute()]);
+        $this->getJson('/api/v1/session')->assertOk()
+            ->assertJsonPath('support_id', null)->assertJsonPath('account_id', null);
+        $this->assertDatabaseHas('panel_audit', [
+            'actor_id' => $this->actor, 'target_id' => $this->b, 'action' => 'support.expire', 'allowed' => false,
+        ]);
+        $this->assertNotNull(DB::table('support_sessions')->where('id', $id)->value('ended_at'));
+
+        $id2 = $this->postJson($path, ['reason' => 'second review'])->assertOk()->json('support_id');
+        $this->assertNotSame($id, $id2);
+        DB::table('panel_grants')->where('principal_id', $this->actor)
+            ->where('account_id', $this->b)->where('ability', 'account.read')->update(['revoked_at' => now()]);
+        $this->getJson('/api/v1/session')->assertOk()
+            ->assertJsonPath('support_id', null)->assertJsonPath('account_id', null);
+        $this->assertDatabaseHas('panel_audit', [
+            'actor_id' => $this->actor, 'target_id' => $this->b, 'action' => 'support.revoke', 'allowed' => false,
+        ]);
+        $this->assertNotNull(DB::table('support_sessions')->where('id', $id2)->value('ended_at'));
+
+        $this->withHeader('X-Support-Id', (string) Str::uuid())->deleteJson('/api/v1/support')->assertNotFound();
+        $this->assertDatabaseHas('panel_audit', [
+            'actor_id' => $this->actor, 'action' => 'support.close', 'allowed' => false,
+        ]);
+
+        DB::table('panel_grants')->where('principal_id', $this->actor)
+            ->where('account_id', $this->b)->where('ability', 'account.read')->update(['revoked_at' => null]);
+        $id3 = $this->postJson($path, ['reason' => 'third review'])->assertOk()->json('support_id');
+        $this->withHeader('X-CSRF-TOKEN', 'wrong')->postJson('/api/v1/logout', [])->assertStatus(419);
+        $this->withHeader('X-CSRF-TOKEN', $csrf);
+        $logout = $this->postJson('/api/v1/logout', [])->assertNoContent();
+        $this->assertStringContainsString('no-store', (string) $logout->headers->get('Cache-Control'));
+        $this->assertNotNull(DB::table('support_sessions')->where('id', $id3)->value('ended_at'));
+        $this->assertDatabaseHas('panel_audit', [
+            'actor_id' => $this->actor, 'target_id' => $this->b, 'action' => 'support.close', 'allowed' => true,
+        ]);
+        $this->getJson('/api/v1/session')->assertUnauthorized();
+    }
+
+    public function test_otp_settings_preserve_token_on_blank_update_and_reject_provider_or_password_failure(): void
+    {
+        $this->promoteAdmin();
+        $this->login($this->issue());
+        $this->getJson('/api/v1/settings/otp')->assertOk()
+            ->assertJsonPath('from', '1234')
+            ->assertJsonPath('pattern_id', 12)
+            ->assertJsonMissingPath('token')
+            ->assertJsonMissingPath('configuration');
+
+        $this->putJson('/api/v1/settings/otp', [
+            'password' => $this->secret, 'token' => '', 'from' => '4321',
+            'pattern_id' => 99, 'variable' => 'next-code', 'format' => 'object',
+        ])->assertOk()->assertJsonPath('from', '4321')->assertJsonPath('format', 'object')
+            ->assertJsonMissingPath('token');
+        $config = json_decode(Crypt::decryptString(DB::table('otp_settings')->value('configuration')), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame($this->token, $config['token']);
+        $this->assertSame('4321', $config['from']);
+        $this->assertDatabaseHas('panel_audit', [
+            'actor_id' => $this->actor, 'action' => 'otp.configure', 'allowed' => true,
+        ]);
+
+        $falseBefore = DB::table('panel_audit')->where('actor_id', $this->actor)
+            ->where('action', 'otp.configure')->where('allowed', false)->count();
+        $this->creditUp = false;
+        $this->putJson('/api/v1/settings/otp', [
+            'password' => $this->secret, 'token' => '', 'from' => '5555',
+            'pattern_id' => 7, 'variable' => 'fail-code', 'format' => 'string',
+        ])->assertStatus(503);
+        $unchanged = json_decode(Crypt::decryptString(DB::table('otp_settings')->value('configuration')), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame('4321', $unchanged['from']);
+        $this->assertSame($this->token, $unchanged['token']);
+        $this->assertSame($falseBefore + 1, DB::table('panel_audit')->where('actor_id', $this->actor)
+            ->where('action', 'otp.configure')->where('allowed', false)->count());
+
+        $this->creditUp = true;
+        $this->putJson('/api/v1/settings/otp', [
+            'password' => 'bad-password', 'token' => '', 'from' => '9999',
+            'pattern_id' => 8, 'variable' => 'bad-code', 'format' => 'string',
+        ])->assertForbidden();
+        $this->assertSame($falseBefore + 2, DB::table('panel_audit')->where('actor_id', $this->actor)
+            ->where('action', 'otp.configure')->where('allowed', false)->count());
+        $still = json_decode(Crypt::decryptString(DB::table('otp_settings')->value('configuration')), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame('4321', $still['from']);
+        $this->assertSame($this->token, $still['token']);
     }
 }

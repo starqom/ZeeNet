@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ZeeNet local panel",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "ZeeNet API. Use a same-origin cookie and the CSRF header for state changes. Login checks mobile and password, then requires a session-bound SMS code."
   },
   "paths": {
@@ -1090,6 +1090,35 @@
           }
         }
       }
+    },
+    "/api/v1/admin/support-targets": {
+      "get": {
+        "operationId": "listSupportTargets",
+        "summary": "Admin-only minimal list of active accounts this admin may support",
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active supportable accounts without private data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportTargets"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Administrator without active support context required"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1351,6 +1380,46 @@
           "oldest_pending_age_seconds",
           "pressure"
         ]
+      },
+      "SupportTarget": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "account_id",
+          "label",
+          "masked_id"
+        ],
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "masked_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        }
+      },
+      "SupportTargets": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "targets"
+        ],
+        "properties": {
+          "targets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupportTarget"
+            }
+          }
+        }
       }
     },
     "securitySchemes": {

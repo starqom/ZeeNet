@@ -3,7 +3,7 @@
   "source_schema": "zeenet-plan-v5",
   "source_plan_sha256": "658bef83843654ef2a9e6d3c32eca537ff51cf03c1a25ec398490014bc80fefe",
   "generation": "laravel-docker-vps-01",
-  "snapshot_date": "2026-12-21",
+  "snapshot_date": "2026-12-22",
   "active_phase": "P2",
   "total": 118,
   "pending": 97,
@@ -51,7 +51,8 @@
     "Owner sequencing decision 2026-12-19 (ADR-0002): local Docker development continues until the final stage; VPS deployment/restore/rollback and staging publication move to pre-official-release; second-device testing is suspended until the next developer joins; external dependencies do not block local development. Owner approval of P0-LDG-01 for local development was recorded 2026-12-19; independent read-only review PASS was recorded 2026-12-19 at revision eee1def1b369412b40bb2e12db991f4146936220.",
     "P0-LDG-01 status is stored only in this file; the human-readable gate report is docs/07-plan/p0-local-development-gate-report.md. No pending plan row is accepted by the gate acceptance.",
     "G-18 tracked owner-approved P0-LDG-01 and is closed by the recorded independent PASS at the reviewed revision. No plan row status was changed by the gate or P1 entry; counts at that point remained 118 total / 7 accepted / 111 pending (current counts are top-level in this file).",
-    "P1-01 and P1-05 through P1-13 have local receipts. Formal GF-05 and P1-02 through P1-04 remain open. Staging is deferred."
+    "P1-01 and P1-05 through P1-13 have local receipts. Formal GF-05 and P1-02 through P1-04 remain open. Staging is deferred.",
+    "2026-12-22 documentation/verification snapshot on published base 6bc37111e27e0e379e0aa4a56981ccfd7bc0d56b plus uncommitted panel changes: counts unchanged (21 accepted / 97 pending); P0-05..P0-09/P0-12..P0-18, P1-02..P1-04/P1-14, P2-05..P2-10 and all P3 rows remain pending with their evidence_required and gaps-register blockers (D6/D7/GF-05/VPS/second-device/owner direction); no row was accepted by documentation work. Each pending row keeps its required remaining test in evidence_required and its blocker in the gaps register."
   ],
   "phases": [
     {

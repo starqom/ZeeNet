@@ -16,7 +16,8 @@ export default defineConfig({
   plugins: [
     tanstackRouter({
       target: 'react',
-      routeFileIgnorePattern: '^(?!__root[.]tsx$|_authenticated$|index[.]tsx$|route[.]tsx$).+',
+      routeFileIgnorePattern:
+        '^(?!__root[.]tsx$|_authenticated$|index[.]tsx$|route[.]tsx$|users[.]tsx$|settings[.]otp[.]tsx$).+',
       autoCodeSplitting: true,
     }),
     react(),

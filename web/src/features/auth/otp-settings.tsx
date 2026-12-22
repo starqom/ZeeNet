@@ -6,7 +6,7 @@ import { PasswordInput } from '@/components/password-input'
 
 type Fields = {
   from?: string
-  pattern_id?: number
+  pattern_id?: number | string
   variable?: string
   format?: string
 }
@@ -21,16 +21,20 @@ export function OtpSettings({
   setup?: boolean
 }) {
   const [busy, setBusy] = useState(false)
-  const [feedback, setFeedback] = useState('')
+  const [feedback, setFeedback] = useState<{
+    message: string
+    error: boolean
+  } | null>(null)
   return (
     <form
       className='grid gap-4 text-sm'
       onSubmit={async (e) => {
         e.preventDefault()
+        if (busy) return
         const form = e.currentTarget
         const values = Object.fromEntries(new FormData(form))
         setBusy(true)
-        setFeedback('')
+        setFeedback(null)
         try {
           await panelRequest(
             setup ? 'setup' : 'settings/otp',
@@ -40,9 +44,11 @@ export function OtpSettings({
           )
           if (setup) window.location.replace('/')
           else {
-            setFeedback(
-              'تنظیمات ذخیره شد. اتصال به حساب قم اس‌ام‌اس برقرار است.'
-            )
+            setFeedback({
+              message:
+                'تنظیمات ذخیره شد. اتصال به حساب قم اس‌ام‌اس برقرار است.',
+              error: false,
+            })
             for (const field of form.querySelectorAll<HTMLInputElement>(
               'input[name=password],input[name=token]'
             ))
@@ -50,15 +56,21 @@ export function OtpSettings({
           }
         } catch (err) {
           const status = err instanceof Error ? err.message : ''
-          setFeedback(
-            status === '503'
-              ? 'استعلام اعتبار انجام نشد. توکن و اتصال به قم اس‌ام‌اس را بررسی کنید.'
-              : status === '403'
-                ? 'مجوز یا کلید واردشده معتبر نیست.'
-                : status === '429'
-                  ? 'تعداد درخواست‌ها زیاد است. کمی بعد تلاش کنید.'
-                  : 'ذخیره انجام نشد. فیلدها و تطابق رمز را بررسی کنید.'
-          )
+          setFeedback({
+            message:
+              status === '503'
+                ? 'استعلام اعتبار انجام نشد. توکن و اتصال به قم اس‌ام‌اس را بررسی کنید.'
+                : status === '403'
+                  ? 'مجوز یا رمز عبور واردشده معتبر نیست.'
+                  : status === '429'
+                    ? 'تعداد درخواست‌ها زیاد است. کمی بعد تلاش کنید.'
+                    : status === '419'
+                      ? 'نشست منقضی شده است. صفحه را تازه کنید و دوباره تلاش کنید.'
+                      : status === '422'
+                        ? 'مقادیر واردشده معتبر نیستند؛ فیلدها را بررسی کنید.'
+                        : 'ذخیره انجام نشد. اتصال به سرور و فیلدها را بررسی کنید.',
+            error: true,
+          })
         } finally {
           setBusy(false)
         }
@@ -123,6 +135,12 @@ export function OtpSettings({
             autoComplete='off'
             placeholder={setup ? '' : 'خالی بگذارید تا توکن فعلی حفظ شود'}
           />
+          {!setup && (
+            <span className='text-muted-foreground text-xs'>
+              توکن ذخیره‌شده هرگز به مرورگر برگردانده نمی‌شود؛ خالی گذاشتن آن
+              توکن فعلی را حفظ می‌کند.
+            </span>
+          )}
         </label>
         <div className='grid grid-cols-2 gap-3'>
           <label className='grid min-w-0 gap-1.5'>
@@ -170,10 +188,23 @@ export function OtpSettings({
             name='password'
             autoComplete='current-password'
           />
+          <span className='text-muted-foreground text-xs'>
+            تأیید مجدد رمز عبور برای تغییر تنظیمات حساس است و عامل دوم ورود
+            محسوب نمی‌شود.
+          </span>
         </label>
       )}
-      {feedback && <p role='status'>{feedback}</p>}
-      <Button disabled={busy}>
+      {feedback && (
+        <p
+          role={feedback.error ? 'alert' : 'status'}
+          className={
+            feedback.error ? 'text-destructive text-sm' : 'text-sm'
+          }
+        >
+          {feedback.message}
+        </p>
+      )}
+      <Button disabled={busy} aria-busy={busy}>
         {busy
           ? 'در حال بررسی اتصال…'
           : setup

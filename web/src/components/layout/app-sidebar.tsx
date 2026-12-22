@@ -1,3 +1,5 @@
+import { LayoutDashboard, List, MessageSquareText, Settings, UsersRound } from 'lucide-react'
+import { type PanelSession } from '@/stores/auth-store'
 import { useLayout } from '@/context/layout-provider'
 import {
   Sidebar,
@@ -6,11 +8,51 @@ import {
   SidebarHeader,
   SidebarRail,
 } from '@/components/ui/sidebar'
+import { type NavGroup } from './types'
 import { AppTitle } from './app-title'
-import { sidebarData } from './data/sidebar-data'
-import { NavGroup } from './nav-group'
+import { NavGroup as NavGroupView } from './nav-group'
+import { NavUser } from './nav-user'
 
-export function AppSidebar() {
+function groupsFor(session: PanelSession): NavGroup[] {
+  const groups: NavGroup[] = [
+    {
+      title: 'فضای کاری',
+      items: [{ title: 'داشبورد', url: '/', icon: LayoutDashboard }],
+    },
+  ]
+  if (session.role !== 'admin' || session.support_id) return groups
+
+  const adminItems: NavGroup['items'] = [
+    {
+      title: 'کاربران',
+      icon: UsersRound,
+      items: [
+        {
+          title: 'فهرست کاربران',
+          url: '/users',
+          icon: List,
+        },
+      ],
+    },
+  ]
+  if (session.can_configure) {
+    adminItems.push({
+      title: 'تنظیمات',
+      icon: Settings,
+      items: [
+        {
+          title: 'پیامک ورود',
+          url: '/settings/otp',
+          icon: MessageSquareText,
+        },
+      ],
+    })
+  }
+  groups.push({ title: 'مدیریت', items: adminItems })
+  return groups
+}
+
+export function AppSidebar({ session }: { session: PanelSession }) {
   const { collapsible, variant } = useLayout()
   return (
     <Sidebar collapsible={collapsible} variant={variant}>
@@ -18,12 +60,12 @@ export function AppSidebar() {
         <AppTitle />
       </SidebarHeader>
       <SidebarContent>
-        {sidebarData.navGroups.map((props) => (
-          <NavGroup key={props.title} {...props} />
+        {groupsFor(session).map((props) => (
+          <NavGroupView key={props.title} {...props} />
         ))}
       </SidebarContent>
-      <SidebarFooter className='group-data-[collapsible=icon]:hidden'>
-        <span className='text-muted-foreground px-2 text-xs'>پنل زی‌نت</span>
+      <SidebarFooter>
+        <NavUser session={session} />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

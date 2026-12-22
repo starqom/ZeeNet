@@ -52,7 +52,8 @@ final class OtpSettingsController
     private function owner(Request $request): object
     {
         $actor = $this->access->actor($request);
-        abort_unless($actor->role === 'admin' && ! $request->session()->has('support')
+        $support = $this->access->support($request, $actor);
+        abort_unless($actor->role === 'admin' && $support === null
             && $actor->id === $this->sms->owner(), 403);
 
         return $actor;
@@ -75,7 +76,12 @@ final class OtpSettingsController
             $this->identity->recordSettings($actor->id, false);
             abort(403);
         }
-        $this->sms->save($actor->id, $this->fields($request, false));
+        try {
+            $this->sms->save($actor->id, $this->fields($request, false));
+        } catch (\Throwable $failure) {
+            $this->identity->recordSettings($actor->id, false);
+            throw $failure;
+        }
         $this->identity->recordSettings($actor->id, true);
 
         return response()->json($this->sms->publicSettings());

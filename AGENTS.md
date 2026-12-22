@@ -21,7 +21,7 @@ This is the current working agreement for AI agents in the public ZeeNet V5 work
 
 ## Current snapshot discipline
 
-As of the 2026-12-21 verification round the repository base was `1286d67dde211da119c0cdeb3a4a99bef79959cb` with `main` equal to `origin/main`; the P2-03/P2-04 candidate changes were recorded as accepted in the ledger after pre-acceptance gates and independent review and are to be published only through the official watcher after final pre-publication revalidation. That is a snapshot; verify `git status -sb`, `git rev-parse HEAD origin/main`, the lease status, and the ledger at the start of every session. P2-03 and P2-04 acceptance covers the tested local path only; real owner login/SMS, Horizon/`ext-pcntl`, fresh-volume migration, and deployment remain unclaimed.
+As of the 2026-12-22 ZN-R1 verification round the published repository base is `6bc37111e27e0e379e0aa4a56981ccfd7bc0d56b` with `main` equal to `origin/main`; the accepted P2-03/P2-04 tree was published through the official watcher at that revision, and the owner-authorized ZN-R1 panel/test/docs candidate changes remain uncommitted pending final revalidation and watcher-only publication. That is a snapshot; verify `git status -sb`, `git rev-parse HEAD origin/main`, the lease status, and the ledger at the start of every session. P2-03 and P2-04 acceptance covers the tested local path only; the ZN-R1 candidate does not accept a new plan row, and real owner login/SMS, Horizon/`ext-pcntl`, fresh-volume migration, and deployment remain unclaimed.
 
 ## Verification and publication commands
 
