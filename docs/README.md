@@ -1,6 +1,6 @@
 # ZeeNet V5 Documentation Map
 
-Reconciled 2026-12-22 against the repository working tree (base `6bc37111e27e0e379e0aa4a56981ccfd7bc0d56b` plus the current uncommitted panel changes). This is the single navigation map for the public, refined ZeeNet V5 baseline. It gives each topic one canonical reference, records the per-file documentation disposition from a fresh inventory, and keeps historical/provenance material separate from current rules.
+Reconciled 2026-12-22 against the repository working tree (published base `11cf6a6130499edd9363547ee0a5546c9b3378af` plus the current performance-investigation documentation changes). This is the single navigation map for the public, refined ZeeNet V5 baseline. It gives each topic one canonical reference, records the per-file documentation disposition from a fresh inventory, and keeps historical/provenance material separate from current rules.
 
 **Status authority:** [`07-plan/plan-status.json`](07-plan/plan-status.json) is the **only** authoritative source for plan-row status, receipts, accepted/pending counts, phase order, and percentages. The Persian dashboard under `.zeenet/local/dashboard/index.html` is generated from it. Any count written in prose or in a historical report is a dated snapshot and loses to the ledger.
 
@@ -121,7 +121,7 @@ Inventory method: fresh recursive file listing of `docs/` on 2026-12-22 compared
 | `00-governance/gaps-and-missing-items.md` | Update | Clarified G-03 local-comparison scope (no formal benchmark claim) and G-12 `zn_template.py` seed capability for P1. |
 | `01-requirements/business-requirements.md` | Keep | Product scope, roles and journeys unchanged. |
 | `01-requirements/security-and-access-requirements.md` | Keep | Security/OTP/sensitive-data obligations unchanged. |
-| `01-requirements/non-functional-requirements.md` | Keep | Reliability/performance/localization obligations unchanged. |
+| `01-requirements/non-functional-requirements.md` | Update | Added the 2026-12-22 local warm-path target/evidence and binding immutable-image/no-bind-mount corrective rule; reliability/localization obligations unchanged. |
 | `02-architecture/adr-0001-v5-platform-architecture.md` | Keep | Accepted architecture ADR; ID and provenance preserved. |
 | `02-architecture/adr-0002-local-docker-development-first.md` | Keep | Sequencing ADR; local-first and deferred-gate wording accurate. |
 | `02-architecture/adr-0003-public-repository.md` | Keep | Public visibility ADR; accurate. |
@@ -139,8 +139,8 @@ Inventory method: fresh recursive file listing of `docs/` on 2026-12-22 compared
 | `04-sms-engine/result-v1.schema.json` | Keep | Language-neutral `sms.result.v1` schema validated by contracts check. |
 | `05-ui/page-map.md` | Update | Authority paragraph now lists the real active local routes (`/`, `/users`, `/settings/otp`, sign-in/logout) and current admin/support UI slice; proposed/deferred matrix unchanged. |
 | `05-ui/ui-and-ux-standards.md` | Keep | Template pin, Persian RTL, Jalali/rial and privacy standards accurate. |
-| `06-operations/capacity-and-performance.md` | Keep | Capacity targets and stop conditions accurate. |
-| `06-operations/delivery-gates-and-evidence.md` | Update | Refreshed baseline snapshot date/SHA; corrected `zn_template.py` seed wording for P1; kept D6/D7/deferred gate boundaries. |
+| `06-operations/capacity-and-performance.md` | Update | Added the 2026-12-22 ZN-R1 local warm-path investigation: baseline/candidate results, component breakdown, resource use, rejected options, defects PERF-01..PERF-06, checklist, and specialist review; no VPS/load/cost claim. |
+| `06-operations/delivery-gates-and-evidence.md` | Update | Added the 2026-12-22 local performance evidence/non-claim section and corrective checklist; kept D6/D7/deferred gate boundaries and authoritative ledger status. |
 | `06-operations/phase-b-protection-and-ci-plan.md` | Keep | Draft plan only; no setting applied. |
 | `06-operations/writer-lease-workflow.md` | Keep | Lease commands/protocol accurate. |
 | `07-plan/plan-status.json` | Update | Sole ledger: snapshot date/notes refreshed with 2026-12-22 status, no row status or receipt fabricated. |
@@ -175,7 +175,7 @@ New evidence file added after the 56-file inventory: `07-plan/zn-r1-panel-review
 - **Stale UI map:** `page-map.md` said only `/` was active. The real local UI now serves `/` (diagnostics/account dashboard and sign-in), `/users` (admin support-target list with row details/support actions), and `/settings/otp` (owner-only OTP settings); full P2-05 menus/profile remain pending. Updated without promoting any proposed/P3 row.
 - **D7 / local comparison wording:** G-03 no longer implies a completed formal benchmark; it records the 2026-12-20 development-only comparison and keeps formal GF-05, second-member handoff, exact usage, and `.zeenet/reports/Graphify.json` open.
 - **Dependency review tense:** candidate versions are clearly labeled as review-time candidates; later P1-06/P1-07 completion is cited only to the ledger.
-- **Stale memory/handoff snapshots:** both now reference base `6bc3711` (published by watcher) and the current uncommitted panel changes instead of the pre-publication `1286d67` state.
+- **Stale memory/handoff snapshots:** both now reference published base `11cf6a6` and the current performance-investigation documentation changes instead of the earlier `6bc3711`/`1286d67` snapshots.
 - **Historical reports:** P0/P1/P2 dated reports keep their original snapshots and receipts; no historical ID, ADR ID, provenance hash, or report was deleted or rewritten to look current.
 
 ## Repository tooling map

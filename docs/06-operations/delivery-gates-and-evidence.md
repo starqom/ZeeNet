@@ -13,7 +13,7 @@ Historical provenance sources (not active evidence or instructions): `rc11-final
 | Item | Status |
 |---|---|
 | Plan generation | `laravel-docker-vps-01` (`zeenet-plan-v5`) |
-| Total rows / accepted / pending at the 2026-12-22 snapshot (published base `6bc3711`; authoritative counts in `plan-status.json`) | 118 / 21 / 97 |
+| Total rows / accepted / pending at the 2026-12-22 snapshot (published base `11cf6a6`; authoritative counts in `plan-status.json`) | 118 / 21 / 97 |
 | Active phase | P2, local Docker scope. Formal GF-05, human handoff and staging remain deferred. |
 | P0 local-development readiness gate | **`P0-LDG-01` accepted 2026-12-19** |
 | P0-01 | **Accepted** 2026-12-18 — independent review PASS after fixes (two rounds); receipt in `plan-status.json` |
@@ -35,6 +35,13 @@ Historical provenance sources (not active evidence or instructions): `rc11-final
 | Host VPS / second-device evidence | Deferred to pre-official-release (P0-12..P0-16) and the next developer (P0-18); local synthetic test-profile backup/restore, Redis protection, restart persistence, and version/rollback checks exist for P0-14/P0-16 only and do not satisfy real VPS acceptance |
 | Public repository | ADR-0003 applies across phases. Publication checks remain mandatory. |
 | Local product | Laravel, PostgreSQL, Redis and React in development. See the [plan ledger](../07-plan/plan-status.json) for row receipts. |
+
+## Local warm-path performance investigation (2026-12-22; evidence only, no row acceptance)
+
+- **Scope and evidence:** an owner-authorized pre-P2-05, single-request local investigation ran on the isolated test stack. The canonical tables, component breakdown, rejected options, defects PERF-01..PERF-06, and checklist are in [capacity and performance](capacity-and-performance.md#2026-12-22-zn-r1-local-warm-path-performance-investigation); public-safe raw timings remain ignored under `.zeenet/local/perf/results/` and are not committed.
+- **Result:** baseline warm `/api/v1/health` over the Windows bind mount measured 1821.43 / 2009.14 / 2529.10 ms mean / median / P95 (**FAIL** the `<200 ms` local target). The experimental container-filesystem candidate (no Windows bind mount, config/route caches, optimized autoloader, production OPcache) measured 7.17 / 6.12 / 16.08 ms (**PASS** in this local measurement; all tested endpoint P95 <= 36.16 ms). PostgreSQL, Redis, session/cookie, and Nginx/PHP-FPM increments were separated and were not the root cause; the Windows bind-mount filesystem access was.
+- **Corrective gate / checklist:** product infrastructure changes remain **OPEN**: serve runtime PHP code/`vendor` from an immutable Linux image (or Linux named volume for local dev), when config/route caches are enabled generate them per container at entrypoint/runtime with real environment/secrets and restricted storage, build with optimized/`no-dev` Composer autoloader, and use production OPcache only with immutable-image container recreation/new FPM master on deploy. Bounded PostgreSQL statement/read timeout (keeping compose `PGCONNECT_TIMEOUT=2`), retry policy, and connection-churn checks are tracked as PERF-06. Add an automated warm-path regression check and rerun on a frozen revision before claiming performance acceptance. Do not increase timeouts or cache dynamic health responses to hide latency.
+- **Non-claims:** this was not a VPS measurement, concurrent load test, capacity/cost result, production deployment, live/main setting change, P2-05 start, or acceptance of any plan row. Temporary probes/containers were removed and the isolated test stack runtime was restored. `docs/07-plan/plan-status.json` is unchanged; the ledger remains the sole status source.
 
 ## Acceptance model and status vocabulary
 
