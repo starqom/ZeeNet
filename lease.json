@@ -3,8 +3,8 @@
   "base_sha": "a4828a9dadcf52723a70e91f5bdb727cef468198",
   "branch": "main",
   "device_id": "dev-e22fbd3c-c2dc-474f-8877-119087992548",
-  "expires_at": "2026-12-23T09:43:55.040764Z",
-  "heartbeat_at": "2026-12-23T09:13:55.040764Z",
+  "expires_at": "2026-12-23T09:51:16.511710Z",
+  "heartbeat_at": "2026-12-23T09:21:16.511710Z",
   "lease_id": "5a0b046f-69b9-44b3-b217-ff7e5374d45b",
   "owner": "opencode",
   "recovery": {
