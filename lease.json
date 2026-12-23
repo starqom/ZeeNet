@@ -3,8 +3,8 @@
   "base_sha": "a4828a9dadcf52723a70e91f5bdb727cef468198",
   "branch": "main",
   "device_id": "dev-e22fbd3c-c2dc-474f-8877-119087992548",
-  "expires_at": "2026-12-23T01:08:53.491195Z",
-  "heartbeat_at": "2026-12-23T00:53:53.491195Z",
+  "expires_at": "2026-12-23T01:27:20.375055Z",
+  "heartbeat_at": "2026-12-23T00:57:20.375055Z",
   "lease_id": "27f11ed0-4788-4446-9176-8188e22c1d96",
   "owner": "opencode",
   "recovery": {
@@ -18,5 +18,5 @@
   "schema": "zeenet-lease-v1",
   "session_id": "5e10ff3c-a228-4a0d-9b6b-823f3275644e",
   "state": "active",
-  "ttl_seconds": 900
+  "ttl_seconds": 1800
 }
