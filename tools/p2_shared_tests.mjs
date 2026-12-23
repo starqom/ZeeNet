@@ -1,0 +1,340 @@
+import assert from 'node:assert/strict'
+import {
+  digitsOnly,
+  normalizeDigits,
+  normalizeSearchText,
+  parseIdentifierDigits,
+  parseIntegerText,
+} from '../web/src/shared/digits.ts'
+import {
+  formatMoneyDisplay,
+  groupThousands,
+  isValidMoneyValue,
+  parseMoneyInput,
+} from '../web/src/shared/money.ts'
+import {
+  formatTehranDate,
+  formatTehranDateTime,
+  isLeapJalaliYear,
+  isValidJalaliDate,
+  jalaliDayRangeUtc,
+  jalaliDayStartUtc,
+  parseJalaliDate,
+  parseJalaliDateTimeInput,
+  tehranJalaliParts,
+  toGregorian,
+  toJalali,
+} from '../web/src/shared/jalali.ts'
+import {
+  clearPersistedFilters,
+  filterScopeKey,
+  loadPersistedFilters,
+  persistFilters,
+} from '../web/src/shared/filter-persistence.ts'
+import {
+  defaultUsersFilterState,
+  recipientTableRegistry,
+  registryHasValidDetailsColumn,
+  usersFilterToPersisted,
+  usersFilterToQuery,
+  usersStateFromPersisted,
+  usersTableRegistry,
+  validateUsersFilterValue,
+} from '../web/src/shared/table-registry.ts'
+
+function memoryStorage() {
+  const map = new Map()
+  return {
+    getItem: (key) => (map.has(key) ? map.get(key) : null),
+    setItem: (key, value) => map.set(key, String(value)),
+    removeItem: (key) => map.delete(key),
+    dump: () => new Map(map),
+  }
+}
+
+// P2-06: digits normalization, leading zeros, exact integer strings.
+assert.equal(normalizeDigits('۰۱۲۳۴۵۶۷۸۹ ٠١٢٣٤٥٦٧٨٩ 0123456789'), '0123456789 0123456789 0123456789')
+assert.equal(digitsOnly('۰۰۴۲'), '0042')
+assert.equal(parseIntegerText('۰۰۴۲').value, '0042')
+assert.equal(parseIntegerText('-120').value, null)
+assert.ok(parseIntegerText('-120').error)
+assert.equal(parseIntegerText('12.3').value, null)
+assert.equal(parseIntegerText('12a').value, null)
+assert.equal(parseIntegerText('1 234_567').value, '1234567')
+assert.equal(parseIdentifierDigits('۰۰۱۲۳۴').value, '001234')
+assert.equal(parseIdentifierDigits('001234').value, '001234')
+assert.equal(parseIdentifierDigits('12ab').value, null)
+assert.ok(parseIdentifierDigits('12ab').error)
+assert.equal(parseIdentifierDigits('123456', { exactLength: 4 }).value, null)
+assert.equal(normalizeSearchText('  علي\u200cرضا  كاظمي  '), 'علی رضا کاظمی')
+assert.equal(normalizeSearchText('۱۲۳ ۴۵۶'), '123 456')
+
+assert.equal(groupThousands('1234567'), '1,234,567')
+assert.equal(groupThousands('123'), '123')
+assert.deepEqual(parseMoneyInput('۱۲۳۴۵۶۷'), {
+  value: '1234567',
+  display: '1,234,567',
+  error: null,
+})
+assert.deepEqual(parseMoneyInput('١٬٢٣٤٬٥٦٧ ریال'), {
+  value: null,
+  display: '١٬٢٣٤٬٥٦٧ ریال',
+  error: 'مبلغ باید عدد صحیح ریالی بدون اعشار یا علامت باشد.',
+})
+assert.equal(parseMoneyInput('1,234,567 ریال').value, null)
+assert.equal(parseMoneyInput(' 1,234,567 ').value, '1234567')
+assert.equal(parseMoneyInput('١٢٣،٤٥٦').display, '123,456')
+const huge = '1234567890123456789012345'
+assert.equal(parseMoneyInput(huge).value, huge)
+assert.equal(parseMoneyInput(huge).display, '1,234,567,890,123,456,789,012,345')
+assert.equal(parseMoneyInput('12.5').value, null)
+assert.ok(parseMoneyInput('12.5').error)
+assert.equal(parseMoneyInput('-120').value, null)
+assert.equal(parseMoneyInput('12a').value, null)
+assert.equal(parseMoneyInput('').value, null)
+assert.equal(parseMoneyInput('0').value, '0')
+assert.equal(formatMoneyDisplay('001234567'), '1,234,567 ریال')
+assert.equal(formatMoneyDisplay(huge), '1,234,567,890,123,456,789,012,345 ریال')
+assert.equal(formatMoneyDisplay('abc'), '—')
+assert.equal(isValidMoneyValue('1234567'), true)
+// deletion through formatting: removing one digit from grouped input stays exact.
+const deletion = parseMoneyInput('1,234,567'.slice(0, -1))
+assert.equal(deletion.value, '123456')
+
+// P2-07: Jalali leap year, midnight, Tehran display, UTC storage, date-only range.
+assert.equal(isLeapJalaliYear(1403), true)
+assert.equal(isLeapJalaliYear(1402), false)
+assert.equal(isLeapJalaliYear(1404), false)
+assert.equal(isValidJalaliDate(1403, 12, 30), true)
+assert.equal(isValidJalaliDate(1402, 12, 30), false)
+assert.equal(isValidJalaliDate(1405, 12, 30), false)
+// Cycle-end years must apply the 33-year drag adjustment (1209 non-leap, 1210 leap).
+assert.equal(isLeapJalaliYear(1209), false)
+assert.equal(isLeapJalaliYear(1210), true)
+assert.equal(isValidJalaliDate(1209, 12, 30), false)
+assert.equal(isValidJalaliDate(1210, 12, 30), true)
+for (let jy = 1200; jy <= 1500; jy += 1) {
+  const leap = isLeapJalaliYear(jy)
+  assert.equal(isValidJalaliDate(jy, 12, 30), leap, `leap validity ${jy}`)
+  for (const jd of [1, leap ? 30 : 29]) {
+    const g = toGregorian(jy, 12, jd)
+    assert.deepEqual(toJalali(g.gy, g.gm, g.gd), { jy, jm: 12, jd })
+  }
+  const gEnd = toGregorian(jy, 12, leap ? 30 : 29)
+  const next = new Date(Date.UTC(gEnd.gy, gEnd.gm - 1, gEnd.gd + 1))
+  assert.deepEqual(
+    toJalali(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate()),
+    { jy: jy + 1, jm: 1, jd: 1 },
+    `next Nowruz ${jy}`
+  )
+}
+assert.deepEqual(parseJalaliDate('۱۴۰۳/۱۲/۳۰'), { jy: 1403, jm: 12, jd: 30 })
+assert.deepEqual(parseJalaliDate('١٤٠٣-٠١-٠١'), { jy: 1403, jm: 1, jd: 1 })
+assert.equal(parseJalaliDate('1402/12/30'), null)
+assert.equal(parseJalaliDate('1403/13/01'), null)
+assert.deepEqual(toGregorian(1403, 12, 30), { gy: 2025, gm: 3, gd: 20 })
+assert.deepEqual(toJalali(2025, 3, 20), { jy: 1403, jm: 12, jd: 30 })
+assert.deepEqual(toGregorian(1403, 1, 1), { gy: 2024, gm: 3, gd: 20 })
+assert.deepEqual(toGregorian(1405, 1, 1), { gy: 2026, gm: 3, gd: 21 })
+
+assert.equal(jalaliDayStartUtc(1403, 1, 1), '2024-03-19T20:30:00.000Z')
+assert.deepEqual(jalaliDayRangeUtc(1403, 1, 1), {
+  start: '2024-03-19T20:30:00.000Z',
+  end: '2024-03-20T20:30:00.000Z',
+})
+// Tehran midnight is still the previous UTC Gregorian/Jalali day; display must not shift.
+assert.equal(formatTehranDate('2024-03-19T20:30:00.000Z'), '1403/01/01')
+assert.equal(formatTehranDateTime('2024-03-19T20:30:00.000Z'), '1403/01/01 00:00:00')
+assert.equal(formatTehranDate('2024-03-20T00:00:00.000Z'), '1403/01/01')
+assert.equal(formatTehranDateTime('2024-03-20T00:00:00.000Z'), '1403/01/01 03:30:00')
+assert.equal(formatTehranDate('2026-12-21T10:00:00.000Z'), '1405/09/30')
+assert.equal(tehranJalaliParts('2026-12-21T10:00:00.000Z').hour, 13)
+assert.equal(tehranJalaliParts('2026-12-21T10:00:00.000Z').minute, 30)
+assert.deepEqual(parseJalaliDateTimeInput('۱۴۰۵/۰۹/۳۰ ۱۳:۳۰'), {
+  utc: '2026-12-21T10:00:00.000Z',
+  error: null,
+})
+assert.deepEqual(parseJalaliDateTimeInput('١٤٠٣/٠١/٠١ ٠٠:٠٠:٠٠'), {
+  utc: '2024-03-19T20:30:00.000Z',
+  error: null,
+})
+assert.equal(parseJalaliDateTimeInput('1403/01/01 24:00:00').utc, null)
+assert.ok(parseJalaliDateTimeInput('1403/01/01 24:00:00').error)
+assert.equal(parseJalaliDateTimeInput('1402/12/30 10:00:00').utc, null)
+assert.equal(parseJalaliDateTimeInput('1403/01/01').utc, null)
+
+// P2-08: scoped filter persistence and validation.
+const baseScope = {
+  actorId: 'actor-1',
+  accountId: 'account-1',
+  supportId: null,
+  role: 'admin',
+  tableId: 'admin-users',
+  generation: 'abc123',
+}
+const allowed = usersTableRegistry.allowedPersistenceKeys
+const storage = memoryStorage()
+persistFilters(
+  baseScope,
+  { q: '۱۲۳', status: 'new', page: '3', evil: 'x', dir: '' },
+  allowed,
+  storage
+)
+assert.deepEqual(loadPersistedFilters(baseScope, allowed, undefined, storage), {
+  q: '۱۲۳',
+  status: 'new',
+})
+assert.deepEqual(
+  loadPersistedFilters(
+    { ...baseScope, generation: 'other' },
+    allowed,
+    undefined,
+    storage
+  ),
+  {}
+)
+assert.deepEqual(
+  loadPersistedFilters(
+    { ...baseScope, actorId: 'actor-2' },
+    allowed,
+    undefined,
+    storage
+  ),
+  {}
+)
+assert.deepEqual(
+  loadPersistedFilters(
+    { ...baseScope, accountId: 'account-2' },
+    allowed,
+    undefined,
+    storage
+  ),
+  {}
+)
+assert.deepEqual(
+  loadPersistedFilters(
+    { ...baseScope, tableId: 'other-table' },
+    allowed,
+    undefined,
+    storage
+  ),
+  {}
+)
+assert.deepEqual(
+  loadPersistedFilters(
+    { ...baseScope, role: 'customer' },
+    allowed,
+    undefined,
+    storage
+  ),
+  {}
+)
+assert.notEqual(
+  filterScopeKey(baseScope),
+  filterScopeKey({ ...baseScope, generation: 'other' })
+)
+const invalidStorage = memoryStorage()
+invalidStorage.setItem(
+  filterScopeKey(baseScope),
+  JSON.stringify({
+    version: 1,
+    filters: { q: 'ok', status: 'bogus', created_from: 'not-a-date', sort: 'id' },
+  })
+)
+assert.deepEqual(
+  loadPersistedFilters(
+    baseScope,
+    allowed,
+    validateUsersFilterValue,
+    invalidStorage
+  ),
+  { q: 'ok' }
+)
+invalidStorage.setItem(filterScopeKey(baseScope), '{corrupt')
+assert.deepEqual(loadPersistedFilters(baseScope, allowed, undefined, invalidStorage), {})
+clearPersistedFilters(baseScope, storage)
+assert.deepEqual(loadPersistedFilters(baseScope, allowed, undefined, storage), {})
+
+// P2-09/P2-10: registry shapes, five cards, details last, exact three-column exception.
+assert.equal(usersTableRegistry.stats.length, 5)
+assert.equal(
+  usersTableRegistry.stats.filter((card) => !card.informational).length,
+  4
+)
+assert.equal(registryHasValidDetailsColumn(usersTableRegistry), true)
+assert.equal(
+  usersTableRegistry.columns[usersTableRegistry.columns.length - 1].id,
+  'actions'
+)
+assert.equal(
+  usersTableRegistry.columns[
+    usersTableRegistry.columns.length - 1
+  ].holdsDetails,
+  true
+)
+assert.equal(
+  usersTableRegistry.columns.filter((column) => column.holdsDetails).length,
+  1
+)
+assert.equal(recipientTableRegistry.detailsException, true)
+assert.equal(recipientTableRegistry.columns.length, 3)
+assert.deepEqual(
+  recipientTableRegistry.columns.map((column) => column.id),
+  ['recipient', 'status', 'last_report']
+)
+assert.equal(
+  recipientTableRegistry.columns.some((column) => column.holdsDetails),
+  false
+)
+assert.equal(registryHasValidDetailsColumn(recipientTableRegistry), false)
+const searchField = usersTableRegistry.filters.find((field) => field.type === 'search')
+assert.ok(searchField)
+assert.ok(searchField.searchableColumns.includes('created_at'))
+assert.ok(searchField.searchableColumns.includes('label'))
+assert.ok(usersTableRegistry.filters.some((field) => field.type === 'select'))
+assert.ok(usersTableRegistry.filters.some((field) => field.type === 'dateRange'))
+
+const filterState = {
+  ...defaultUsersFilterState,
+  page: 3,
+  q: '  حساب 1111 ',
+  status: 'new',
+  createdFrom: '2026-11-01T00:00:00.000Z',
+  createdTo: '2026-12-01T00:00:00.000Z',
+  sort: 'label',
+  dir: 'asc',
+}
+assert.deepEqual(usersFilterToQuery(filterState), {
+  sort: 'label',
+  dir: 'asc',
+  page: '3',
+  per_page: '10',
+  q: 'حساب 1111',
+  status: 'new',
+  created_from: '2026-11-01T00:00:00.000Z',
+  created_to: '2026-12-01T00:00:00.000Z',
+})
+const persisted = usersFilterToPersisted(filterState)
+assert.equal('page' in persisted, false)
+assert.equal('q' in persisted, true)
+assert.deepEqual(usersStateFromPersisted(persisted), {
+  ...filterState,
+  page: 1,
+  q: 'حساب 1111',
+  createdFrom: '2026-11-01T00:00:00.000Z',
+  createdTo: '2026-12-01T00:00:00.000Z',
+  sort: 'label',
+  dir: 'asc',
+})
+assert.deepEqual(
+  usersFilterToQuery(defaultUsersFilterState),
+  { sort: 'created_at', dir: 'desc', page: '1', per_page: '10' }
+)
+assert.deepEqual(usersStateFromPersisted({ status: 'bogus', q: 'x' }), {
+  ...defaultUsersFilterState,
+  q: 'x',
+})
+
+console.log(
+  'PASS P2-06 money/digits/leading zeros; P2-07 Jalali leap/midnight/date-only/digits; P2-08 scoped filter persistence; P2-09/P2-10 registry five cards and details/recipient exception'
+)

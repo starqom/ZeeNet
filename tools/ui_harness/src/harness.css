@@ -1,0 +1,8 @@
+@import '../../../web/src/styles/index.css';
+@source '../../../web/src/components/panel';
+@source '../../../web/src/components/ui';
+@source './';
+
+body {
+  margin: 0;
+}

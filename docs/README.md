@@ -1,6 +1,6 @@
 # ZeeNet V5 Documentation Map
 
-Reconciled 2026-12-22 UTC (Tehran round 2026-12-22–23) against the repository working tree (published base `6e20754db690f1298f98dcfea2bd951f8bbfba7e` plus the current owner-authorized performance implementation/validation candidate). This is the single navigation map for the public, refined ZeeNet V5 baseline. It gives each topic one canonical reference, records the per-file documentation disposition from a fresh inventory, and keeps historical/provenance material separate from current rules.
+Reconciled 2026-12-23 UTC against the repository working tree (published base `a4828a9dadcf52723a70e91f5bdb727cef468198` plus the P2-05..P2-10 accepted candidate prepared for official-watcher publication). This is the single navigation map for the public, refined ZeeNet V5 baseline. It gives each topic one canonical reference, records the per-file documentation disposition from a fresh inventory, and keeps historical/provenance material separate from current rules.
 
 **Status authority:** [`07-plan/plan-status.json`](07-plan/plan-status.json) is the **only** authoritative source for plan-row status, receipts, accepted/pending counts, phase order, and percentages. The Persian dashboard under `.zeenet/local/dashboard/index.html` is generated from it. Any count written in prose or in a historical report is a dated snapshot and loses to the ledger.
 
@@ -70,6 +70,7 @@ docs/
 │   ├── p1-ui-review.md
 │   ├── p2-access-review.md
 │   ├── p2-04-outbox-review.md
+│   ├── p2-05-10-panel-review.md       # 2026-12-23 P2-05..P2-10 panel evidence and serial reviews
 │   └── zn-r1-panel-review.md          # ZN-R1 panel/test round review evidence (dated 2026-12-21)
 └── 08-analysis/
     ├── requirements-extraction-matrix.md
@@ -103,15 +104,15 @@ Repository-level counterparts remain at the root: `README.md` (entry point), `AG
 | Durable session context | [`PROJECT_MEMORY.md`](PROJECT_MEMORY.md) and [`PHASE_HANDOFF.md`](PHASE_HANDOFF.md) | Context only; never a status ledger. |
 | Historical/superseded material | [`08-analysis/historical-and-superseded-material.md`](08-analysis/historical-and-superseded-material.md) | Not active instructions or evidence. |
 
-## Fresh inventory and per-file decisions (2026-12-22)
+## Fresh inventory and per-file decisions (2026-12-23 update of 2026-12-22 inventory)
 
-Inventory method: fresh recursive file listing of `docs/` on 2026-12-22 compared with the real routes/controllers/schema in `routes/api.php`, `app/Http/Controllers`, `app/Modules`, `tools/`, and `web/src`. The fresh inventory contained 56 files; the earlier ZN-R1 panel round added one new evidence report (`07-plan/zn-r1-panel-review.md`), so the current tree contains 57 documentation files. The subsequent performance-investigation and implementation rounds updated existing docs in place and added no new documentation files. Decision vocabulary: **Keep** (accurate; retained unchanged), **Update** (targeted reconciliation edits), **Rewrite** (rebuilt content map). No original file was deleted or moved: every path is linked from current docs, a historical report, a ledger receipt, or provenance records, and preserving paths avoids breaking receipt evidence. No original file was merged: overlapping topics are resolved by the canonical-reference table above, while dated execution reports remain historical records.
+Inventory method: fresh recursive file listing of `docs/` on 2026-12-22 compared with the real routes/controllers/schema in `routes/api.php`, `app/Http/Controllers`, `app/Modules`, `tools/`, and `web/src`, updated on 2026-12-23 for the new P2-05..P2-10 evidence file. The original fresh inventory contained 56 files; the earlier ZN-R1 panel round added `07-plan/zn-r1-panel-review.md` (57 files), and the 2026-12-23 P2-05..P2-10 round added `07-plan/p2-05-10-panel-review.md`, so the current tree contains 58 documentation files (54 Markdown, 4 JSON). The performance-investigation/implementation rounds updated existing docs in place; the P2 round also added the P2 evidence file. Decision vocabulary: **Keep** (accurate; retained unchanged), **Update** (targeted reconciliation edits), **Rewrite** (rebuilt content map), **Add** (new evidence file). No original file was deleted or moved: every path is linked from current docs, a historical report, a ledger receipt, or provenance records, and preserving paths avoids breaking receipt evidence. No original file was merged: overlapping topics are resolved by the canonical-reference table above, while dated execution reports remain historical records.
 
 | File | Decision | Reason / disposition |
 |---|---|---|
 | `README.md` | Rewrite | Rebuilt tree, canonical topics, inventory, link check, glossary; removed stale "proposed" tree and no-seed claim. |
-| `PROJECT_MEMORY.md` | Update | Replace stale base/lease/pre-publication snapshot with current published base and pending implementation candidate; keep durable decisions. |
-| `PHASE_HANDOFF.md` | Update | Replace stale 1286d67 continuation state with current base, gates, and next steps; keep format and non-claims. |
+| `PROJECT_MEMORY.md` | Update | Current published base `a4828a9`, P2-05..P2-10 acceptance for the tested local path, current service snapshots, and preserved historical sections; durable decisions retained. |
+| `PHASE_HANDOFF.md` | Update | Current base, 2026-12-23 ledger snapshot (27/91/22.9%), P2 evidence/reviews, continuation point, and preserved historical live-deployment and ZN-R1 records. |
 | `00-governance/authority-and-change-control.md` | Keep | Source precedence and change rules remain accurate. |
 | `00-governance/repository-visibility.md` | Keep | ADR-0003 public-across-phases and safety rules accurate. |
 | `00-governance/repository-access-policy.md` | Keep | P0-05 pending status and Phase A/B separation accurate. |
@@ -137,14 +138,14 @@ Inventory method: fresh recursive file listing of `docs/` on 2026-12-22 compared
 | `04-sms-engine/campaign-and-messaging-rules.md` | Keep | Campaign limits and recipient rules accurate. |
 | `04-sms-engine/inbox-and-monitoring.md` | Keep | Inbox ACL and monitoring rules accurate. |
 | `04-sms-engine/result-v1.schema.json` | Keep | Language-neutral `sms.result.v1` schema validated by contracts check. |
-| `05-ui/page-map.md` | Update | Authority paragraph now lists the real active local routes (`/`, `/users`, `/settings/otp`, sign-in/logout) and current admin/support UI slice; proposed/deferred matrix unchanged. |
+| `05-ui/page-map.md` | Update | Authority paragraph now lists the real active local routes (`/`, `/users`, `/settings`, `/settings/profile`, `/settings/account`, `/settings/notifications`, `/settings/otp`, sign-in/logout) and P2-05..P2-10 accepted local slice; proposed/deferred matrix unchanged. |
 | `05-ui/ui-and-ux-standards.md` | Keep | Template pin, Persian RTL, Jalali/rial and privacy standards accurate. |
 | `06-operations/capacity-and-performance.md` | Update | Records the 2026-12-22 ZN-R1 local warm-path investigation and the owner-authorized local implementation/validation of PERF-01..PERF-04 and local PERF-06: immutable panel image/lock/lifecycle, guarded runtime caches/OPcache, readiness bounds, sanitized fail-closed harness, measured perf/load metrics, Nginx dist assessment, runbook, non-claims, and review records; PERF-05 remains open/deferred. |
-| `06-operations/delivery-gates-and-evidence.md` | Update | Added the 2026-12-22 local performance investigation evidence and the subsequent local implementation/validation non-claim section; updated snapshot base and kept D6/D7/deferred gate boundaries and authoritative ledger status. |
+| `06-operations/delivery-gates-and-evidence.md` | Update | Current snapshot updated to published base `a4828a9` / 27 accepted / 91 pending and records the 2026-12-23 P2-05..P2-10 local acceptance evidence plus earlier performance/live-deployment non-claims; D6/D7/deferred gate boundaries preserved. |
 | `06-operations/phase-b-protection-and-ci-plan.md` | Keep | Draft plan only; no setting applied. |
 | `06-operations/writer-lease-workflow.md` | Keep | Lease commands/protocol accurate. |
-| `07-plan/plan-status.json` | Keep (untouched) | Sole ledger; not edited by the performance investigation or the implementation candidate. No row status or receipt fabricated or changed. |
-| `07-plan/v5-rebuild-plan.md` | Update | Snapshot line names published base `6e20754` plus current uncommitted performance implementation candidate; counts remain ledger-only and unchanged. |
+| `07-plan/plan-status.json` | Update (2026-12-23) | Sole ledger; P2-05..P2-10 moved to `accepted` with real receipts, evidence, serial review records, and compliance notes for the tested local panel path only; counts recomputed to 118/27/91 (22.9%), preserving P2-01..P2-04 receipts. |
+| `07-plan/v5-rebuild-plan.md` | Update | Snapshot line updated to 2026-12-23, published base `a4828a9` plus prepared P2-05..P2-10 candidate, 27 accepted / 91 pending / 22.9%, P2 10/10; counts remain ledger-only. |
 | `07-plan/p0-01-execution-report.md` | Keep | Historical accepted report; dated snapshot preserved. |
 | `07-plan/p0-03-execution-report.md` | Keep | Historical accepted report; dated snapshot preserved. |
 | `07-plan/p0-04-execution-report.md` | Keep | Historical accepted report; dated snapshot preserved. |
@@ -163,20 +164,21 @@ Inventory method: fresh recursive file listing of `docs/` on 2026-12-22 compared
 | `07-plan/p1-ui-review.md` | Keep | Historical UI evidence with its digest; not reusable for the current panel UI. |
 | `07-plan/p2-access-review.md` | Keep | Independent P2-03 review record and non-blocking observations. |
 | `07-plan/p2-04-outbox-review.md` | Keep | Independent P2-04 review record and non-blocking observations. |
+| `07-plan/p2-05-10-panel-review.md` | Add | 2026-12-23 P2-05..P2-10 template digest/delta, implementation scope, executed checks, serial independent review records (reviewer/QA/police), and non-claims. |
 | `08-analysis/historical-and-superseded-material.md` | Keep | Historical-material boundary accurate. |
 | `08-analysis/requirements-extraction-matrix.md` | Keep | Source-to-requirement traceability accurate. |
 
-New evidence file added after the 56-file inventory in the earlier ZN-R1 panel round: `07-plan/zn-r1-panel-review.md` — **Add** — ZN-R1 panel/test round (2026-12-21) review evidence recording its `web_digest`, screenshot hashes, executed local checks, and role records; no original doc was deleted or merged.
+New evidence file added after the 56-file inventory in the earlier ZN-R1 panel round: `07-plan/zn-r1-panel-review.md` — **Add** — ZN-R1 panel/test round (2026-12-21) review evidence recording its `web_digest`, screenshot hashes, executed local checks, and role records; no original doc was deleted or merged. The 2026-12-23 P2 round added `07-plan/p2-05-10-panel-review.md` — **Add** — P2-05..P2-10 evidence, digest `c3f04e78…`, executed checks, independent review records, and non-claims; current total is 58 files (54 Markdown, 4 JSON).
 
-### Conflicts reconciled in the 2026-12-22 documentation rounds
+### Conflicts reconciled in the 2026-12-22–23 documentation rounds
 
-- **Stale tree map / proposed wording:** the old `README.md` tree omitted ADRs 0003/0004, `openapi.json`, `page-map.md`, P1/P2 reports, and JSON schemas. Rebuilt from the actual 56-file inventory; current tree is the 56 original files plus the earlier review evidence file, 57 files total.
+- **Stale tree map / proposed wording:** the old `README.md` tree omitted ADRs 0003/0004, `openapi.json`, `page-map.md`, P1/P2 reports, and JSON schemas. Rebuilt from the actual 56-file inventory; the current tree is those 56 files plus the two added review evidence files (`zn-r1-panel-review.md`, `p2-05-10-panel-review.md`), 58 files total (54 Markdown, 4 JSON).
 - **False "no seed command" claim:** `tools/zn_template.py` now exposes `inspect`, `seed`, `diff`, `draft`, and `verify`; P0-17 acceptance remains read-only provenance, while P1-06/P1-07 used the seed/dependency workflow and carry their own ledger receipts. Corrected in this map, `delivery-gates-and-evidence.md`, and gap G-12.
-- **Stale UI map:** `page-map.md` said only `/` was active. The real local UI now serves `/` (diagnostics/account dashboard and sign-in), `/users` (admin support-target list with row details/support actions), and `/settings/otp` (owner-only OTP settings); full P2-05 menus/profile remain pending. Updated without promoting any proposed/P3 row.
+- **Stale UI map:** `page-map.md` previously described only `/`, `/users`, and `/settings/otp`; it now lists the P2-05..P2-10 local routes (`/settings`, `/settings/profile`, under-construction `/settings/account` and `/settings/notifications`) plus the API-backed support-target table while keeping all proposed/P3+ routes disabled and pending.
 - **D7 / local comparison wording:** G-03 no longer implies a completed formal benchmark; it records the 2026-12-20 development-only comparison and keeps formal GF-05, second-member handoff, exact usage, and `.zeenet/reports/Graphify.json` open.
 - **Dependency review tense:** candidate versions are clearly labeled as review-time candidates; later P1-06/P1-07 completion is cited only to the ledger.
-- **Stale memory/handoff snapshots:** both now reference published base `6e20754` and the current performance implementation/validation candidate instead of the earlier `11cf6a6`/`6bc3711` documentation-round snapshots.
-- **Historical reports:** P0/P1/P2 dated reports keep their original snapshots and receipts; no historical ID, ADR ID, provenance hash, or report was deleted or rewritten to look current.
+- **P2-05..P2-10 acceptance and evidence sync:** `plan-status.json` now records P2-05 through P2-10 accepted for the tested local panel path only with 2026-12-23 receipts, real serial independent reviewer/QA/police records, and preserved P2-01..P2-04 receipts. `AGENTS.md`, `PROJECT_MEMORY.md`, `PHASE_HANDOFF.md`, `delivery-gates-and-evidence.md`, `page-map.md`, and `v5-rebuild-plan.md` are synchronized to published base `a4828a9` plus that candidate. No P3 row was started or accepted.
+- **Historical reports:** P0/P1/P2 dated reports keep their original snapshots and receipts; no historical ID, ADR ID, provenance hash, or report was deleted or rewritten to look current. Earlier memory/handoff snapshots for `6e20754` are superseded by the current base `a4828a9` and P2 round.
 
 ## Repository tooling map
 
@@ -197,6 +199,7 @@ New evidence file added after the 56-file inventory in the earlier ZN-R1 panel r
 | `tools/verify_p1_api.py`, `tools/verify_p1_seed.py`, `tools/check_web_lock.mjs` | Isolated P1 API outage/contract checks, P1-06 seed check against an approved mirror, and offline pnpm-lock banned/source check. |
 | `tools/check_contracts.py` | Offline contract verification: real route list vs `docs/02-architecture/openapi.json`, plus `sms.result.v1` schema fixtures/negatives. |
 | `tools/panel_smoke.mjs` | Current panel browser acceptance smoke against the compiled `web/dist` and isolated test API on `127.0.0.1:18080` with synthetic fixtures cleaned in `finally`. |
+| `tools/p2_shared_tests.mjs`, `tools/p2_components.mjs`, `tools/ui_harness/` | Isolated shared/component verification for P2-05..P2-10: money/digit/Jalali/filter-persistence helpers and component states/accessibility/responsive layouts; harness demonstrates the isolated three-column recipient table exception and is not a production route. |
 | `tools/ui_smoke.mjs` | Template/reference capture smoke (`original`, `rtl`, `result` stages) using local Playwright dependency. |
 | `tools/zn_panel.py`, `infra/panel/`, `release/panel.lock.json` | Versioned immutable panel image build/verify/update/recreate/rollback tooling (`app` and `test` targets, prod-vs-test Composer vendor, digest-pinned bases, guarded runtime cache bootstrap, production OPcache lock/verifier); local state under `.zeenet/local/panel/`. |
 | `tools/zn_perf.py`, `release/perf-budget.json` | Bounded sanitized test-only performance/regression harness and budgets: isolated `127.0.0.1:18080` / `zeenet-test-app-1` only, synthetic fixture seeding+cleanup, 12 endpoint timings, bounded read-only load, runtime mount/cache/OPcache invariants, relative baseline checks; sanitized reports under ignored `.zeenet/local/perf/results/`. |
@@ -232,7 +235,7 @@ New evidence file added after the 56-file inventory in the earlier ZN-R1 panel r
 
 ## Link and encoding verification
 
-Run after the 2026-12-22 implementation reconciliation: relative Markdown links and in-document anchors are checked locally with a deterministic script; every documentation file is UTF-8 without BOM, LF line endings, and all JSON files parse. Result: **57 documentation files (53 Markdown, 4 JSON), 632 relative links (plus 1 anchor-only link) checked, 0 broken paths or anchors, 0 encoding/BOM/CRLF/JSON issues.**
+Run after the 2026-12-23 P2-05..P2-10 documentation reconciliation: relative Markdown links and in-document anchors are checked locally with a deterministic script; every documentation file is UTF-8 without BOM, LF line endings, and all JSON files parse. Result: **58 documentation files (54 Markdown, 4 JSON), 643 relative links (plus 3 anchor-only links) checked, 0 broken paths or anchors, 0 encoding/BOM/CRLF/JSON issues.**
 
 ## Structure rationale
 

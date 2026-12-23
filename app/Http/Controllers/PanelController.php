@@ -91,13 +91,20 @@ final class PanelController
     {
         $actor = $this->access->actor($request);
         $support = $this->access->support($request, $actor);
+        $canConfigure = ! $support && $actor->role === 'admin' && $actor->id === $this->sms->owner();
+        $navigation = $this->access->navigation($actor, $support, $canConfigure);
+        $generation = substr(hash('sha256', implode('|', [
+            $actor->id, $actor->role, (string) ($support?->account_id ?? $actor->account_id ?? ''),
+            (string) ($support?->id ?? ''), $canConfigure ? '1' : '0', 'navigation-v1',
+        ])), 0, 16);
 
         return response()->json([
             'actor_id' => $actor->id, 'role' => $actor->role,
             'diagnostics' => app()->environment('local', 'testing'),
-            'can_configure' => ! $support && $actor->role === 'admin' && $actor->id === $this->sms->owner(),
+            'can_configure' => $canConfigure,
             'account_id' => $support->account_id ?? $actor->account_id,
             'support_id' => $support?->id, 'csrf' => $request->session()->token(),
+            'navigation' => $navigation, 'navigation_generation' => $generation,
         ]);
     }
 
@@ -121,7 +128,7 @@ final class PanelController
     {
         $actor = $this->access->actor($request);
 
-        return response()->json(['targets' => $this->access->supportTargets($request, $actor)]);
+        return response()->json($this->access->supportTargets($request, $actor));
     }
 
     public function open(Request $request, string $account)

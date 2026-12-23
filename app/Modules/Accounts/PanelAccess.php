@@ -64,9 +64,63 @@ final class PanelAccess
     }
 
     /**
-     * Minimal support target list. Only active accounts with both current grants
-     * are returned; disabled accounts, revoked/future grants and the actor itself
-     * are excluded. Active support contexts cannot enumerate other targets.
+     * Server-derived navigation for the current actor, grants and feature
+     * availability. Under-construction entries are explicit, permitted-role
+     * routes; no future/P3 commercial route is advertised here.
+     *
+     * @return array<int, array{title:string, items:array<int, array<string, mixed>>}>
+     */
+    public function navigation(object $actor, ?object $support, bool $canConfigure): array
+    {
+        $groups = [[
+            'title' => 'فضای کاری',
+            'items' => [[
+                'title' => 'داشبورد', 'url' => '/', 'icon' => 'dashboard', 'status' => 'ready',
+            ]],
+        ]];
+        if ($support !== null) {
+            return $groups;
+        }
+        $groups[] = [
+            'title' => 'حساب کاربری',
+            'items' => [
+                ['title' => 'پروفایل', 'url' => '/settings/profile', 'icon' => 'profile', 'status' => 'ready'],
+                ['title' => 'مرکز تنظیمات', 'url' => '/settings', 'icon' => 'settings', 'status' => 'ready'],
+                ['title' => 'امنیت حساب', 'url' => '/settings/account', 'icon' => 'shield', 'status' => 'under_construction'],
+                ['title' => 'اعلان‌ها', 'url' => '/settings/notifications', 'icon' => 'bell', 'status' => 'under_construction'],
+            ],
+        ];
+        if ($actor->role === 'admin') {
+            $items = [[
+                'title' => 'کاربران',
+                'icon' => 'users',
+                'status' => 'ready',
+                'items' => [[
+                    'title' => 'فهرست کاربران', 'url' => '/users', 'icon' => 'list', 'status' => 'ready',
+                ]],
+            ]];
+            if ($canConfigure) {
+                $items[] = [
+                    'title' => 'تنظیمات',
+                    'icon' => 'settings',
+                    'status' => 'ready',
+                    'items' => [[
+                        'title' => 'پیامک ورود', 'url' => '/settings/otp', 'icon' => 'message', 'status' => 'ready',
+                    ]],
+                ];
+            }
+            $groups[] = ['title' => 'مدیریت', 'items' => $items];
+        }
+
+        return $groups;
+    }
+
+    /**
+     * Validated support-target list query with server-side search, sorting,
+     * pagination and server-computed five-card/status facet statistics. All
+     * counts and rows derive from the actor's fully-granted active scope.
+     *
+     * @return array{targets:array<int, array<string, mixed>>, pagination:array<string,int>, stats:array<string,int|null>, filters:array<string,array<string,int>>}
      */
     public function supportTargets(Request $request, object $actor): array
     {
@@ -78,28 +132,240 @@ final class PanelAccess
             $this->audit($actor->id, null, 'support.targets', false);
             abort(403);
         }
+
+        $params = $this->validatedSupportTargetParams($request);
+        $self = array_values(array_unique(array_filter([$actor->id, $actor->account_id], 'is_string')));
         $query = DB::table('accounts as a')
-            ->join('panel_grants as g', 'g.account_id', '=', 'a.id')
-            ->where('g.principal_id', $actor->id)
-            ->whereIn('g.ability', ['support.open', 'account.read'])
-            ->whereNull('g.revoked_at')
-            ->where('g.granted_at', '<=', now())
             ->whereNull('a.disabled_at')
-            ->groupBy('a.id')
-            ->havingRaw('count(distinct g.ability) = 2')
-            ->orderBy('a.id');
-        $self = array_values(array_filter([$actor->id, $actor->account_id], 'is_string'));
+            ->whereExists(function ($q) use ($actor): void {
+                $q->selectRaw('1')->from('panel_grants as g')
+                    ->whereColumn('g.account_id', 'a.id')
+                    ->where('g.principal_id', $actor->id)
+                    ->where('g.ability', 'support.open')
+                    ->whereNull('g.revoked_at')->where('g.granted_at', '<=', now());
+            })
+            ->whereExists(function ($q) use ($actor): void {
+                $q->selectRaw('1')->from('panel_grants as g')
+                    ->whereColumn('g.account_id', 'a.id')
+                    ->where('g.principal_id', $actor->id)
+                    ->where('g.ability', 'account.read')
+                    ->whereNull('g.revoked_at')->where('g.granted_at', '<=', now());
+            })
+            ->select(['a.id', 'a.created_at'])
+            ->selectRaw(
+                'EXISTS (SELECT 1 FROM panel_grants AS cg WHERE cg.principal_id = ? AND cg.account_id = a.id AND cg.ability = ? AND cg.revoked_at IS NULL AND cg.granted_at <= ?) AS can_see_created',
+                [$actor->id, 'account.created_at', now()]
+            );
         if ($self !== []) {
             $query->whereNotIn('a.id', $self);
         }
-        $rows = $query->pluck('a.id')->all();
+
+        $threshold = CarbonImmutable::instance(now())->subDays(30);
+        $all = [];
+        foreach ($query->get() as $row) {
+            $canSeeCreated = (bool) $row->can_see_created;
+            $created = $canSeeCreated && $row->created_at !== null
+                ? CarbonImmutable::parse($row->created_at, 'UTC')
+                : null;
+            $status = $created === null ? 'unknown' : ($created->greaterThanOrEqualTo($threshold) ? 'new' : 'established');
+            $all[] = [
+                'id' => (string) $row->id,
+                'label' => 'حساب کاربری '.strtoupper(substr((string) $row->id, -4)),
+                'masked_id' => $this->maskId((string) $row->id),
+                'created_at' => $created,
+                'can_see_created' => $canSeeCreated,
+                'status' => $status,
+            ];
+        }
+
+        $q = $params['q'];
+        $dateRange = $q !== '' ? JalaliDate::searchDateRange($q) : null;
+        $needle = JalaliDate::normalizeSearch($q);
+        $idNeedle = preg_replace('/[\s\-_•·.,،٬]+/u', '', mb_strtolower(JalaliDate::normalizeDigits($q), 'UTF-8')) ?? '';
+        $filtered = array_values(array_filter($all, function (array $row) use ($q, $needle, $idNeedle, $dateRange, $params): bool {
+            if ($needle !== '') {
+                $idHay = str_replace('-', '', strtolower($row['id']));
+                $labelHay = JalaliDate::normalizeSearch($row['label']);
+                $idMatch = $idNeedle !== '' && str_contains($idHay, $idNeedle);
+                $labelMatch = str_contains($labelHay, $needle);
+                $dateMatch = $dateRange !== null && $row['created_at'] !== null
+                    && $row['created_at']->greaterThanOrEqualTo($dateRange['start'])
+                    && $row['created_at']->lessThan($dateRange['end']);
+                if (! $idMatch && ! $labelMatch && ! $dateMatch) {
+                    return false;
+                }
+            }
+            if ($params['created_from'] !== null) {
+                if ($row['created_at'] === null || $row['created_at']->lessThan($params['created_from'])) {
+                    return false;
+                }
+            }
+            if ($params['created_to'] !== null) {
+                if ($row['created_at'] === null || $row['created_at']->greaterThanOrEqualTo($params['created_to'])) {
+                    return false;
+                }
+            }
+
+            return true;
+        }));
+
+        $facet = ['all' => count($filtered), 'new' => 0, 'established' => 0, 'unknown' => 0];
+        foreach ($filtered as $row) {
+            $facet[$row['status']]++;
+        }
+        $stats = [
+            'total' => $facet['all'],
+            'new' => $facet['new'],
+            'established' => $facet['established'],
+            'unknown' => $facet['unknown'],
+            'new_percent' => $facet['all'] > 0 ? (int) round(($facet['new'] * 100) / $facet['all']) : null,
+        ];
+
+        $rows = $params['status'] === null
+            ? $filtered
+            : array_values(array_filter($filtered, fn (array $row) => $row['status'] === $params['status']));
+
+        $sort = $params['sort'];
+        $dir = $params['dir'];
+        usort($rows, function (array $a, array $b) use ($sort, $dir): int {
+            if ($sort === 'created_at') {
+                if ($a['created_at'] === null && $b['created_at'] !== null) {
+                    return 1;
+                }
+                if ($a['created_at'] !== null && $b['created_at'] === null) {
+                    return -1;
+                }
+                $cmp = $a['created_at']?->getTimestamp() <=> $b['created_at']?->getTimestamp();
+            } else {
+                $left = $a[$sort === 'account_id' ? 'id' : $sort];
+                $right = $b[$sort === 'account_id' ? 'id' : $sort];
+                $cmp = strcmp($left, $right);
+            }
+            if ($cmp === 0) {
+                return strcmp($a['id'], $b['id']);
+            }
+
+            return $dir === 'desc' ? -$cmp : $cmp;
+        });
+
+        $total = count($rows);
+        $totalPages = max(1, (int) ceil($total / $params['per_page']));
+        $offset = ($params['page'] - 1) * $params['per_page'];
+        $slice = array_slice($rows, $offset, $params['per_page']);
+        $targets = array_map(function (array $row): array {
+            $item = [
+                'account_id' => $row['id'],
+                'label' => $row['label'],
+                'masked_id' => $row['masked_id'],
+                'status' => $row['status'],
+            ];
+            if ($row['can_see_created'] && $row['created_at'] !== null) {
+                $item['created_at'] = $row['created_at']->utc()->format('Y-m-d\TH:i:s\Z');
+            }
+
+            return $item;
+        }, $slice);
         $this->audit($actor->id, null, 'support.targets', true);
 
-        return array_map(fn (string $id) => [
-            'account_id' => $id,
-            'label' => 'حساب کاربری '.strtoupper(substr($id, -4)),
-            'masked_id' => $this->maskId($id),
-        ], $rows);
+        return [
+            'targets' => $targets,
+            'pagination' => [
+                'page' => $params['page'], 'per_page' => $params['per_page'],
+                'total' => $total, 'total_pages' => $totalPages,
+            ],
+            'stats' => $stats,
+            'filters' => ['statuses' => $facet],
+        ];
+    }
+
+    /**
+     * @return array{q:string, status:?string, created_from:?CarbonImmutable, created_to:?CarbonImmutable, sort:string, dir:string, page:int, per_page:int}
+     */
+    private function validatedSupportTargetParams(Request $request): array
+    {
+        $raw = $request->query();
+        $allowed = ['q', 'status', 'created_from', 'created_to', 'sort', 'dir', 'page', 'per_page'];
+        $unknown = array_diff(array_keys($raw), $allowed);
+        if ($unknown !== []) {
+            abort(422);
+        }
+        $value = function (string $key) use ($raw): ?string {
+            if (! array_key_exists($key, $raw)) {
+                return null;
+            }
+            if (! is_string($raw[$key]) && ! is_int($raw[$key])) {
+                abort(422);
+            }
+            $v = trim((string) $raw[$key]);
+
+            return $v === '' ? null : $v;
+        };
+        $q = $value('q') ?? '';
+        if (mb_strlen($q) > 100) {
+            abort(422);
+        }
+        $status = $value('status');
+        if ($status !== null && ! in_array($status, ['new', 'established', 'unknown'], true)) {
+            abort(422);
+        }
+        $sort = $value('sort') ?? 'created_at';
+        if (! in_array($sort, ['created_at', 'label', 'masked_id', 'account_id'], true)) {
+            abort(422);
+        }
+        $dir = $value('dir') ?? ($sort === 'created_at' ? 'desc' : 'asc');
+        if (! in_array($dir, ['asc', 'desc'], true)) {
+            abort(422);
+        }
+        $positive = function (string $key, int $default, int $max) use ($value): int {
+            $v = $value($key);
+            if ($v === null) {
+                return $default;
+            }
+            if (! preg_match('/\A[1-9]\d*\z/', $v) || strlen($v) > 9) {
+                abort(422);
+            }
+            $n = (int) $v;
+            if ($n > $max) {
+                abort(422);
+            }
+
+            return $n;
+        };
+        $page = $positive('page', 1, 1000000);
+        $perPage = $positive('per_page', 10, 50);
+        $date = function (string $key) use ($value): ?CarbonImmutable {
+            $v = $value($key);
+            if ($v === null) {
+                return null;
+            }
+            if (! preg_match(
+                '/\A(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,6}))?(Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)\z/',
+                $v, $m
+            )) {
+                abort(422);
+            }
+            if (! checkdate((int) $m[2], (int) $m[3], (int) $m[1])
+                || (int) $m[4] > 23 || (int) $m[5] > 59 || (int) $m[6] > 59) {
+                abort(422);
+            }
+            $iso = sprintf(
+                '%04d-%02d-%02dT%02d:%02d:%02d.%s%s',
+                (int) $m[1], (int) $m[2], (int) $m[3], (int) $m[4], (int) $m[5], (int) $m[6],
+                str_pad($m[7] ?? '0', 6, '0'), $m[8]
+            );
+
+            return CarbonImmutable::parse($iso)->utc();
+        };
+        $from = $date('created_from');
+        $to = $date('created_to');
+        if ($from !== null && $to !== null && $from->greaterThan($to)) {
+            abort(422);
+        }
+
+        return [
+            'q' => $q, 'status' => $status, 'created_from' => $from, 'created_to' => $to,
+            'sort' => $sort, 'dir' => $dir, 'page' => $page, 'per_page' => $perPage,
+        ];
     }
 
     public function support(Request $request, object $actor): ?object

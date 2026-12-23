@@ -9,9 +9,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Header } from '@/components/layout/header'
-import { Main } from '@/components/layout/main'
-import { ThemeSwitch } from '@/components/theme-switch'
 import { OtpSettings } from './otp-settings'
 
 export function OtpSettingsPage() {
@@ -38,67 +35,59 @@ export function OtpSettingsPage() {
   })
 
   return (
-    <>
-      <Header>
-        <div className='ms-auto'>
-          <ThemeSwitch />
-        </div>
-      </Header>
-      <Main>
-        <div className='mb-5 grid gap-1'>
-          <h1 className='text-2xl font-bold tracking-tight'>
-            تنظیمات پیامک ورود
-          </h1>
-          <p className='text-muted-foreground text-sm'>
-            خط فرستنده، شماره الگو، نام متغیر کد و توکن سرویس قم اس‌ام‌اس.
-          </p>
-        </div>
-        {!allowed ? (
-          <Card role='alert' className='max-w-xl'>
-            <CardHeader>
-              <CardTitle>دسترسی مجاز نیست</CardTitle>
-              <CardDescription>
-                این بخش فقط برای مدیر اصلی و خارج از حالت پشتیبانی در دسترس
-                است. برای بازگشت از منوی کنار صفحه استفاده کنید.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-        ) : settings.isPending ? (
-          <p role='status'>در حال دریافت تنظیمات…</p>
-        ) : settings.isError ? (
-          <Card role='alert' className='max-w-xl'>
-            <CardHeader>
-              <CardTitle>دریافت تنظیمات ممکن نشد</CardTitle>
-              <CardDescription>
-                {settings.error instanceof Error &&
-                settings.error.message === '403'
-                  ? 'دسترسی این نشست به تنظیمات پیامک ورود مجاز نیست.'
-                  : 'اتصال به سرور یا وضعیت نشست را بررسی کنید و دوباره تلاش کنید.'}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button onClick={() => void settings.refetch()}>
-                تلاش دوباره
-              </Button>
-            </CardContent>
-          </Card>
-        ) : (
-          <Card className='max-w-xl'>
-            <CardHeader>
-              <CardTitle>تنظیمات فعلی</CardTitle>
-              <CardDescription>
-                توکن دسترسی هرگز در پاسخ سرور یا صفحه نمایش داده نمی‌شود.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <OtpSettings
-                initial={settings.data}
-                csrf={session.csrf}
-              />
-            </CardContent>
-          </Card>
-        )}
-      </Main>
-    </>
+    <section aria-labelledby='otp-settings-title' className='grid min-w-0 gap-4'>
+      <div className='grid gap-1'>
+        <h2 id='otp-settings-title' className='text-xl font-bold tracking-tight'>
+          تنظیمات پیامک ورود
+        </h2>
+        <p className='text-muted-foreground text-sm leading-6'>
+          خط فرستنده، شماره الگو، نام متغیر کد و توکن سرویس قم اس‌ام‌اس.
+        </p>
+      </div>
+      {!allowed ? (
+        <Card role='alert' className='max-w-xl'>
+          <CardHeader>
+            <CardTitle>دسترسی مجاز نیست</CardTitle>
+            <CardDescription className='leading-6'>
+              این بخش فقط برای مدیر اصلی و خارج از حالت پشتیبانی در دسترس است.
+              برای بازگشت از منوی کنار صفحه استفاده کنید.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      ) : settings.isPending ? (
+        <p role='status' className='text-muted-foreground text-sm'>
+          در حال دریافت تنظیمات…
+        </p>
+      ) : settings.isError ? (
+        <Card role='alert' className='max-w-xl'>
+          <CardHeader>
+            <CardTitle>دریافت تنظیمات ممکن نشد</CardTitle>
+            <CardDescription className='leading-6'>
+              {settings.error instanceof Error &&
+              settings.error.message === '403'
+                ? 'دسترسی این نشست به تنظیمات پیامک ورود مجاز نیست.'
+                : 'اتصال به سرور یا وضعیت نشست را بررسی کنید و دوباره تلاش کنید.'}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button onClick={() => void settings.refetch()}>
+              تلاش دوباره
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className='max-w-xl'>
+          <CardHeader>
+            <CardTitle>تنظیمات فعلی</CardTitle>
+            <CardDescription className='leading-6'>
+              توکن دسترسی هرگز در پاسخ سرور یا صفحه نمایش داده نمی‌شود.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <OtpSettings initial={settings.data} csrf={session.csrf} />
+          </CardContent>
+        </Card>
+      )}
+    </section>
   )
 }

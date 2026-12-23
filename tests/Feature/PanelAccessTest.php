@@ -515,11 +515,25 @@ final class PanelAccessTest extends TestCase
         sort($expected);
         $this->assertSame($expected, array_column($targets, 'account_id'));
         foreach ($targets as $target) {
-            $this->assertSame(['account_id', 'label', 'masked_id'], array_keys($target));
+            $this->assertSame(['account_id', 'label', 'masked_id', 'status'], array_keys($target));
+            $this->assertSame('unknown', $target['status']);
             $suffix = strtoupper(substr($target['account_id'], -4));
             $this->assertSame('••••-••••-••••-'.$suffix, $target['masked_id']);
             $this->assertStringContainsString($suffix, $target['label']);
         }
+        $this->assertSame(['targets', 'pagination', 'stats', 'filters'], array_keys($listed->json()));
+        $this->assertSame(
+            ['page' => 1, 'per_page' => 10, 'total' => 2, 'total_pages' => 1],
+            $listed->json('pagination')
+        );
+        $this->assertSame(
+            ['total' => 2, 'new' => 0, 'established' => 0, 'unknown' => 2, 'new_percent' => 0],
+            $listed->json('stats')
+        );
+        $this->assertSame(
+            ['all' => 2, 'new' => 0, 'established' => 0, 'unknown' => 2],
+            $listed->json('filters.statuses')
+        );
         $this->assertStringNotContainsString($this->mobile, $listed->getContent());
         $this->assertDatabaseHas('panel_audit', [
             'actor_id' => $this->actor, 'action' => 'support.targets', 'allowed' => true,
@@ -665,5 +679,232 @@ final class PanelAccessTest extends TestCase
         $still = json_decode(Crypt::decryptString(DB::table('otp_settings')->value('configuration')), true, 512, JSON_THROW_ON_ERROR);
         $this->assertSame('4321', $still['from']);
         $this->assertSame($this->token, $still['token']);
+    }
+
+    /** @return array<string, string> */
+    private function navigationStatuses(array $navigation): array
+    {
+        $out = [];
+        foreach ($navigation as $group) {
+            foreach ($group['items'] as $item) {
+                if (isset($item['url'])) {
+                    $out[$item['url']] = $item['status'];
+                } else {
+                    foreach ($item['items'] as $child) {
+                        $out[$child['url']] = $child['status'];
+                    }
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    public function test_customer_navigation_lists_ready_and_under_construction_pages(): void
+    {
+        $this->login($this->issue());
+        $customer = $this->getJson('/api/v1/session')->assertOk();
+        $this->assertSame('customer', $customer->json('role'));
+        $this->assertSame(['فضای کاری', 'حساب کاربری'], array_column($customer->json('navigation'), 'title'));
+        $this->assertSame([
+            '/' => 'ready',
+            '/settings/profile' => 'ready',
+            '/settings' => 'ready',
+            '/settings/account' => 'under_construction',
+            '/settings/notifications' => 'under_construction',
+        ], $this->navigationStatuses($customer->json('navigation')));
+        $this->assertIsString($customer->json('navigation_generation'));
+        $this->assertMatchesRegularExpression('/\A[0-9a-f]{16}\z/', $customer->json('navigation_generation'));
+    }
+
+    public function test_admin_navigation_is_scoped_by_configuration_and_support(): void
+    {
+        $this->promoteAdmin();
+        $this->grant($this->a, 'support.open');
+        $this->grant($this->a, 'account.read');
+        $this->login($this->issue());
+        $admin = $this->getJson('/api/v1/session')->assertOk();
+        $this->assertSame('admin', $admin->json('role'));
+        $this->assertTrue($admin->json('can_configure'));
+        $this->assertSame(['فضای کاری', 'حساب کاربری', 'مدیریت'], array_column($admin->json('navigation'), 'title'));
+        $this->assertSame([
+            '/' => 'ready',
+            '/settings/profile' => 'ready',
+            '/settings' => 'ready',
+            '/settings/account' => 'under_construction',
+            '/settings/notifications' => 'under_construction',
+            '/users' => 'ready',
+            '/settings/otp' => 'ready',
+        ], $this->navigationStatuses($admin->json('navigation')));
+        $adminGeneration = $admin->json('navigation_generation');
+        $this->assertIsString($adminGeneration);
+
+        DB::table('otp_settings')->where('id', 1)->update(['owner_id' => (string) Str::uuid()]);
+        $unconfigured = $this->getJson('/api/v1/session')->assertOk();
+        $this->assertFalse($unconfigured->json('can_configure'));
+        $this->assertSame(['فضای کاری', 'حساب کاربری', 'مدیریت'], array_column($unconfigured->json('navigation'), 'title'));
+        $unconfiguredLinks = $this->navigationStatuses($unconfigured->json('navigation'));
+        $this->assertArrayHasKey('/users', $unconfiguredLinks);
+        $this->assertArrayNotHasKey('/settings/otp', $unconfiguredLinks);
+        DB::table('otp_settings')->where('id', 1)->update(['owner_id' => $this->actor]);
+
+        $opened = $this->postJson('/api/v1/accounts/'.$this->a.'/support', ['reason' => 'navigation review'])
+            ->assertOk()->json('support_id');
+        $support = $this->getJson('/api/v1/session')->assertOk()
+            ->assertJsonPath('support_id', $opened)
+            ->assertJsonPath('can_configure', false);
+        $this->assertSame(['فضای کاری'], array_column($support->json('navigation'), 'title'));
+        $this->assertSame(['/' => 'ready'], $this->navigationStatuses($support->json('navigation')));
+        $this->assertNotSame($adminGeneration, $support->json('navigation_generation'));
+
+        $this->withHeader('X-Support-Id', $opened)->deleteJson('/api/v1/support', [])->assertOk()
+            ->assertJsonPath('support_id', null);
+        $restored = $this->getJson('/api/v1/session')->assertOk();
+        $this->assertSame($adminGeneration, $restored->json('navigation_generation'));
+        $this->assertArrayHasKey('/settings/otp', $this->navigationStatuses($restored->json('navigation')));
+    }
+
+    public function test_support_targets_search_filters_stats_sort_pagination_and_validation(): void
+    {
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-23T12:00:00Z'));
+        $this->promoteAdmin();
+        $a = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1';
+        $b = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2';
+        $c = 'cccccccc-cccc-4ccc-8ccc-ccccccccccc3';
+        $d = '00000000-0000-4000-8000-000000000004';
+        foreach ([
+            [$a, '2026-12-21 10:00:00', true],
+            [$b, '2026-10-01 10:00:00', true],
+            [$c, '2026-12-22 10:00:00', false],
+            [$d, '2026-12-22 10:00:00', true],
+        ] as [$id, $createdAt, $createdGrant]) {
+            DB::table('accounts')->insert(['id' => $id, 'created_at' => $createdAt]);
+            $this->grantRow($id, 'support.open');
+            $this->grantRow($id, 'account.read');
+            if ($createdGrant) {
+                $this->grantRow($id, 'account.created_at');
+            }
+        }
+        $this->login($this->issue());
+        $path = '/api/v1/admin/support-targets';
+        $successBefore = DB::table('panel_audit')->where('actor_id', $this->actor)
+            ->where('action', 'support.targets')->where('allowed', true)->count();
+
+        $all = $this->getJson($path)->assertOk();
+        $this->assertSame([$d, $a, $b, $c], array_column($all->json('targets'), 'account_id'));
+        $this->assertSame(
+            ['page' => 1, 'per_page' => 10, 'total' => 4, 'total_pages' => 1],
+            $all->json('pagination')
+        );
+        $this->assertSame(
+            ['total' => 4, 'new' => 2, 'established' => 1, 'unknown' => 1, 'new_percent' => 50],
+            $all->json('stats')
+        );
+        $this->assertSame(
+            ['all' => 4, 'new' => 2, 'established' => 1, 'unknown' => 1],
+            $all->json('filters.statuses')
+        );
+        $byId = collect($all->json('targets'))->keyBy('account_id');
+        $this->assertSame('new', $byId[$a]['status']);
+        $this->assertSame('2026-12-21T10:00:00Z', $byId[$a]['created_at']);
+        $this->assertSame('established', $byId[$b]['status']);
+        $this->assertSame('2026-10-01T10:00:00Z', $byId[$b]['created_at']);
+        $this->assertSame('unknown', $byId[$c]['status']);
+        $this->assertArrayNotHasKey('created_at', $byId[$c]);
+        $this->assertSame('new', $byId[$d]['status']);
+        $this->assertSame('0004', substr($byId[$d]['label'], -4));
+
+        $new = $this->getJson($path.'?status=new')->assertOk();
+        $this->assertSame([$d, $a], array_column($new->json('targets'), 'account_id'));
+        $this->assertSame(2, $new->json('pagination.total'));
+        $this->assertSame(4, $new->json('stats.total'));
+        $this->assertSame(2, $new->json('stats.new'));
+        $this->assertSame(1, $new->json('stats.established'));
+
+        $unknown = $this->getJson($path.'?status=unknown')->assertOk();
+        $this->assertSame([$c], array_column($unknown->json('targets'), 'account_id'));
+        $this->assertSame(1, $unknown->json('pagination.total'));
+        $this->assertSame(4, $unknown->json('stats.total'));
+
+        $dateSearch = $this->getJson($path.'?q='.rawurlencode('۱۴۰۵/۰۹/۳۰'))->assertOk();
+        $this->assertSame([$a], array_column($dateSearch->json('targets'), 'account_id'));
+        $this->assertSame(
+            ['total' => 1, 'new' => 1, 'established' => 0, 'unknown' => 0, 'new_percent' => 100],
+            $dateSearch->json('stats')
+        );
+        $this->assertSame(
+            ['all' => 1, 'new' => 1, 'established' => 0, 'unknown' => 0],
+            $dateSearch->json('filters.statuses')
+        );
+        $arabicDate = $this->getJson($path.'?q='.rawurlencode('١٤٠٥/٠٩/٣٠ ١٣:٣٠'))->assertOk();
+        $this->assertSame([$a], array_column($arabicDate->json('targets'), 'account_id'));
+        $minuteMiss = $this->getJson($path.'?q='.rawurlencode('1405/09/30 13:31'))->assertOk();
+        $this->assertSame([], $minuteMiss->json('targets'));
+        $this->assertSame(0, $minuteMiss->json('stats.total'));
+        $this->assertNull($minuteMiss->json('stats.new_percent'));
+        $invalidLeapSearch = $this->getJson($path.'?q='.rawurlencode('1402/12/30'))->assertOk();
+        $this->assertSame([], $invalidLeapSearch->json('targets'));
+        $yearSearch = $this->getJson($path.'?q=1405')->assertOk();
+        $this->assertSame([$d, $a, $b], array_column($yearSearch->json('targets'), 'account_id'));
+        $monthSearch = $this->getJson($path.'?q=1405/09')->assertOk();
+        $this->assertSame([$a], array_column($monthSearch->json('targets'), 'account_id'));
+
+        $zeroSearch = $this->getJson($path.'?q='.rawurlencode(' ۰۰۰۴ '))->assertOk();
+        $this->assertSame([$d], array_column($zeroSearch->json('targets'), 'account_id'));
+        $uuidSearch = $this->getJson($path.'?q='.rawurlencode('AAAA-AAAA'))->assertOk();
+        $this->assertSame([$a], array_column($uuidSearch->json('targets'), 'account_id'));
+        $labelSearch = $this->getJson($path.'?q='.rawurlencode('  حساب   کاربری  '))->assertOk();
+        $this->assertSame([$d, $a, $b, $c], array_column($labelSearch->json('targets'), 'account_id'));
+
+        $range = $this->getJson($path.'?created_from=2026-12-21T00:00:00Z&created_to=2026-12-22T00:00:00Z')->assertOk();
+        $this->assertSame([$a], array_column($range->json('targets'), 'account_id'));
+        $inclusive = $this->getJson($path.'?created_from=2026-12-21T10:00:00Z&created_to=2026-12-21T10:00:01Z')->assertOk();
+        $this->assertSame([$a], array_column($inclusive->json('targets'), 'account_id'));
+        $exclusiveTo = $this->getJson($path.'?created_from=2026-12-21T00:00:00Z&created_to=2026-12-21T10:00:00Z')->assertOk();
+        $this->assertSame([], array_column($exclusiveTo->json('targets'), 'account_id'));
+        $offsetDate = $this->getJson($path.'?created_from='.rawurlencode('2026-12-21T13:30:00+03:30'))->assertOk();
+        $this->assertSame([$d, $a], array_column($offsetDate->json('targets'), 'account_id'));
+
+        $sortedLabel = $this->getJson($path.'?sort=label&dir=asc')->assertOk();
+        $this->assertSame([$d, $a, $b, $c], array_column($sortedLabel->json('targets'), 'account_id'));
+        $sortedIdDesc = $this->getJson($path.'?sort=account_id&dir=desc')->assertOk();
+        $this->assertSame([$c, $b, $a, $d], array_column($sortedIdDesc->json('targets'), 'account_id'));
+
+        $page1 = $this->getJson($path.'?per_page=2&page=1')->assertOk();
+        $this->assertSame([$d, $a], array_column($page1->json('targets'), 'account_id'));
+        $this->assertSame(
+            ['page' => 1, 'per_page' => 2, 'total' => 4, 'total_pages' => 2],
+            $page1->json('pagination')
+        );
+        $page2 = $this->getJson($path.'?per_page=2&page=2')->assertOk();
+        $this->assertSame([$b, $c], array_column($page2->json('targets'), 'account_id'));
+        $beyond = $this->getJson($path.'?per_page=2&page=3')->assertOk();
+        $this->assertSame([], $beyond->json('targets'));
+        $this->assertSame(4, $beyond->json('pagination.total'));
+        $this->assertSame(2, $beyond->json('pagination.total_pages'));
+        $combined = $this->getJson($path.'?q=1405&status=new&per_page=1&page=2&sort=created_at&dir=asc')->assertOk();
+        $this->assertSame([$d], array_column($combined->json('targets'), 'account_id'));
+        $this->assertSame(2, $combined->json('pagination.total'));
+        $this->assertSame(2, $combined->json('pagination.total_pages'));
+        $this->assertSame(3, $combined->json('stats.total'));
+
+        foreach ([
+            'foo=1', 'status=active', 'sort=secret', 'dir=up', 'page=0', 'page=-1', 'per_page=51',
+            'per_page=0', 'per_page=abc', 'page=1.5', 'created_from=not-a-date',
+            'created_from=2026-12-21T10:00:00', 'created_from=2026-12-21T98:00:00Z',
+            'created_from=2026-12-21T10:00:00+99:00', 'created_from=2026-12-22T00:00:00Z&created_to=2026-12-21T00:00:00Z',
+            'q[]=x',
+        ] as $query) {
+            $this->getJson($path.'?'.$query)->assertStatus(422);
+        }
+        $this->getJson($path.'?q='.str_repeat('x', 101))->assertStatus(422);
+        $this->assertSame(
+            $successBefore + 22,
+            DB::table('panel_audit')->where('actor_id', $this->actor)
+                ->where('action', 'support.targets')->where('allowed', true)->count()
+        );
+        $this->assertDatabaseMissing('panel_audit', [
+            'actor_id' => $this->actor, 'action' => 'support.targets', 'allowed' => false,
+        ]);
     }
 }

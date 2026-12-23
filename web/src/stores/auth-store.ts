@@ -1,5 +1,33 @@
 import { z } from 'zod'
 
+export const navigationStatusSchema = z.enum(['ready', 'under_construction'])
+export const navigationLinkSchema = z.object({
+  title: z.string().min(1),
+  url: z.string().min(1),
+  icon: z.string().min(1),
+  status: navigationStatusSchema,
+})
+export const navigationCollapsibleSchema = z.object({
+  title: z.string().min(1),
+  icon: z.string().min(1),
+  status: navigationStatusSchema,
+  items: z.array(navigationLinkSchema).min(1),
+})
+export const navigationItemSchema = z.union([
+  navigationLinkSchema,
+  navigationCollapsibleSchema,
+])
+export const navigationGroupSchema = z.object({
+  title: z.string().min(1),
+  items: z.array(navigationItemSchema).min(1),
+})
+export type PanelNavigationLink = z.infer<typeof navigationLinkSchema>
+export type PanelNavigationCollapsible = z.infer<
+  typeof navigationCollapsibleSchema
+>
+export type PanelNavigationItem = z.infer<typeof navigationItemSchema>
+export type PanelNavigationGroup = z.infer<typeof navigationGroupSchema>
+
 export const sessionSchema = z.object({
   diagnostics: z.boolean(),
   can_configure: z.boolean(),
@@ -8,19 +36,53 @@ export const sessionSchema = z.object({
   account_id: z.uuid().nullable(),
   support_id: z.uuid().nullable(),
   csrf: z.string().min(1),
+  navigation: z.array(navigationGroupSchema),
+  navigation_generation: z.string().min(1),
 })
 export type PanelSession = z.infer<typeof sessionSchema>
+
+export const supportTargetStatusSchema = z.enum([
+  'new',
+  'established',
+  'unknown',
+])
+export type SupportTargetStatus = z.infer<typeof supportTargetStatusSchema>
 
 export const supportTargetSchema = z.object({
   account_id: z.uuid(),
   label: z.string().min(1).max(80),
   masked_id: z.string().min(1).max(40),
+  status: supportTargetStatusSchema,
+  created_at: z.string().min(1).optional(),
 })
 export type SupportTarget = z.infer<typeof supportTargetSchema>
 
+const countSchema = z.number().int().nonnegative()
 export const supportTargetsSchema = z.object({
   targets: z.array(supportTargetSchema),
+  pagination: z.object({
+    page: z.number().int().positive(),
+    per_page: z.number().int().positive(),
+    total: countSchema,
+    total_pages: z.number().int().positive(),
+  }),
+  stats: z.object({
+    total: countSchema,
+    new: countSchema,
+    established: countSchema,
+    unknown: countSchema,
+    new_percent: z.number().int().min(0).max(100).nullable(),
+  }),
+  filters: z.object({
+    statuses: z.object({
+      all: countSchema,
+      new: countSchema,
+      established: countSchema,
+      unknown: countSchema,
+    }),
+  }),
 })
+export type SupportTargetsResponse = z.infer<typeof supportTargetsSchema>
 
 export const otpSettingsSchema = z.object({
   from: z.string(),

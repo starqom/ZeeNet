@@ -7,6 +7,11 @@ import path from 'node:path'
 
 const origin = 'http://127.0.0.1:18080'
 const captureTemplate = process.env.ZN_CAPTURE_TEMPLATE === '1'
+const extraAccounts = Array.from(
+  { length: 10 },
+  (_, index) =>
+    '99999999-9999-4999-8999-' + String(index + 1).padStart(12, '0')
+)
 const IDS = {
   accountA: '11111111-1111-4111-8111-111111111111',
   accountB: '22222222-2222-4222-8222-222222222222',
@@ -16,10 +21,48 @@ const IDS = {
   admin: '33333333-3333-4333-8333-333333333333',
   otherAdmin: '88888888-8888-4888-8888-888888888888',
   customer: '44444444-4444-4444-8444-444444444444',
+  extra: extraAccounts,
 }
 const ADMIN_PASSWORD = 'Synthetic-Admin-Pass-2026'
 const OTHER_ADMIN_PASSWORD = 'Synthetic-Other-Pass-2026'
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+const persianDigits = '۰۱۲۳۴۵۶۷۸۹'
+const toPersianDigits = (value) =>
+  String(value).replace(/\d/g, (digit) => persianDigits[Number(digit)])
+
+function tehranJalaliDate(iso) {
+  const parts = new Intl.DateTimeFormat('en-u-ca-persian', {
+    timeZone: 'Asia/Tehran',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date(iso))
+  const part = (type) => parts.find((item) => item.type === type)?.value
+  return `${part('year')}/${part('month')}/${part('day')}`
+}
+
+function isTargetsUrl(url) {
+  return url.startsWith(origin + '/api/v1/admin/support-targets?')
+}
+
+function waitForTargetsResponse(page, predicate = () => true) {
+  return page.waitForResponse(
+    (response) =>
+      isTargetsUrl(response.url()) &&
+      response.request().method() === 'GET' &&
+      predicate(new URL(response.url()).searchParams, response)
+  )
+}
+
+async function userRowLabels(page) {
+  return page
+    .locator('[data-testid=users-data-table] tbody tr')
+    .evaluateAll((rows) =>
+      rows.map((row) =>
+        (row.querySelector('td[data-column=label]')?.textContent ?? '').trim()
+      )
+    )
+}
 
 const fixturePhp = String.raw`<?php
 require 'vendor/autoload.php';
@@ -42,7 +85,10 @@ function fixtureActors(array $ids): array
 
 function fixtureAccounts(array $ids): array
 {
-    return [$ids['accountA'], $ids['accountB'], $ids['accountC'], $ids['accountD'], $ids['accountE']];
+    return array_merge(
+        [$ids['accountA'], $ids['accountB'], $ids['accountC'], $ids['accountD'], $ids['accountE']],
+        $ids['extra'] ?? []
+    );
 }
 
 function cleanupFixture(array $ids, array $sessions): void
@@ -114,6 +160,26 @@ if ($payload['action'] === 'mutate') {
     } elseif ($op === 'expire_one') {
         DB::table('support_sessions')->where('id', $payload['support_id'])
             ->whereNull('ended_at')->update(['expires_at' => now()->subMinute()]);
+    } elseif ($op === 'seed_extra') {
+        $now = now();
+        foreach ($payload['accounts'] as $account) {
+            DB::table('accounts')->insert([
+                'id' => $account,
+                'created_at' => $now->copy()->subDays(90),
+                'updated_at' => $now->copy()->subDays(90),
+            ]);
+            foreach (['support.open', 'account.read', 'account.created_at'] as $ability) {
+                DB::table('panel_grants')->insert([
+                    'principal_id' => $ids['admin'], 'account_id' => $account,
+                    'ability' => $ability, 'granted_at' => $now,
+                ]);
+            }
+        }
+    } elseif ($op === 'cleanup_extra') {
+        foreach (['panel_audit' => 'target_id', 'support_sessions' => 'account_id', 'panel_grants' => 'account_id'] as $table => $column) {
+            DB::table($table)->whereIn($column, $payload['accounts'])->delete();
+        }
+        DB::table('accounts')->whereIn('id', $payload['accounts'])->delete();
     } else {
         throw new RuntimeException('Unknown mutate op');
     }
@@ -128,9 +194,14 @@ if ($payload['action'] === 'seed') {
     DB::transaction(function () use ($ids, $payload): void {
         cleanupFixture($ids, []);
         $now = now();
-        foreach ([$ids['accountA'], $ids['accountB'], $ids['accountC'], $ids['accountE']] as $account) {
+        foreach ([
+            $ids['accountA'] => $now,
+            $ids['accountB'] => $now->copy()->subDays(60),
+            $ids['accountC'] => $now,
+            $ids['accountE'] => $now,
+        ] as $account => $createdAt) {
             DB::table('accounts')->insert([
-                'id' => $account, 'created_at' => $now, 'updated_at' => $now,
+                'id' => $account, 'created_at' => $createdAt, 'updated_at' => $createdAt,
             ]);
         }
         DB::table('accounts')->insert([
@@ -153,7 +224,7 @@ if ($payload['action'] === 'seed') {
             ],
         ]);
         foreach ([$ids['accountA'], $ids['accountB']] as $account) {
-            foreach (['support.open', 'account.read'] as $ability) {
+            foreach (['support.open', 'account.read', 'account.created_at'] as $ability) {
                 DB::table('panel_grants')->insert([
                     'principal_id' => $ids['admin'], 'account_id' => $account,
                     'ability' => $ability, 'granted_at' => $now,
@@ -216,6 +287,11 @@ async function preparePage(context) {
     if (
       url.pathname === '/' ||
       url.pathname === '/users' ||
+      url.pathname === '/settings' ||
+      url.pathname === '/settings/' ||
+      url.pathname === '/settings/profile' ||
+      url.pathname === '/settings/account' ||
+      url.pathname === '/settings/notifications' ||
       url.pathname === '/settings/otp'
     ) {
       return route.fulfill({ path: path.resolve('web/dist/index.html') })
@@ -505,7 +581,7 @@ try {
   const targetsGate = new Promise((resolve) => {
     releaseTargets = resolve
   })
-  await admin.route('**/api/v1/admin/support-targets', async (route) => {
+  await admin.route('**/api/v1/admin/support-targets*', async (route) => {
     if (targetRouteMode === 'delay') {
       await targetsGate
       return route.continue()
@@ -535,11 +611,14 @@ try {
   targetRouteMode = 'abort'
   await admin.getByRole('button', { name: 'به‌روزرسانی' }).click()
   await admin.getByText('دریافت فهرست کاربران ممکن نشد', { exact: true }).waitFor()
-  await admin.getByRole('button', { name: 'تلاش دوباره' }).waitFor()
+  const retryUsers = admin
+    .getByTestId('users-data-table')
+    .getByRole('button', { name: 'تلاش دوباره', exact: true })
+  await retryUsers.waitFor()
   targetRouteMode = 'continue'
-  await admin.getByRole('button', { name: 'تلاش دوباره' }).click()
+  await retryUsers.click()
   await table.waitFor()
-  await admin.unroute('**/api/v1/admin/support-targets')
+  await admin.unroute('**/api/v1/admin/support-targets*')
 
   // Row actions are independent; eye details do not open support, and row click does nothing.
   const rowA = admin.getByRole('row').filter({ hasText: 'حساب کاربری 1111' })
@@ -623,6 +702,20 @@ try {
         account_id: IDS.accountB,
         support_id: crypto.randomUUID(),
         csrf: adminCsrf,
+        navigation_generation: 'mock-support-generation',
+        navigation: [
+          {
+            title: 'فضای کاری',
+            items: [
+              {
+                title: 'داشبورد',
+                url: '/',
+                icon: 'dashboard',
+                status: 'ready',
+              },
+            ],
+          },
+        ],
       }),
     })
   )
@@ -651,6 +744,20 @@ try {
           account_id: IDS.accountA,
           support_id: crypto.randomUUID(),
           csrf: adminCsrf,
+          navigation_generation: 'mock-late-generation',
+          navigation: [
+            {
+              title: 'فضای کاری',
+              items: [
+                {
+                  title: 'داشبورد',
+                  url: '/',
+                  icon: 'dashboard',
+                  status: 'ready',
+                },
+              ],
+            },
+          ],
         }),
       })
     } catch {
@@ -701,6 +808,21 @@ try {
   assert.equal(supportA.account_id, IDS.accountA)
   assert.ok(supportA.support_id)
   assert.equal(supportA.can_configure, false)
+  assert.deepEqual(
+    supportA.navigation.map((group) => group.title),
+    ['فضای کاری']
+  )
+  const supportSidebar = admin.locator('[data-slot=sidebar]').first()
+  assert.equal(
+    await supportSidebar.getByRole('link', { name: 'پروفایل', exact: true }).count(),
+    0
+  )
+  assert.equal(
+    await supportSidebar
+      .getByRole('link', { name: 'مرکز تنظیمات', exact: true })
+      .count(),
+    0
+  )
   assertPrivateCache((await currentSession(admin)).cache)
 
   const supportAHeaders = { 'X-Support-Id': supportA.support_id }
@@ -808,9 +930,16 @@ try {
   assert.equal(JSON.stringify(settingsJson).includes(fixtureToken), false)
   await admin.getByRole('heading', { name: 'تنظیمات پیامک ورود', exact: true }).waitFor()
   assert.equal(new URL(admin.url()).pathname, '/settings/otp')
+  const settingsNavLink = admin
+    .getByRole('navigation', { name: 'بخش‌های تنظیمات' })
+    .getByRole('link', { name: 'پیامک ورود' })
+  assert.equal(await settingsNavLink.getAttribute('data-active'), 'true')
   assert.equal(
-    await admin.getByRole('link', { name: 'پیامک ورود' }).getAttribute('data-active'),
-    'true'
+    await admin
+      .locator('[data-slot=sidebar]')
+      .getByRole('link', { name: 'پیامک ورود' })
+      .count(),
+    1
   )
   assert.equal(await admin.locator('[name=from]').inputValue(), '1234')
   assert.equal(await admin.locator('[name=pattern_id]').inputValue(), '12')
@@ -949,6 +1078,1073 @@ try {
   await endSupportViaBanner(admin)
   await adminTab2.getByRole('heading', { name: 'داشبورد', exact: true }).waitFor()
 
+  // P2-05: server-driven navigation, settings hub/profile, and explicit under-construction pages.
+  await admin.goto(origin + '/')
+  await admin.getByRole('heading', { name: 'داشبورد', exact: true }).waitFor()
+  const p2Session = (await currentSession(admin)).body
+  assert.deepEqual(
+    p2Session.navigation.map((group) => group.title),
+    ['فضای کاری', 'حساب کاربری', 'مدیریت']
+  )
+  const p2AccountGroup = p2Session.navigation.find(
+    (group) => group.title === 'حساب کاربری'
+  )
+  const p2ManagementGroup = p2Session.navigation.find(
+    (group) => group.title === 'مدیریت'
+  )
+  assert.deepEqual(
+    p2AccountGroup.items.map((item) => [item.title, item.status]),
+    [
+      ['پروفایل', 'ready'],
+      ['مرکز تنظیمات', 'ready'],
+      ['امنیت حساب', 'under_construction'],
+      ['اعلان‌ها', 'under_construction'],
+    ]
+  )
+  assert.deepEqual(
+    p2ManagementGroup.items.map((item) => item.title),
+    ['کاربران', 'تنظیمات']
+  )
+  const p2Sidebar = admin.locator('[data-slot=sidebar]').first()
+  await p2Sidebar.getByRole('link', { name: 'پروفایل', exact: true }).waitFor()
+  await p2Sidebar
+    .getByRole('link', { name: 'مرکز تنظیمات', exact: true })
+    .waitFor()
+  assert.match(
+    await p2Sidebar.getByRole('link', { name: /امنیت حساب/ }).innerText(),
+    /در حال ساخت/
+  )
+  assert.match(
+    await p2Sidebar.getByRole('link', { name: /اعلان‌ها/ }).innerText(),
+    /در حال ساخت/
+  )
+  assert.equal(
+    await p2Sidebar.getByRole('button', { name: 'کاربران', exact: true }).count(),
+    1
+  )
+  assert.equal(
+    await p2Sidebar.getByRole('button', { name: 'تنظیمات', exact: true }).count(),
+    1
+  )
+  await p2Sidebar.getByRole('link', { name: /امنیت حساب/ }).click()
+  await admin.waitForURL('**/settings/account')
+  await admin.getByRole('heading', { name: 'مرکز تنظیمات', exact: true }).waitFor()
+  await admin
+    .getByRole('heading', { name: 'امنیت حساب', exact: true, level: 3 })
+    .waitFor()
+  assert.equal(await admin.locator('main [data-construction=true]').count(), 1)
+  assert.match(await admin.locator('main').innerText(), /در حال ساخت/)
+  assert.equal(await admin.locator('main input, main textarea, main select, main form').count(), 0)
+  await admin.screenshot({ path: '.zeenet/local/ui/p2-settings-account.png' })
+  const p2SettingsNav = admin.getByRole('navigation', {
+    name: 'بخش‌های تنظیمات',
+  })
+  assert.equal(
+    await p2SettingsNav.getByRole('link', { name: /امنیت حساب/ }).getAttribute('data-active'),
+    'true'
+  )
+  assert.match(
+    await p2SettingsNav.getByRole('link', { name: /امنیت حساب/ }).innerText(),
+    /در حال ساخت/
+  )
+  await admin
+    .getByRole('link', { name: 'بازگشت به مرکز تنظیمات', exact: true })
+    .click()
+  await admin.waitForURL('**/settings')
+  await admin
+    .getByRole('heading', { name: 'صفحه‌های تنظیمات', exact: true })
+    .waitFor()
+  assert.deepEqual(
+    await admin
+      .locator('[data-section-status]')
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute('data-section-status'))
+      ),
+    ['ready', 'under_construction', 'under_construction', 'ready']
+  )
+  await admin.screenshot({ path: '.zeenet/local/ui/p2-settings-hub.png' })
+  await admin
+    .getByRole('link', { name: /مشاهدهٔ صفحهٔ پروفایل/ })
+    .click()
+  await admin.waitForURL('**/settings/profile')
+  await admin
+    .getByRole('heading', { name: 'پروفایل', exact: true, level: 3 })
+    .waitFor()
+  const p2ProfileText = await admin.locator('main').innerText()
+  assert.match(p2ProfileText, new RegExp(IDS.admin))
+  assert.match(p2ProfileText, /مدیر/)
+  assert.equal(p2ProfileText.includes(adminCsrf), false)
+  assert.equal(await admin.locator('main input, main textarea, main select, main form').count(), 0)
+  await admin.screenshot({ path: '.zeenet/local/ui/p2-settings-profile.png' })
+  await p2SettingsNav
+    .getByRole('link', { name: 'مرکز تنظیمات', exact: true })
+    .click()
+  await admin.waitForURL('**/settings')
+  await p2SettingsNav.getByRole('link', { name: /اعلان‌ها/ }).click()
+  await admin.waitForURL('**/settings/notifications')
+  await admin
+    .getByRole('heading', { name: 'اعلان‌ها', exact: true, level: 3 })
+    .waitFor()
+  assert.equal(await admin.locator('main [data-construction=true]').count(), 1)
+  assert.match(await admin.locator('main').innerText(), /در حال ساخت/)
+  assert.equal(await admin.locator('main input, main textarea, main select, main form').count(), 0)
+  assert.equal(
+    await p2SettingsNav.getByRole('link', { name: /اعلان‌ها/ }).getAttribute('data-active'),
+    'true'
+  )
+  await admin.screenshot({ path: '.zeenet/local/ui/p2-settings-notifications.png' })
+  await admin.setViewportSize({ width: 360, height: 800 })
+  await admin.evaluate(() => document.fonts.ready)
+  await admin.waitForTimeout(350)
+  await assertNoOverflow(admin, 'settings notifications at 360')
+  await admin.goto(origin + '/settings')
+  await admin
+    .getByRole('heading', { name: 'مرکز تنظیمات', exact: true })
+    .waitFor()
+  await admin.evaluate(() => document.fonts.ready)
+  await admin.waitForTimeout(350)
+  await assertNoOverflow(admin, 'settings hub at 360')
+  await admin.screenshot({ path: '.zeenet/local/ui/p2-settings-hub-360.png' })
+  const p2SettingsSelect = admin.getByRole('combobox', {
+    name: 'انتخاب بخش تنظیمات',
+  })
+  await p2SettingsSelect.click()
+  await admin.getByRole('option', { name: /اعلان‌ها/ }).click()
+  await admin.waitForURL('**/settings/notifications')
+  await admin
+    .getByRole('heading', { name: 'اعلان‌ها', exact: true, level: 3 })
+    .waitFor()
+  await admin
+    .locator('main')
+    .getByRole('link', { name: 'بازگشت به مرکز تنظیمات', exact: true })
+    .click()
+  await admin.waitForURL('**/settings')
+  await admin.setViewportSize({ width: 1440, height: 900 })
+  await admin.evaluate(() => document.fonts.ready)
+  await admin.waitForTimeout(350)
+  await admin
+    .locator('main')
+    .getByRole('link', { name: 'بازگشت به داشبورد', exact: true })
+    .last()
+    .click()
+  await admin.getByRole('heading', { name: 'داشبورد', exact: true }).waitFor()
+
+  // P2-06..P2-10: production users page server query, filters, stats, persistence and table.
+  await admin.evaluate(() => {
+    localStorage.clear()
+    sessionStorage.removeItem('zeenet_support_return')
+  })
+  const initialTargetsPromise = waitForTargetsResponse(
+    admin,
+    (params) => params.get('page') === '1' && params.get('per_page') === '10'
+  )
+  await admin.goto(origin + '/users')
+  const initialTargetsResponse = await initialTargetsPromise
+  assert.equal(initialTargetsResponse.status(), 200)
+  const initialTargetsJson = await initialTargetsResponse.json()
+  const initialParams = new URL(initialTargetsResponse.url()).searchParams
+  assert.equal(initialParams.get('sort'), 'created_at')
+  assert.equal(initialParams.get('dir'), 'desc')
+  assert.equal(initialParams.get('page'), '1')
+  assert.equal(initialParams.get('per_page'), '10')
+  assert.equal(initialParams.get('q'), null)
+  assert.equal(initialParams.get('status'), null)
+  assert.equal(initialParams.get('created_from'), null)
+  assert.equal(initialParams.get('created_to'), null)
+  assert.equal(initialTargetsJson.pagination.total, 2)
+  assert.equal(initialTargetsJson.pagination.total_pages, 1)
+  assert.deepEqual(initialTargetsJson.stats, {
+    total: 2,
+    new: 1,
+    established: 1,
+    unknown: 0,
+    new_percent: 50,
+  })
+  assert.deepEqual(initialTargetsJson.filters.statuses, {
+    all: 2,
+    new: 1,
+    established: 1,
+    unknown: 0,
+  })
+  const targetA = initialTargetsJson.targets.find(
+    (target) => target.account_id === IDS.accountA
+  )
+  const targetB = initialTargetsJson.targets.find(
+    (target) => target.account_id === IDS.accountB
+  )
+  assert.ok(targetA?.created_at)
+  assert.ok(targetB?.created_at)
+  assert.equal(targetA.status, 'new')
+  assert.equal(targetB.status, 'established')
+  assert.equal(targetA.masked_id, '••••-••••-••••-1111')
+  assert.equal(targetB.masked_id, '••••-••••-••••-2222')
+  const jalaliA = tehranJalaliDate(targetA.created_at)
+  const jalaliB = tehranJalaliDate(targetB.created_at)
+  assert.notEqual(jalaliA, jalaliB)
+  await admin.getByRole('heading', { name: 'فهرست کاربران', exact: true }).waitFor()
+  const usersTable = admin.getByRole('table', {
+    name: 'فهرست کاربران دارای مجوز پشتیبانی',
+  })
+  await usersTable.waitFor()
+  await usersTable
+    .locator('tbody tr')
+    .filter({ hasText: 'حساب کاربری 1111' })
+    .waitFor()
+  await usersTable
+    .locator('tbody tr')
+    .filter({ hasText: 'حساب کاربری 2222' })
+    .waitFor()
+  assert.deepEqual(await userRowLabels(admin), [
+    'حساب کاربری 1111',
+    'حساب کاربری 2222',
+  ])
+  await usersTable.getByText('جدید', { exact: true }).waitFor()
+  await usersTable.getByText('قدیمی‌تر', { exact: true }).waitFor()
+
+  const p2Stats = admin.getByTestId('page-stats-strip')
+  assert.equal(await p2Stats.locator('[data-stat-id]').count(), 5)
+  assert.deepEqual(
+    await p2Stats
+      .locator('[data-stat-id]')
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute('data-stat-id'))
+      ),
+    ['total', 'new', 'established', 'unknown', 'new_percent']
+  )
+  const readStatValues = async () =>
+    p2Stats.locator('[data-stat-id]').evaluateAll((nodes) =>
+      Object.fromEntries(
+        nodes.map((node) => [
+          node.getAttribute('data-stat-id'),
+          node.querySelector('[data-stat-value]')?.textContent?.trim() ?? '',
+        ])
+      )
+    )
+  assert.deepEqual(await readStatValues(), {
+    total: '2',
+    new: '1',
+    established: '1',
+    unknown: '0',
+    new_percent: '50٪',
+  })
+  const p2LayoutTops = await admin.evaluate(() => {
+    const top = (selector) =>
+      document.querySelector(selector)?.getBoundingClientRect().top ?? -1
+    return {
+      strip: top('[data-testid=page-stats-strip]'),
+      filter: top('[data-testid=universal-advanced-filter]'),
+      table: top('[data-testid=table-scroll-region]'),
+    }
+  })
+  assert.ok(
+    p2LayoutTops.strip < p2LayoutTops.filter &&
+      p2LayoutTops.filter < p2LayoutTops.table,
+    'five stats cards render before filter and table: ' +
+      JSON.stringify(p2LayoutTops)
+  )
+  const p2Filter = admin.getByTestId('universal-advanced-filter')
+  const p2Q = p2Filter.locator('input[name=q]')
+  const p2Status = p2Filter.locator('select[name=status]')
+  const p2RangeFrom = p2Filter.locator('input[id$="-created_range-from"]')
+  const p2RangeTo = p2Filter.locator('input[id$="-created_range-to"]')
+  await p2Q.waitFor()
+  assert.equal(await p2Q.getAttribute('name'), 'q')
+  assert.equal(await p2Status.getAttribute('name'), 'status')
+  assert.equal(await p2RangeFrom.getAttribute('data-valid'), 'true')
+  assert.equal(await p2RangeTo.getAttribute('data-valid'), 'true')
+  const filterFieldNames = await p2Filter
+    .locator('input, select, textarea')
+    .evaluateAll((nodes) =>
+      nodes.map((node) => node.getAttribute('name') ?? node.id)
+    )
+  assert.ok(
+    filterFieldNames.every((name) => !/action|masked|label|account_id/i.test(name)),
+    'actions/data columns are excluded from filter fields: ' +
+      JSON.stringify(filterFieldNames)
+  )
+  assert.equal(await p2Filter.getByText('عملیات', { exact: true }).count(), 0)
+  const p2TableHeaders = await usersTable
+    .locator('thead th')
+    .evaluateAll((nodes) =>
+      nodes.map((node) => node.getAttribute('data-column'))
+    )
+  assert.deepEqual(p2TableHeaders, [
+    'label',
+    'masked_id',
+    'created_at',
+    'status',
+    'actions',
+  ])
+  const p2ActionInfo = await usersTable
+    .locator('tbody tr')
+    .first()
+    .evaluate((row) => {
+      const cells = [...row.querySelectorAll('td')]
+      const lastCell = cells[cells.length - 1]
+      const buttons = [...lastCell.querySelectorAll('button')]
+      const lastButton = buttons[buttons.length - 1]
+      return {
+        cells: cells.map((cell) => cell.getAttribute('data-column')),
+        lastColumn: lastCell.getAttribute('data-column'),
+        buttonCount: buttons.length,
+        firstAction: buttons[0]?.getAttribute('data-action'),
+        lastAction: lastButton?.getAttribute('data-action'),
+        lastIsFinalChild:
+          lastButton === lastButton?.parentElement?.lastElementChild,
+        cellsAfterActions: cells.slice(cells.indexOf(lastCell) + 1).length,
+        headers: [...row.closest('table').querySelectorAll('thead th')].map(
+          (th) => th.getAttribute('data-column')
+        ),
+      }
+    })
+  assert.deepEqual(p2ActionInfo.cells, p2TableHeaders)
+  assert.equal(p2ActionInfo.lastColumn, 'actions')
+  assert.equal(p2ActionInfo.buttonCount, 2)
+  assert.equal(p2ActionInfo.firstAction, 'support')
+  assert.equal(p2ActionInfo.lastAction, 'details')
+  assert.equal(p2ActionInfo.lastIsFinalChild, true)
+  assert.equal(p2ActionInfo.cellsAfterActions, 0)
+  assert.equal(p2ActionInfo.headers[p2ActionInfo.headers.length - 1], 'actions')
+  await admin.screenshot({ path: '.zeenet/local/ui/p2-users-desktop.png' })
+
+  // 320px: five-card single horizontal row, independent table scroll and single-line rows.
+  await assertResponsive(admin, [320, 768, 1440], 'P2 users page')
+  await admin.setViewportSize({ width: 320, height: 900 })
+  await admin.evaluate(() => document.fonts.ready)
+  await admin.waitForTimeout(350)
+  await assertNoOverflow(admin, 'P2 users page at 320')
+  const p2SmallChecks = await admin.evaluate(() => {
+    const strip = document.querySelector('[data-testid=page-stats-strip]')
+    const cards = [...strip.querySelectorAll('[data-stat-id]')]
+    const region = document.querySelector('[data-testid=table-scroll-region]')
+    const cells = [...document.querySelectorAll('table tbody td')]
+    return {
+      cardCount: cards.length,
+      cardTops: new Set(
+        cards.map((card) => Math.round(card.getBoundingClientRect().top))
+      ).size,
+      stripScrolls: strip.scrollWidth > strip.clientWidth,
+      stripTabIndex: strip.tabIndex,
+      regionScrolls: region.scrollWidth > region.clientWidth,
+      regionTabIndex: region.tabIndex,
+      headers: [...document.querySelectorAll('table thead th')].map(
+        (th) => th.getAttribute('data-column')
+      ),
+      rowCount: document.querySelectorAll('table tbody tr').length,
+      allCellsNowrap: cells.every(
+        (cell) => getComputedStyle(cell).whiteSpace === 'nowrap'
+      ),
+      tallCells: cells.filter(
+        (cell) => Math.round(cell.getBoundingClientRect().height) >= 80
+      ).length,
+    }
+  })
+  assert.equal(p2SmallChecks.cardCount, 5)
+  assert.equal(p2SmallChecks.cardTops, 1)
+  assert.equal(p2SmallChecks.stripScrolls, true)
+  assert.equal(p2SmallChecks.stripTabIndex, 0)
+  assert.equal(p2SmallChecks.regionScrolls, true)
+  assert.equal(p2SmallChecks.regionTabIndex, 0)
+  assert.deepEqual(p2SmallChecks.headers, [
+    'label',
+    'masked_id',
+    'created_at',
+    'status',
+    'actions',
+  ])
+  assert.equal(p2SmallChecks.rowCount, 2)
+  assert.equal(p2SmallChecks.allCellsNowrap, true)
+  assert.equal(p2SmallChecks.tallCells, 0)
+  await admin.screenshot({ path: '.zeenet/local/ui/p2-users-320.png' })
+  await admin.setViewportSize({ width: 1440, height: 900 })
+  await admin.evaluate(() => document.fonts.ready)
+  await admin.waitForTimeout(350)
+
+  // Jalali date range in production filter: reversed range blocks, single-day applies UTC bounds.
+  await p2RangeFrom.fill(toPersianDigits(jalaliA))
+  await p2RangeTo.fill(toPersianDigits(jalaliB))
+  await admin
+    .getByRole('alert')
+    .filter({ hasText: 'تاریخ پایان نباید پیش از تاریخ شروع باشد.' })
+    .waitFor()
+  assert.equal(
+    await admin.getByRole('button', { name: 'اعمال فیلتر' }).isDisabled(),
+    true
+  )
+  await p2RangeFrom.fill(toPersianDigits(jalaliA))
+  await p2RangeTo.fill(toPersianDigits(jalaliA))
+  assert.equal(
+    await admin.getByRole('button', { name: 'اعمال فیلتر' }).isDisabled(),
+    false
+  )
+  const rangeResponsePromise = waitForTargetsResponse(
+    admin,
+    (params) =>
+      params.get('created_from') !== null &&
+      params.get('created_to') !== null &&
+      params.get('q') === null &&
+      params.get('status') === null &&
+      params.get('page') === '1'
+  )
+  await admin.getByRole('button', { name: 'اعمال فیلتر' }).click()
+  const rangeResponse = await rangeResponsePromise
+  const rangeJson = await rangeResponse.json()
+  assert.deepEqual(
+    rangeJson.targets.map((target) => target.account_id),
+    [IDS.accountA]
+  )
+  assert.equal(rangeJson.stats.total, 1)
+  await admin
+    .getByTestId('active-filter-chips')
+    .getByText(/بازهٔ تاریخ ایجاد/)
+    .waitFor()
+  assert.deepEqual(await userRowLabels(admin), ['حساب کاربری 1111'])
+  const rangeDeletePromise = waitForTargetsResponse(
+    admin,
+    (params) =>
+      params.get('created_from') === null &&
+      params.get('created_to') === null &&
+      params.get('page') === '1'
+  )
+  await admin
+    .getByRole('button', { name: 'حذف فیلتر بازهٔ تاریخ ایجاد' })
+    .click()
+  const rangeDeleteResponse = await rangeDeletePromise
+  assert.equal((await rangeDeleteResponse.json()).stats.total, 2)
+  assert.equal(await admin.locator('[data-filter-chip=created_range]').count(), 0)
+  await usersTable
+    .locator('tbody tr')
+    .filter({ hasText: 'حساب کاربری 2222' })
+    .waitFor()
+
+  // Live search normalizes Persian digits/whitespace, searches Jalali dates and supports empty zero stats.
+  const dateSearchPromise = waitForTargetsResponse(
+    admin,
+    (params) =>
+      params.get('q') === toPersianDigits(jalaliA) && params.get('page') === '1'
+  )
+  await p2Q.fill('  ' + toPersianDigits(jalaliA) + ' ')
+  const dateSearchResponse = await dateSearchPromise
+  const dateSearchJson = await dateSearchResponse.json()
+  assert.deepEqual(
+    dateSearchJson.targets.map((target) => target.account_id),
+    [IDS.accountA]
+  )
+  assert.equal(dateSearchJson.stats.total, 1)
+  assert.deepEqual(await userRowLabels(admin), ['حساب کاربری 1111'])
+  assert.equal(await admin.locator('[data-filter-chip=q]').count(), 1)
+  const resetDateSearchPromise = waitForTargetsResponse(
+    admin,
+    (params) => params.get('q') === null && params.get('page') === '1'
+  )
+  await p2Filter.getByRole('button', { name: 'بازنشانی' }).click()
+  assert.equal((await (await resetDateSearchPromise).json()).stats.total, 2)
+  assert.equal(await p2Q.inputValue(), '')
+  assert.equal(await p2RangeFrom.inputValue(), '')
+  assert.equal(await p2RangeTo.inputValue(), '')
+
+  // Persian/Arabic digits and separators normalize in server search.
+  const persianSearchPromise = waitForTargetsResponse(
+    admin,
+    (params) => params.get('q') === '۱۱۱۱' && params.get('page') === '1'
+  )
+  await p2Q.fill('۱۱۱۱')
+  const persianSearchJson = await (await persianSearchPromise).json()
+  assert.deepEqual(
+    persianSearchJson.targets.map((target) => target.account_id),
+    [IDS.accountA]
+  )
+  assert.equal(persianSearchJson.stats.total, 1)
+  const arabicSearchPromise = waitForTargetsResponse(
+    admin,
+    (params) => params.get('q') === '١١١١' && params.get('page') === '1'
+  )
+  await p2Q.fill('١١١١')
+  assert.deepEqual(
+    (await (await arabicSearchPromise).json()).targets.map(
+      (target) => target.account_id
+    ),
+    [IDS.accountA]
+  )
+  const separatorSearchPromise = waitForTargetsResponse(
+    admin,
+    (params) => params.get('q') === '11111111-1111' && params.get('page') === '1'
+  )
+  await p2Q.fill('11111111-1111')
+  const separatorSearchJson = await separatorSearchPromise.then((response) =>
+    response.json()
+  )
+  assert.deepEqual(
+    separatorSearchJson.targets.map((target) => target.account_id),
+    [IDS.accountA]
+  )
+  assert.equal(separatorSearchJson.stats.total, 1)
+  const resetDigitSearchPromise = waitForTargetsResponse(
+    admin,
+    (params) => params.get('q') === null && params.get('page') === '1'
+  )
+  await p2Filter.getByRole('button', { name: 'بازنشانی' }).click()
+  assert.equal((await (await resetDigitSearchPromise).json()).stats.total, 2)
+  assert.equal(await p2Q.inputValue(), '')
+
+  const emptySearchPromise = waitForTargetsResponse(
+    admin,
+    (params) => params.get('q') === 'ناموجود' && params.get('page') === '1'
+  )
+  await p2Q.fill('ناموجود')
+  const emptySearchResponse = await emptySearchPromise
+  const emptySearchJson = await emptySearchResponse.json()
+  assert.equal(emptySearchJson.targets.length, 0)
+  assert.deepEqual(emptySearchJson.stats, {
+    total: 0,
+    new: 0,
+    established: 0,
+    unknown: 0,
+    new_percent: null,
+  })
+  assert.deepEqual(await readStatValues(), {
+    total: '0',
+    new: '0',
+    established: '0',
+    unknown: '0',
+    new_percent: '—',
+  })
+  await admin
+    .getByTestId('users-data-table')
+    .getByText('کاربری برای نمایش وجود ندارد', { exact: true })
+    .waitFor()
+  assert.match(
+    await admin.getByTestId('users-data-table').innerText(),
+    /فیلترهای فعلی/
+  )
+  const resetEmptyPromise = waitForTargetsResponse(
+    admin,
+    (params) => params.get('q') === null && params.get('page') === '1'
+  )
+  await p2Filter.getByRole('button', { name: 'بازنشانی' }).click()
+  assert.equal((await (await resetEmptyPromise).json()).stats.total, 2)
+  await usersTable
+    .locator('tbody tr')
+    .filter({ hasText: 'حساب کاربری 2222' })
+    .waitFor()
+
+  // Status counters/facets, stat-card click, AND search, and single-filter chip deletion.
+  const counterButtons = admin
+    .getByTestId('status-counter-filter')
+    .getByRole('button')
+  assert.deepEqual(
+    await counterButtons.evaluateAll((nodes) =>
+      nodes.map((node) => node.getAttribute('aria-label'))
+    ),
+    ['همه (2)', 'جدید (1)', 'قدیمی‌تر (1)', 'نامشخص (0)']
+  )
+  const counterNewPromise = waitForTargetsResponse(
+    admin,
+    (params) =>
+      params.get('status') === 'new' &&
+      params.get('page') === '1' &&
+      params.get('q') === null
+  )
+  await admin
+    .getByTestId('status-counter-filter')
+    .getByRole('button', { name: 'جدید (1)' })
+    .click()
+  const counterNewJson = await (await counterNewPromise).json()
+  assert.deepEqual(
+    counterNewJson.targets.map((target) => target.account_id),
+    [IDS.accountA]
+  )
+  assert.deepEqual(counterNewJson.stats, {
+    total: 2,
+    new: 1,
+    established: 1,
+    unknown: 0,
+    new_percent: 50,
+  })
+  assert.deepEqual(counterNewJson.filters.statuses, {
+    all: 2,
+    new: 1,
+    established: 1,
+    unknown: 0,
+  })
+  assert.deepEqual(
+    await admin
+      .getByTestId('status-counter-filter')
+      .getByRole('button')
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute('aria-label'))
+      ),
+    ['همه (2)', 'جدید (1)', 'قدیمی‌تر (1)', 'نامشخص (0)']
+  )
+  assert.equal(
+    await p2Stats.locator('[data-stat-id=new]').getAttribute('data-stat-active'),
+    'true'
+  )
+  assert.equal(await admin.locator('[data-filter-chip=status]').count(), 1)
+  assert.match(
+    await admin.locator('[data-filter-chip=status]').innerText(),
+    /وضعیت حساب/
+  )
+  const combinedQPromise = waitForTargetsResponse(
+    admin,
+    (params) =>
+      params.get('status') === 'new' &&
+      params.get('q') === '1111' &&
+      params.get('page') === '1'
+  )
+  await p2Q.fill('1111')
+  await combinedQPromise
+  await admin.locator('[data-filter-chip=q]').waitFor()
+  assert.equal(await admin.locator('[data-filter-chip]').count(), 2)
+  const removeStatusPromise = waitForTargetsResponse(
+    admin,
+    (params) =>
+      params.get('q') === '1111' &&
+      params.get('status') === null &&
+      params.get('page') === '1'
+  )
+  await admin
+    .getByRole('button', { name: 'حذف فیلتر وضعیت حساب' })
+    .click()
+  const removeStatusJson = await (await removeStatusPromise).json()
+  assert.deepEqual(
+    removeStatusJson.targets.map((target) => target.account_id),
+    [IDS.accountA]
+  )
+  assert.equal(await admin.locator('[data-filter-chip=status]').count(), 0)
+  assert.equal(await admin.locator('[data-filter-chip=q]').count(), 1)
+  assert.equal(await p2Q.inputValue(), '1111')
+  const removeQPromise = waitForTargetsResponse(
+    admin,
+    (params) =>
+      params.get('q') === null &&
+      params.get('status') === null &&
+      params.get('page') === '1'
+  )
+  await admin.getByRole('button', { name: 'حذف فیلتر جستجو' }).click()
+  assert.equal((await (await removeQPromise).json()).stats.total, 2)
+  assert.equal(await admin.locator('[data-filter-chip]').count(), 0)
+  await admin.getByText('فیلتر فعالی وجود ندارد.', { exact: true }).waitFor()
+  const establishedTogglePromise = waitForTargetsResponse(
+    admin,
+    (params) => params.get('status') === 'established'
+  )
+  await admin
+    .getByTestId('status-counter-filter')
+    .getByRole('button', { name: 'قدیمی‌تر (1)' })
+    .click()
+  assert.equal(
+    await (await establishedTogglePromise).json().then((json) => json.targets[0].account_id),
+    IDS.accountB
+  )
+  const establishedToggleOffPromise = waitForTargetsResponse(
+    admin,
+    (params) => params.get('status') === null
+  )
+  await admin
+    .getByTestId('status-counter-filter')
+    .getByRole('button', { name: 'قدیمی‌تر (1)' })
+    .click()
+  assert.equal((await (await establishedToggleOffPromise).json()).stats.total, 2)
+
+  // Debounced live search ignores delayed stale responses.
+  const staleRoutePattern = '**/api/v1/admin/support-targets*'
+  let oldSearchStarted = false
+  let oldSearchFinished = false
+  await admin.route(staleRoutePattern, async (route) => {
+    const url = new URL(route.request().url())
+    if (url.searchParams.get('q') === '2222') {
+      oldSearchStarted = true
+      await sleep(800)
+      try {
+        await route.continue()
+      } catch {
+        // The client aborted the stale request.
+      } finally {
+        oldSearchFinished = true
+      }
+      return
+    }
+    try {
+      await route.continue()
+    } catch {
+      // Ignore aborted requests.
+    }
+  })
+  await p2Q.fill('2222')
+  for (let i = 0; i < 20 && !oldSearchStarted; i += 1) await sleep(50)
+  assert.equal(oldSearchStarted, true, 'delayed search request started after debounce')
+  const freshSearchPromise = waitForTargetsResponse(
+    admin,
+    (params) => params.get('q') === '1111' && params.get('page') === '1'
+  )
+  await p2Q.fill('1111')
+  const freshSearchJson = await (await freshSearchPromise).json()
+  assert.deepEqual(
+    freshSearchJson.targets.map((target) => target.account_id),
+    [IDS.accountA]
+  )
+  for (let i = 0; i < 30 && !oldSearchFinished; i += 1) await sleep(50)
+  assert.equal(oldSearchFinished, true, 'delayed stale response settled')
+  await sleep(150)
+  assert.deepEqual(await userRowLabels(admin), ['حساب کاربری 1111'])
+  assert.equal(await admin.locator('[data-filter-chip=q]').count(), 1)
+  assert.match(await admin.locator('[data-filter-chip=q]').innerText(), /1111/)
+  assert.equal((await readStatValues()).total, '1')
+  await admin.unroute(staleRoutePattern)
+  const resetAfterStalePromise = waitForTargetsResponse(
+    admin,
+    (params) => params.get('q') === null && params.get('page') === '1'
+  )
+  await p2Filter.getByRole('button', { name: 'بازنشانی' }).click()
+  assert.equal((await (await resetAfterStalePromise).json()).stats.total, 2)
+
+  // Server-side sorting resets to page 1 and orders rows; label asc/desc toggles.
+  const labelAscPromise = waitForTargetsResponse(
+    admin,
+    (params) =>
+      params.get('sort') === 'label' &&
+      params.get('dir') === 'asc' &&
+      params.get('page') === '1'
+  )
+  await usersTable
+    .locator('th[data-column=label]')
+    .getByRole('button', {
+      name: 'مرتب‌سازی بر اساس کاربر (صعودی)',
+      exact: true,
+    })
+    .click()
+  assert.equal((await labelAscPromise).status(), 200)
+  assert.equal(
+    await usersTable.locator('th[data-column=label]').getAttribute('aria-sort'),
+    'ascending'
+  )
+  assert.deepEqual(await userRowLabels(admin), [
+    'حساب کاربری 1111',
+    'حساب کاربری 2222',
+  ])
+  const labelDescPromise = waitForTargetsResponse(
+    admin,
+    (params) =>
+      params.get('sort') === 'label' &&
+      params.get('dir') === 'desc' &&
+      params.get('page') === '1'
+  )
+  await usersTable
+    .locator('th[data-column=label]')
+    .getByRole('button', {
+      name: 'مرتب‌سازی بر اساس کاربر (نزولی)',
+      exact: true,
+    })
+    .click()
+  await labelDescPromise
+  assert.equal(
+    await usersTable.locator('th[data-column=label]').getAttribute('aria-sort'),
+    'descending'
+  )
+  assert.deepEqual(await userRowLabels(admin), [
+    'حساب کاربری 2222',
+    'حساب کاربری 1111',
+  ])
+  const createdAtSortPromise = waitForTargetsResponse(
+    admin,
+    (params) =>
+      params.get('sort') === 'created_at' &&
+      params.get('dir') === 'asc' &&
+      params.get('page') === '1'
+  )
+  await usersTable
+    .locator('th[data-column=created_at]')
+    .getByRole('button', {
+      name: 'مرتب‌سازی بر اساس تاریخ ایجاد (صعودی)',
+      exact: true,
+    })
+    .click()
+  await createdAtSortPromise
+  assert.deepEqual(await userRowLabels(admin), [
+    'حساب کاربری 2222',
+    'حساب کاربری 1111',
+  ])
+  const createdAtDescPromise = waitForTargetsResponse(
+    admin,
+    (params) =>
+      params.get('sort') === 'created_at' &&
+      params.get('dir') === 'desc' &&
+      params.get('page') === '1'
+  )
+  await usersTable
+    .locator('th[data-column=created_at]')
+    .getByRole('button', {
+      name: 'مرتب‌سازی بر اساس تاریخ ایجاد (نزولی)',
+      exact: true,
+    })
+    .click()
+  await createdAtDescPromise
+  assert.equal(
+    await usersTable
+      .locator('th[data-column=created_at]')
+      .getAttribute('aria-sort'),
+    'descending'
+  )
+  assert.deepEqual(await userRowLabels(admin), [
+    'حساب کاربری 1111',
+    'حساب کاربری 2222',
+  ])
+
+  // Allowed filters persist only for the exact scope and reload cleanly; reset removes storage.
+  const expectedScopeKey =
+    `zeenet-filters-v1:admin:${IDS.admin}:` +
+    `${p2Session.account_id ?? '-'}:${p2Session.support_id ?? '-'}:` +
+    `admin-users:${p2Session.navigation_generation}`
+  const persistPromise = waitForTargetsResponse(
+    admin,
+    (params) => params.get('status') === 'new' && params.get('page') === '1'
+  )
+  await p2Stats.locator('[data-stat-id=new]').click()
+  const persistJson = await (await persistPromise).json()
+  assert.deepEqual(persistJson.stats, {
+    total: 2,
+    new: 1,
+    established: 1,
+    unknown: 0,
+    new_percent: 50,
+  })
+  assert.deepEqual(persistJson.filters.statuses, {
+    all: 2,
+    new: 1,
+    established: 1,
+    unknown: 0,
+  })
+  await admin.waitForFunction(
+    (key) => localStorage.getItem(key) !== null,
+    expectedScopeKey
+  )
+  const persistedFilters = await admin.evaluate((key) => {
+    const stored = JSON.parse(localStorage.getItem(key))
+    return stored.filters
+  }, expectedScopeKey)
+  assert.deepEqual(persistedFilters, {
+    status: 'new',
+    sort: 'created_at',
+    dir: 'desc',
+    per_page: '10',
+  })
+  assert.equal(persistedFilters.q, undefined)
+  assert.equal(Object.keys(persistedFilters).some((key) => /action|masked|label/i.test(key)), false)
+  const persistedKeys = await admin.evaluate(() =>
+    Object.keys(localStorage).filter((key) => key.startsWith('zeenet-filters-v1:'))
+  )
+  assert.deepEqual(persistedKeys, [expectedScopeKey])
+  const reloadPersistPromise = waitForTargetsResponse(
+    admin,
+    (params) =>
+      params.get('status') === 'new' &&
+      params.get('sort') === 'created_at' &&
+      params.get('dir') === 'desc' &&
+      params.get('page') === '1'
+  )
+  await admin.reload()
+  const reloadPersistJson = await (await reloadPersistPromise).json()
+  assert.deepEqual(
+    reloadPersistJson.targets.map((target) => target.account_id),
+    [IDS.accountA]
+  )
+  assert.equal(await p2Status.inputValue(), 'new')
+  assert.equal(await admin.locator('[data-filter-chip=status]').count(), 1)
+  assert.equal(
+    await p2Stats.locator('[data-stat-id=new]').getAttribute('data-stat-active'),
+    'true'
+  )
+  const resetPersistPromise = waitForTargetsResponse(
+    admin,
+    (params) =>
+      params.get('status') === null &&
+      params.get('q') === null &&
+      params.get('page') === '1'
+  )
+  await p2Filter.getByRole('button', { name: 'بازنشانی' }).click()
+  assert.equal((await (await resetPersistPromise).json()).stats.total, 2)
+  await admin.waitForFunction(
+    (key) => {
+      const raw = localStorage.getItem(key)
+      if (!raw) return true
+      const filters = JSON.parse(raw).filters ?? {}
+      return (
+        !('q' in filters) &&
+        !('status' in filters) &&
+        !('created_from' in filters) &&
+        !('created_to' in filters)
+      )
+    },
+    expectedScopeKey
+  )
+  const resetPersistedFilters = await admin.evaluate((key) => {
+    const raw = localStorage.getItem(key)
+    return raw ? JSON.parse(raw).filters : null
+  }, expectedScopeKey)
+  if (resetPersistedFilters !== null) {
+    assert.deepEqual(resetPersistedFilters, {
+      sort: 'created_at',
+      dir: 'desc',
+      per_page: '10',
+    })
+  }
+  assert.equal(await p2Status.inputValue(), '')
+
+  // Server pagination with temporary extra accounts; stat-card click resets page to 1.
+  runFixture({
+    action: 'mutate',
+    ids: IDS,
+    op: 'seed_extra',
+    accounts: IDS.extra,
+  })
+  const refreshPaginationPromise = waitForTargetsResponse(
+    admin,
+    (params) =>
+      params.get('page') === '1' &&
+      params.get('per_page') === '10' &&
+      params.get('status') === null
+  )
+  await admin.getByRole('button', { name: 'به‌روزرسانی' }).click()
+  const paginationFirstJson = await (await refreshPaginationPromise).json()
+  assert.equal(paginationFirstJson.pagination.total, 12)
+  assert.equal(paginationFirstJson.pagination.total_pages, 2)
+  assert.equal(paginationFirstJson.targets.length, 10)
+  assert.deepEqual(paginationFirstJson.stats, {
+    total: 12,
+    new: 1,
+    established: 11,
+    unknown: 0,
+    new_percent: 8,
+  })
+  assert.deepEqual(await readStatValues(), {
+    total: '12',
+    new: '1',
+    established: '11',
+    unknown: '0',
+    new_percent: '8٪',
+  })
+  const pagination = admin.getByTestId('table-pagination')
+  await pagination
+    .getByRole('status')
+    .getByText('صفحهٔ 1 از 2 — 12 ردیف')
+    .waitFor()
+  assert.equal(
+    await pagination.getByRole('button', { name: 'صفحهٔ بعد' }).isDisabled(),
+    false
+  )
+  assert.equal(await usersTable.locator('tbody tr').count(), 10)
+  const page2Promise = waitForTargetsResponse(
+    admin,
+    (params) => params.get('page') === '2' && params.get('per_page') === '10'
+  )
+  await pagination.getByRole('button', { name: 'صفحهٔ بعد' }).click()
+  const page2Json = await (await page2Promise).json()
+  assert.equal(page2Json.pagination.page, 2)
+  assert.equal(page2Json.targets.length, 2)
+  await pagination
+    .getByRole('status')
+    .getByText('صفحهٔ 2 از 2 — 12 ردیف')
+    .waitFor()
+  assert.equal(
+    await pagination.getByRole('button', { name: 'صفحهٔ بعد' }).isDisabled(),
+    true
+  )
+  const statResetPagePromise = waitForTargetsResponse(
+    admin,
+    (params) =>
+      params.get('page') === '1' &&
+      params.get('status') === 'new' &&
+      params.get('per_page') === '10'
+  )
+  await p2Stats.locator('[data-stat-id=new]').click()
+  const statResetPageJson = await (await statResetPagePromise).json()
+  assert.equal(statResetPageJson.pagination.page, 1)
+  assert.deepEqual(
+    statResetPageJson.targets.map((target) => target.account_id),
+    [IDS.accountA]
+  )
+  assert.equal(
+    await p2Stats.locator('[data-stat-id=new]').getAttribute('data-stat-active'),
+    'true'
+  )
+  await pagination
+    .getByRole('status')
+    .getByText('صفحهٔ 1 از 1 — 1 ردیف')
+    .waitFor()
+  runFixture({
+    action: 'mutate',
+    ids: IDS,
+    op: 'cleanup_extra',
+    accounts: IDS.extra,
+  })
+  const afterExtraCleanupPromise = waitForTargetsResponse(
+    admin,
+    (params) =>
+      params.get('status') === null &&
+      params.get('page') === '1' &&
+      params.get('q') === null
+  )
+  await p2Filter.getByRole('button', { name: 'بازنشانی' }).click()
+  const afterExtraJson = await (await afterExtraCleanupPromise).json()
+  assert.equal(afterExtraJson.pagination.total, 2)
+  assert.equal(afterExtraJson.pagination.total_pages, 1)
+  assert.deepEqual(await readStatValues(), {
+    total: '2',
+    new: '1',
+    established: '1',
+    unknown: '0',
+    new_percent: '50٪',
+  })
+  const perPageSelect = admin
+    .getByTestId('table-pagination')
+    .getByLabel('تعداد ردیف در هر صفحه')
+  assert.equal(await perPageSelect.inputValue(), '10')
+  const perPage20Promise = waitForTargetsResponse(
+    admin,
+    (params) =>
+      params.get('per_page') === '20' &&
+      params.get('page') === '1' &&
+      params.get('status') === null
+  )
+  await perPageSelect.selectOption('20')
+  const perPage20Json = await (await perPage20Promise).json()
+  assert.equal(perPage20Json.pagination.per_page, 20)
+  assert.equal(perPage20Json.pagination.total, 2)
+  assert.equal(perPage20Json.pagination.total_pages, 1)
+  assert.equal(perPage20Json.targets.length, 2)
+  await admin.waitForFunction(
+    (key) => JSON.parse(localStorage.getItem(key)).filters.per_page === '20',
+    expectedScopeKey
+  )
+  const perPage10Promise = waitForTargetsResponse(
+    admin,
+    (params) =>
+      params.get('per_page') === '10' &&
+      params.get('page') === '1' &&
+      params.get('status') === null
+  )
+  await perPageSelect.selectOption('10')
+  const perPage10Json = await (await perPage10Promise).json()
+  assert.equal(perPage10Json.pagination.per_page, 10)
+  assert.equal(await perPageSelect.inputValue(), '10')
+  await admin.waitForFunction(
+    (key) => JSON.parse(localStorage.getItem(key)).filters.per_page === '10',
+    expectedScopeKey
+  )
+  const directPagination = await browserFetch(
+    admin,
+    'admin/support-targets?sort=label&dir=asc&page=2&per_page=1'
+  )
+  assert.equal(directPagination.status, 200)
+  assert.equal(directPagination.body.pagination.page, 2)
+  assert.equal(directPagination.body.pagination.per_page, 1)
+  assert.equal(directPagination.body.pagination.total, 2)
+  assert.equal(directPagination.body.pagination.total_pages, 2)
+  assert.equal(directPagination.body.targets.length, 1)
+  assert.equal(directPagination.body.targets[0].account_id, IDS.accountB)
+  assert.equal(directPagination.body.stats.total, 2)
+
   // Logout from the bottom account menu invalidates both tabs and browser Back/Refresh stay logged out.
   await admin.goto(origin + '/users')
   await adminTab2.goto(origin + '/users')
@@ -987,6 +2183,36 @@ try {
   other.on('response', recordResponse)
   await other.goto(origin)
   await other.getByRole('heading', { name: 'داشبورد', exact: true }).waitFor()
+  const otherSession = (await currentSession(other)).body
+  assert.equal(otherSession.role, 'admin')
+  assert.equal(otherSession.can_configure, false)
+  assert.deepEqual(
+    otherSession.navigation.map((group) => group.title),
+    ['فضای کاری', 'حساب کاربری', 'مدیریت']
+  )
+  const otherManagement = otherSession.navigation.find(
+    (group) => group.title === 'مدیریت'
+  )
+  assert.deepEqual(
+    otherManagement.items.map((item) => item.title),
+    ['کاربران']
+  )
+  const otherNavigationUrls = otherSession.navigation.flatMap((group) =>
+    group.items.flatMap((item) =>
+      item.items ? item.items.map((child) => child.url) : [item.url]
+    )
+  )
+  assert.equal(otherNavigationUrls.includes('/settings/otp'), false)
+  const otherSidebar = other.locator('[data-slot=sidebar]').first()
+  await otherSidebar
+    .getByRole('link', { name: 'پروفایل', exact: true })
+    .waitFor()
+  assert.equal(
+    await otherSidebar
+      .getByRole('link', { name: 'مرکز تنظیمات', exact: true })
+      .count(),
+    1
+  )
   assert.equal(
     await other.getByRole('button', { name: 'تنظیمات', exact: true }).count(),
     0
@@ -999,7 +2225,20 @@ try {
   assert.equal(otherSettings.status, 403)
   const otherList = await browserFetch(other, 'admin/support-targets')
   assert.equal(otherList.status, 200)
-  assert.deepEqual(otherList.body, { targets: [] })
+  assert.deepEqual(otherList.body, {
+    targets: [],
+    pagination: { page: 1, per_page: 10, total: 0, total_pages: 1 },
+    stats: {
+      total: 0,
+      new: 0,
+      established: 0,
+      unknown: 0,
+      new_percent: null,
+    },
+    filters: {
+      statuses: { all: 0, new: 0, established: 0, unknown: 0 },
+    },
+  })
   assert.equal(
     (
       await browserFetch(other, 'accounts/' + IDS.accountA + '/support', {
@@ -1010,6 +2249,31 @@ try {
     ).status,
     404
   )
+  await other.goto(origin + '/settings')
+  await other
+    .getByRole('heading', { name: 'مرکز تنظیمات', exact: true })
+    .waitFor()
+  assert.deepEqual(
+    await other
+      .locator('[data-section-status]')
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute('data-section-status'))
+      ),
+    ['ready', 'under_construction', 'under_construction']
+  )
+  assert.equal(
+    await other
+      .getByRole('link', { name: /مشاهدهٔ صفحهٔ پیامک ورود/ })
+      .count(),
+    0
+  )
+  assert.equal(
+    await other.getByRole('link', { name: 'پیامک ورود', exact: true }).count(),
+    0
+  )
+  await other.screenshot({
+    path: '.zeenet/local/ui/p2-settings-nonowner.png',
+  })
   await other.goto(origin + '/settings/otp')
   await other.getByText('دسترسی مجاز نیست', { exact: true }).waitFor()
   await other.goto(origin + '/')
@@ -1032,6 +2296,45 @@ try {
   await customer.goto(origin)
   await customer.getByRole('heading', { name: 'داشبورد حساب', exact: true }).waitFor()
   await customer.getByText(IDS.accountB, { exact: true }).waitFor()
+  const customerSession = (await currentSession(customer)).body
+  assert.equal(customerSession.role, 'customer')
+  assert.deepEqual(
+    customerSession.navigation.map((group) => group.title),
+    ['فضای کاری', 'حساب کاربری']
+  )
+  assert.deepEqual(
+    customerSession.navigation.flatMap((group) =>
+      group.items.map((item) => [item.title, item.status])
+    ),
+    [
+      ['داشبورد', 'ready'],
+      ['پروفایل', 'ready'],
+      ['مرکز تنظیمات', 'ready'],
+      ['امنیت حساب', 'under_construction'],
+      ['اعلان‌ها', 'under_construction'],
+    ]
+  )
+  await openSidebarOnMobile(customer)
+  const customerSidebar = customer.locator('[data-slot=sidebar]').first()
+  await customerSidebar
+    .getByRole('link', { name: 'پروفایل', exact: true })
+    .waitFor()
+  assert.equal(
+    await customerSidebar
+      .getByRole('link', { name: 'مرکز تنظیمات', exact: true })
+      .count(),
+    1
+  )
+  assert.match(
+    await customerSidebar.getByRole('link', { name: /امنیت حساب/ }).innerText(),
+    /در حال ساخت/
+  )
+  assert.equal(
+    await customerSidebar
+      .getByRole('button', { name: 'کاربران', exact: true })
+      .count(),
+    0
+  )
   assert.equal(await customer.locator('[name=account]').count(), 0)
   assert.equal(
     await customer.getByRole('button', { name: 'تنظیمات', exact: true }).count(),
@@ -1056,6 +2359,52 @@ try {
   await customer.getByText('دسترسی مجاز نیست', { exact: true }).waitFor()
   await customer.goto(origin + '/settings/otp')
   await customer.getByText('دسترسی مجاز نیست', { exact: true }).waitFor()
+  await customer.goto(origin + '/settings')
+  await customer
+    .getByRole('heading', { name: 'مرکز تنظیمات', exact: true })
+    .waitFor()
+  assert.deepEqual(
+    await customer
+      .locator('[data-section-status]')
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute('data-section-status'))
+      ),
+    ['ready', 'under_construction', 'under_construction']
+  )
+  assert.equal(
+    await customer.getByRole('link', { name: /پیامک ورود/ }).count(),
+    0
+  )
+  await customer.evaluate(() => document.fonts.ready)
+  await customer.waitForTimeout(350)
+  await assertNoOverflow(customer, 'customer settings hub at 360')
+  await customer.screenshot({
+    path: '.zeenet/local/ui/p2-settings-customer-360.png',
+  })
+  assert.equal(
+    await customer.evaluate(
+      () =>
+        Object.keys(localStorage).filter((key) =>
+          key.startsWith('zeenet-filters-v1:')
+        ).length
+    ),
+    0
+  )
+  await customer.goto(origin + '/settings/account')
+  await customer
+    .getByRole('heading', { name: 'امنیت حساب', exact: true, level: 3 })
+    .waitFor()
+  assert.equal(
+    await customer.locator('main [data-construction=true]').count(),
+    1
+  )
+  await customer.goto(origin + '/settings/profile')
+  await customer
+    .getByRole('heading', { name: 'پروفایل', exact: true, level: 3 })
+    .waitFor()
+  const customerProfileText = await customer.locator('main').innerText()
+  assert.match(customerProfileText, /مشتری/)
+  assert.match(customerProfileText, /••••-••••-••••-2222/)
   await customer.goto(origin + '/')
   await customer.getByRole('heading', { name: 'داشبورد حساب', exact: true }).waitFor()
   await customer.screenshot({ path: '.zeenet/local/ui/zn-r1-customer-360.png' })
@@ -1125,7 +2474,7 @@ try {
     assertPrivateCache(item.cache)
   }
   console.log(
-    'PASS guest responsive/password form/network error; owner admin users list loading/error/retry/empty/details; support confirm validation/cancel/network/mismatch/late-response/double-submit/tamper/expiry/revoke/end/support-mode API boundaries; second-session target isolation; same-context two-tab broadcast and stale-tab 404; logout tabs/Back/Refresh; token privacy and password re-confirm; unauthorized admin; customer mobile sidebar logout/cancel/network/Back; private no-store on all API responses'
+    'PASS guest responsive/password form/network error; owner admin users list loading/error/retry/empty/details; server navigation/settings hub/profile/under-construction/support restriction; P2-05..P2-10 five stat cards/status counters/date-range/Persian-Arabic-Latin-digit+separator search/debounce stale-response/sorting/pagination-per-page/scoped persistence/filter chips/reset/320px single-line rows and independent scroll/eye-last actions; support confirm validation/cancel/network/mismatch/late-response/double-submit/tamper/expiry/revoke/end/support-mode API boundaries; second-session target isolation; same-context two-tab broadcast and stale-tab 404; logout tabs/Back/Refresh; token privacy and password re-confirm; unauthorized admin; customer navigation/settings no-store and mobile sidebar logout/cancel/network/Back; private no-store on all API responses'
   )
 } finally {
   try {

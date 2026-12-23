@@ -11,13 +11,13 @@ This document is a refined, public-safe summary of the V5 rebuild plan. The auth
 | Source schema | `zeenet-plan-v5` |
 | Generation | `laravel-docker-vps-01` |
 | Source plan SHA-256 | `658bef83843654ef2a9e6d3c32eca537ff51cf03c1a25ec398490014bc80fefe` |
-| Snapshot date | 2026-12-22 UTC (ledger authoritative; published base `6e20754` plus current uncommitted performance implementation candidate; counts unchanged) |
-| Active phase | P2, local Docker scope. Formal GF-05, human handoff and staging remain deferred. |
+| Snapshot date | 2026-12-23 UTC (ledger authoritative; published base `a4828a9` plus the P2-05..P2-10 candidate; final frozen-tree gates run before official-watcher publication) |
+| Active phase | P2, local Docker scope. Formal GF-05, human handoff and staging remain deferred. P3 requires a new explicit owner command. |
 | Total rows | **118** |
-| Accepted rows | **21** |
-| Pending rows | **97** |
+| Accepted rows | **27** |
+| Pending rows | **91** |
 | Working / blocked rows in source plan | 0 / 0 (blockers below are execution findings, not plan-status mutations) |
-| Completion basis | Accepted rows only; the machine gate is authoritative |
+| Completion basis | Accepted rows only; the machine gate is authoritative. `accepted_percent` 22.9% |
 | P0 local-development readiness gate | P0-LDG-01 accepted 2026-12-19 for local development |
 | Repository visibility | **Public** by owner decision, refined public-safe material only; ADR-0003 applies across phases |
 
@@ -31,7 +31,7 @@ See [plan-status.json](plan-status.json) for row receipts and authoritative curr
 |---|---|---|---:|---:|---|
 | `P0` | New infrastructure, Docker, collaboration, and deferred VPS publication | Reproducible local Docker environment and the independent P0 local-development readiness gate; real VPS deployment and two-device handoff are deferred. | 18 | 7 | P0-01, P0-02, P0-03, P0-04, P0-10, P0-11, and P0-17 accepted after independent review (P0-10 local dashboard scope, P0-11 local pipeline/image scope, P0-17 read-only provenance scope only); P0-05..P0-09 have local candidate tooling/evidence pending independent review or real evidence; P0-14/P0-16 have local synthetic test-profile recovery/rollback candidate checks but remain pending/deferred for real VPS evidence; host-dependent rows P0-12..P0-16 are deferred to pre-official-release; P0-18 and second-device/member evidence are suspended until the next developer joins; none blocks `P0-LDG-01`. |
 | `P1` | Laravel, Graphify, and the main Persian dashboard | Real Laravel API with PostgreSQL and Redis, the pinned `shadcn-admin` dashboard as the genuine base, and local Docker integration. | 14 | 10 | P1-02 to P1-04 remain pending formal evidence. P1-14 requires staging. |
-| `P2` | Shared panel foundation and all menus | Base customer and admin panel pages, role-based menus, and real examples of fields, tables, filters, and details modal. | 10 | 4 | Active. P2-01 through P2-04 accepted (P2-03/P2-04 accepted 2026-12-21 for the tested local path); P2-05..P2-10 pending (ledger authoritative). |
+| `P2` | Shared panel foundation and all menus | Base customer and admin panel pages, role-based menus, and real examples of fields, tables, filters, and details modal. | 10 | 10 | Active authorized phase. P2-01 through P2-04 retain their original accepted scopes; P2-05 through P2-10 accepted 2026-12-23 for the tested local panel path only (ledger authoritative). P3 has not started; all P3 rows remain pending. |
 | `P3` | Identity, roles, contacts, and recipients | Registration, login, identity verification, permissions, and contact notebooks with synthetic data. | 9 | 0 | D6 commercial operations required from P3 onward. Rows P3-04, P3-05, P3-06, P3-08, P3-09 are reconciled in the refined snapshot; P3-03 reviewed as a dependency. |
 | `P4` | Providers, lines, tariffs, and pre-invoice | Admin configures line and tariff; customer sees a test message cost with an authorized line. | 7 | 0 | Public-safety checks; D6 provider catalog/contracts; provider/line/tariff rules and negative privacy tests. |
 | `P5` | Wallet, ledger, payment, and refunds | Single wallet and financial ledger page, test top-up, receipt, invoice, and refund details. | 9 | 0 | D6 commercial contract; G-10 tax/accounting confirmation; owner reserve/settlement and same-source refund rules. Rows P5-01, P5-03 are reconciled in the refined snapshot. |
@@ -42,7 +42,7 @@ See [plan-status.json](plan-status.json) for row receipts and authoritative curr
 | `P10` | Integrated test, capacity, security, and recovery | Reviewable report of all versions' behavior, real host limits, recovery, and release blockers. | 9 | 0 | Host/VPS required for LB-A01..A06 and recovery tests; real external services only under separate authorization. |
 | `P11` | Manual release and operational handoff | Signed version, health report, operations guide, and formal handoff to the owner. | 7 | 0 | Separate written owner authorization for production; no automatic deployment; tests never connect to production. |
 
-**Total: 118 rows, 21 accepted, 97 pending.** Per-phase counts P0..P11 = 18 / 14 / 10 / 9 / 7 / 9 / 12 / 11 / 6 / 6 / 9 / 7.
+**Total: 118 rows, 27 accepted, 91 pending (22.9%).** Per-phase counts P0..P11 = 18 / 14 / 10 / 9 / 7 / 9 / 12 / 11 / 6 / 6 / 9 / 7. P2 is 10/10 accepted for the tested local panel path only; P3 remains 0/9 and unstarted.
 
 `blocked` and `working` are valid plan-row statuses but the source plan contains only `pending`; blockers recorded in these docs are execution observations. The refined snapshot records acceptance only with a receipt and does not mutate the source plan.
 
@@ -60,7 +60,7 @@ The gate is defined in [P0 local development readiness gate](p0-local-developmen
 
 ## Execution queues and P1 entry
 
-P2 is active locally. See [P1 comparison](p1-local-comparison.md) for the development exception, [local dashboard review](p1-ui-review.md) for P1 and the ledger for the latest receipts.
+P2 is the active authorized phase locally and its ten rows are accepted for the tested local panel path; P3 has not started and requires a new explicit owner command. See [P1 comparison](p1-local-comparison.md) for the development exception, [local dashboard review](p1-ui-review.md) for P1, [P2-05..P2-10 review](p2-05-10-panel-review.md) for the current panel evidence, and the ledger for the latest receipts.
 
 The P0 queue below records the accepted rows, pending candidate tooling, and deferred host/second-device work. P0 is no longer the active phase; dependencies are described in the evidence column of the source plan rather than inferred here.
 

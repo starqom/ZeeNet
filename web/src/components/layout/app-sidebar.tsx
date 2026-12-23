@@ -1,5 +1,18 @@
-import { LayoutDashboard, List, MessageSquareText, Settings, UsersRound } from 'lucide-react'
-import { type PanelSession } from '@/stores/auth-store'
+import {
+  Bell,
+  LayoutDashboard,
+  List,
+  MessageSquareText,
+  Settings,
+  ShieldCheck,
+  UserRound,
+  UsersRound,
+} from 'lucide-react'
+import {
+  type PanelNavigationGroup,
+  type PanelNavigationItem,
+  type PanelSession,
+} from '@/stores/auth-store'
 import { useLayout } from '@/context/layout-provider'
 import {
   Sidebar,
@@ -8,48 +21,59 @@ import {
   SidebarHeader,
   SidebarRail,
 } from '@/components/ui/sidebar'
-import { type NavGroup } from './types'
+import { type NavGroup, type NavItem } from './types'
 import { AppTitle } from './app-title'
 import { NavGroup as NavGroupView } from './nav-group'
 import { NavUser } from './nav-user'
 
-function groupsFor(session: PanelSession): NavGroup[] {
-  const groups: NavGroup[] = [
-    {
-      title: 'فضای کاری',
-      items: [{ title: 'داشبورد', url: '/', icon: LayoutDashboard }],
-    },
-  ]
-  if (session.role !== 'admin' || session.support_id) return groups
-
-  const adminItems: NavGroup['items'] = [
-    {
-      title: 'کاربران',
-      icon: UsersRound,
-      items: [
-        {
-          title: 'فهرست کاربران',
-          url: '/users',
-          icon: List,
-        },
-      ],
-    },
-  ]
-  if (session.can_configure) {
-    adminItems.push({
-      title: 'تنظیمات',
-      icon: Settings,
-      items: [
-        {
-          title: 'پیامک ورود',
-          url: '/settings/otp',
-          icon: MessageSquareText,
-        },
-      ],
-    })
+const STATUS_BADGE: Record<'ready' | 'under_construction', string | undefined> =
+  {
+    ready: undefined,
+    under_construction: 'در حال ساخت',
   }
-  groups.push({ title: 'مدیریت', items: adminItems })
-  return groups
+
+const NAV_ICONS = {
+  dashboard: LayoutDashboard,
+  profile: UserRound,
+  settings: Settings,
+  shield: ShieldCheck,
+  bell: Bell,
+  users: UsersRound,
+  list: List,
+  message: MessageSquareText,
+} as const
+
+function iconFor(name: string) {
+  return NAV_ICONS[name as keyof typeof NAV_ICONS] ?? LayoutDashboard
+}
+
+function toNavItem(item: PanelNavigationItem): NavItem {
+  if ('items' in item) {
+    return {
+      title: item.title,
+      icon: iconFor(item.icon),
+      badge: STATUS_BADGE[item.status],
+      items: item.items.map((child) => ({
+        title: child.title,
+        url: child.url,
+        icon: iconFor(child.icon),
+        badge: STATUS_BADGE[child.status],
+      })),
+    }
+  }
+  return {
+    title: item.title,
+    url: item.url,
+    icon: iconFor(item.icon),
+    badge: STATUS_BADGE[item.status],
+  }
+}
+
+function groupsFor(navigation: PanelNavigationGroup[]): NavGroup[] {
+  return navigation.map((group) => ({
+    title: group.title,
+    items: group.items.map(toNavItem),
+  }))
 }
 
 export function AppSidebar({ session }: { session: PanelSession }) {
@@ -60,9 +84,15 @@ export function AppSidebar({ session }: { session: PanelSession }) {
         <AppTitle />
       </SidebarHeader>
       <SidebarContent>
-        {groupsFor(session).map((props) => (
-          <NavGroupView key={props.title} {...props} />
-        ))}
+        <div
+          key={`${session.navigation_generation}:${session.support_id ?? 'admin'}`}
+          className='contents'
+          data-navigation-generation={session.navigation_generation}
+        >
+          {groupsFor(session.navigation).map((props) => (
+            <NavGroupView key={props.title} {...props} />
+          ))}
+        </div>
       </SidebarContent>
       <SidebarFooter>
         <NavUser session={session} />
