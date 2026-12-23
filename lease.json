@@ -1,10 +1,10 @@
 {
   "acquired_at": "2026-12-22T23:38:17.691968Z",
-  "base_sha": "59e1508253ae4c275b0891ce026479c3eac63080",
+  "base_sha": "a4828a9dadcf52723a70e91f5bdb727cef468198",
   "branch": "main",
   "device_id": "dev-e22fbd3c-c2dc-474f-8877-119087992548",
-  "expires_at": "2026-12-23T00:38:35.777045Z",
-  "heartbeat_at": "2026-12-23T00:08:35.777045Z",
+  "expires_at": "2026-12-23T00:40:58.886061Z",
+  "heartbeat_at": "2026-12-23T00:10:58.886061Z",
   "lease_id": "9727cf22-02b7-4697-8265-055ea2a07f02",
   "owner": "opencode",
   "recovery": null,
