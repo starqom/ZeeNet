@@ -8,9 +8,9 @@
   "lease_id": "9727cf22-02b7-4697-8265-055ea2a07f02",
   "owner": "opencode",
   "recovery": null,
-  "released_at": null,
+  "released_at": "2026-12-23T00:12:24.305668Z",
   "schema": "zeenet-lease-v1",
   "session_id": "3d876133-c768-458d-94d2-0c033756c41f",
-  "state": "active",
+  "state": "released",
   "ttl_seconds": 1800
 }
