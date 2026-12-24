@@ -136,7 +136,7 @@ final class PanelAccessTest extends TestCase
     {
         DB::table('panel_grants')->insert([
             'principal_id' => $this->actor, 'account_id' => $account, 'ability' => $ability,
-        ] + $extra);
+        ] + $extra + ['granted_at' => now()]);
     }
 
     public function test_direct_routes_and_csrf(): void

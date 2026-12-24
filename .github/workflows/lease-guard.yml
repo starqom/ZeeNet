@@ -1,0 +1,25 @@
+name: ZeeNet trusted lease check
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+permissions:
+  contents: read
+  checks: write
+concurrency:
+  group: lease-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  trusted-lease-evaluator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # Trust only the base revision. No head checkout or secrets; checks:write only posts exact-head status.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Validate active holder and PR base
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B tools/zn_ci_lease.py

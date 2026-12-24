@@ -483,6 +483,7 @@ final class OutboxQueueTest extends TestCase
         $outbox = app(Outbox::class);
         $event = $this->event($account);
         $second = $this->event($account);
+        $original = config('database.redis.default');
         try {
             Redis::connection()->del(RedisWakeup::KEY);
             config(['database.redis.default.host' => '127.0.0.1', 'database.redis.default.port' => 1]);
@@ -493,7 +494,7 @@ final class OutboxQueueTest extends TestCase
             $this->assertSame('pending', DB::table('outbox_messages')->where('id', $event['id'])->value('status'));
             $this->assertSame($event['id'], $outbox->claim('worker-outage', 60, 16, 1)?->id);
 
-            config(['database.redis.default.host' => 'redis', 'database.redis.default.port' => 6379]);
+            config(['database.redis.default' => $original]);
             Redis::clearResolvedInstance('redis');
             $this->app->forgetInstance('redis');
             Redis::connection()->del(RedisWakeup::KEY);
@@ -504,7 +505,7 @@ final class OutboxQueueTest extends TestCase
             $this->assertStringNotContainsString($account, implode('', $list));
             $this->assertSame($second['id'], app(RedisWakeup::class)->pop());
         } finally {
-            config(['database.redis.default.host' => 'redis', 'database.redis.default.port' => 6379]);
+            config(['database.redis.default' => $original]);
             Redis::clearResolvedInstance('redis');
             $this->app->forgetInstance('redis');
             try {

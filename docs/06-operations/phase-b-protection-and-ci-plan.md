@@ -86,3 +86,10 @@ Each step requires explicit owner approval for the exact next action; no step au
 ## Non-claims
 
 This draft is a plan only. It does not create organizations, transfer repositories, invite members, change visibility, apply rulesets/branch protection/actions permissions, add workflow files, run CI on GitHub, publish images, deploy to a VPS, or provide unauthorized-push or second-member evidence. P0-05, P0-07, and the G-17 gap remain open until authorized real configuration and evidence exist. Phase B is deferred and is not a `P0-LDG-01` blocker; no setting is applied.
+
+
+## 2026-12-25 owner-authorized candidate update
+
+The owner authorized implementation on an isolated PR and native CI without executing Codex or Docker for this round. [Engineering workflow](engineering-workflow.md) defines current check names, protected rollout, new six-role agreement and candidate-level proof boundaries. The prior proposed configuration remains historical until real server-side readback. The candidate must not enable branch protection until trusted base workflow and real green pilot/check source are verified and an eligible independent reviewer is available. If the lease check cannot be bound to the exact PR head, keep Phase B HOLD and correct the design. No second-member test or production deployment is claimed.
+
+The candidate's base-only lease evaluator explicitly posts a check to the PR head using a narrowly scoped `checks: write` token; it never checks out/executes head code or uses deployment secrets. This supersedes the earlier read-only-token concept for the trusted metadata-only evaluator, not untrusted quality checks. Verify exact check source, head association and real negative cases on a post-bootstrap pilot before requiring it. No status is an atomic merge-time TTL guarantee; recheck immediately before merge.

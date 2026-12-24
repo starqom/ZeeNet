@@ -1,0 +1,28 @@
+name: ZeeNet read-only monitor
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: zeenet-monitor
+  cancel-in-progress: false
+jobs:
+  monitor:
+    if: github.ref == 'refs/heads/main' && vars.ZN_MONITOR_URL != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Probe public health endpoints only
+        env:
+          ZN_MONITOR_URL: ${{ vars.ZN_MONITOR_URL }}
+          ZN_EXPECTED_REVISION: ${{ vars.ZN_EXPECTED_REVISION }}
+        run: |
+          set -euo pipefail
+          args=(--url "$ZN_MONITOR_URL" --timeout 5 --budget-ms 1000)
+          if [[ -n "$ZN_EXPECTED_REVISION" ]]; then args+=(--revision "$ZN_EXPECTED_REVISION"); fi
+          python3 -B tools/zn_health_probe.py "${args[@]}"
