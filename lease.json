@@ -6,11 +6,11 @@
   "session_id": "da896d9c-d0c2-4c23-a339-b00bf8775d97",
   "branch": "main",
   "base_sha": "4d963434674abaf58ecb2739c14ea356d8f9df90",
-  "state": "active",
+  "state": "released",
   "acquired_at": "2026-12-24T23:43:01.638329Z",
   "heartbeat_at": "2026-12-24T23:43:01.638329Z",
   "expires_at": "2026-12-25T01:43:01.638329Z",
   "ttl_seconds": 7200,
-  "released_at": null,
+  "released_at": "2026-12-24T23:46:18.625Z",
   "recovery": null
 }
