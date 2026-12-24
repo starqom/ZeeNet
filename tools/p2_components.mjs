@@ -43,7 +43,7 @@ async function assertNoOverflow(page, label) {
       if (rect.right > width + 1 || rect.left < -1) {
         const style = getComputedStyle(element)
         const scrollParent = element.closest(
-          '[data-testid=page-stats-strip], [data-testid=table-scroll-region], [data-testid=recipient-table-scroll], [data-testid=status-counter-filter]'
+          '[data-testid=page-stats-strip], [data-testid=table-scroll-region], [data-testid=recipient-table-scroll], [data-testid=status-counter-filter], [data-testid=money-display-scroll]'
         )
         if (scrollParent) continue
         offenders.push({
@@ -75,6 +75,22 @@ async function shot(page, name) {
 async function testMoney(browser) {
   const { context, page } = await openScenario(browser, 'money', 320, 800)
   await assertNoOverflow(page, 'money 320')
+  // Long nowrap rial amounts remain complete and independently reachable.
+  const region = page.getByTestId('money-display-scroll')
+  const bounds = await region.evaluate((node) => {
+    const rect = node.getBoundingClientRect()
+    const content = node.querySelector('[data-testid=money-display]')
+    const style = getComputedStyle(node)
+    const scrollable = node.scrollWidth > node.clientWidth
+    if (scrollable) node.scrollLeft = node.scrollWidth
+    return { left: rect.left, right: rect.right, width: innerWidth,
+      scrollable, reached: !scrollable || node.scrollLeft > 0,
+      overflow: style.overflowX, text: content.textContent }
+  })
+  assert.ok(bounds.left >= -1 && bounds.right <= bounds.width + 1)
+  assert.equal(bounds.overflow, 'auto')
+  assert.ok(bounds.reached, 'full amount reachable via isolated scroll')
+  assert.equal(bounds.text, '123,456,789,012,345,678,901,234 ریال')
   await shot(page, 'p2-money-320')
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.evaluate(() => document.fonts.ready)

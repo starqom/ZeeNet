@@ -45,3 +45,7 @@ For the read-only monitor set `ZN_MONITOR_URL` (HTTPS origin) and optionally `ZN
 The six versioned GitHub custom-agent profiles live under `.github/agents/`. They implement the role split for supported runners. Historical local OpenCode profiles are not committed and cannot be removed or verified remotely; do not activate them alongside the new roles.
 
 The frontend mechanical pairing gate recognizes the shared and component suites actually run by CI (`tools/p2_shared_tests.mjs`, `tools/p2_components.mjs`); add a new test runner to the required gate before relying on additional test-file naming conventions. Non-manual PR checks prevent empty-base manual dispatch from satisfying the gate.
+
+## First native CI failure and regression fixes (2026-12-25)
+
+The initial GH Actions pilot (run 51682448287, commit `57a326591f2a9e269a9e093509adc823276f0c35`) returned static PASS, backend FAIL (59 tests, one error and one failure: Redis restore hard-coded the container host/port, frozen Laravel time conflicted with PostgreSQL default grant time), frontend FAIL (build/lint/shared logic PASS; 320px money harness overflow in bundled Chromium). Correct the test fixture to restore its original configured Redis endpoint, explicitly give grants the fixture clock unless intentionally overridden, constrain the isolated money harness and make the full non-wrapping rial value independently scrollable. Keep exact amount assertions and mobile viewport criteria; do not modify product financial rules or claim a green rerun until observed.

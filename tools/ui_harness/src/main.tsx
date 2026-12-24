@@ -65,7 +65,7 @@ function MoneyHarness() {
   const otpState = useInvalidCount()
 
   return (
-    <main dir='rtl' lang='fa' className='mx-auto grid max-w-3xl gap-6 p-4'>
+    <main dir='rtl' lang='fa' className='mx-auto grid w-full min-w-0 max-w-3xl grid-cols-1 gap-6 p-4'>
       <h1 className='text-xl font-bold'>آزمون ورودی‌های عددی و مبلغ</h1>
       <form
         noValidate
@@ -115,9 +115,18 @@ function MoneyHarness() {
         </Button>
       </form>
 
-      <section className='grid gap-2'>
+      <section className='grid min-w-0 gap-2'>
         <h2 className='font-semibold'>نمایش مبلغ</h2>
-        <MoneyDisplay value={displayValue} />
+        <div
+          dir='ltr'
+          role='region'
+          aria-label='نمایش مبلغ کامل'
+          tabIndex={0}
+          data-testid='money-display-scroll'
+          className='min-w-0 max-w-full overflow-x-auto'
+        >
+          <MoneyDisplay value={displayValue} />
+        </div>
         <input
           aria-label='مقدار نمایش'
           value={displayValue}
