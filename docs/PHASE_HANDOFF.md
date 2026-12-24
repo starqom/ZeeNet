@@ -72,3 +72,8 @@ python -B tools/zn_perf.py run --label verify --baseline .zeenet/local/perf/resu
 ```
 
 The performance evidence files are ignored local artifacts under `.zeenet/local/perf/results/`; live backup/drill/verification/performance artifacts are ignored under `.zeenet/local/live-backup/` and `.zeenet/local/live-deploy/`. The findings, review records, deployment evidence summary, and non-claims above are the public-safe record. Publication goes through `python -B tools/zn_ops.py watch --once` only while holding a valid writer lease.
+
+
+## 2026-12-25 engineering upgrade continuation
+
+Owner-authorized isolated PR candidate for the six engineering improvements: [workflow and rollout](06-operations/engineering-workflow.md). Base main `4d963434674abaf58ecb2739c14ea356d8f9df90`. No ledger row accepted, no P3 started, and no live environment mutated. The previous historical handoff remains evidence for its own revision only. Before main merge verify exact candidate checks, independent review, current main and active lease; activate Phase B protection only after a green pilot and verified eligible reviewer. Production deploy/monitor integration remains disabled until an authorized host, environment, alert channel and tested hook exist.

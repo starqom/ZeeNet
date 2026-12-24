@@ -1,0 +1,191 @@
+name: ZeeNet quality gates
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  static-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Static, safety, ledger and TDD gate
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          python3 -B tools/zn_quality.py --base "$BASE_SHA"
+          python3 -B -m unittest discover -s tools/tests -p 'test_*.py' -v
+  backend-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a
+        with:
+          php-version: '8.5'
+          extensions: pdo_pgsql, redis, mbstring, xml, pcntl, curl
+          tools: composer:2
+          coverage: none
+      - name: Native test dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends postgresql redis-server python3-jsonschema
+          sudo systemctl start postgresql
+          sudo -u postgres pg_isready -t 15
+          umask 077
+          dir="$(mktemp -d "$RUNNER_TEMP/zn-ci.XXXXXX")"
+          openssl rand -hex 24 > "$dir/db"
+          openssl rand -hex 24 > "$dir/redis"
+          openssl rand -base64 32 > "$dir/app"
+          sudo -u postgres psql --set=ON_ERROR_STOP=1 -c "CREATE ROLE zeenet_ci LOGIN PASSWORD '$(cat "$dir/db")';" >/dev/null
+          sudo -u postgres createdb -O zeenet_ci zeenet_ci
+          { printf 'bind 127.0.0.1\nport 16379\ndaemonize yes\nsave ""\nappendonly no\nrequirepass '; cat "$dir/redis"; } > "$dir/redis.conf"
+          printf 'pidfile %s/redis.pid\nlogfile %s/redis.log\n' "$dir" "$dir" >> "$dir/redis.conf"
+          redis-server "$dir/redis.conf"
+          {
+            echo "APP_ENV=testing"
+            echo "APP_KEY_FILE=$dir/app"
+            echo "DB_HOST=127.0.0.1"
+            echo "DB_PORT=5432"
+            echo "DB_DATABASE=zeenet_ci"
+            echo "DB_USERNAME=zeenet_ci"
+            echo "DB_PASSWORD_FILE=$dir/db"
+            echo "REDIS_HOST=127.0.0.1"
+            echo "REDIS_PORT=16379"
+            echo "REDIS_PASSWORD_FILE=$dir/redis"
+            echo "LOG_CHANNEL=stderr"
+            echo "SOURCE_REVISION=$GITHUB_SHA"
+            echo "PGCONNECT_TIMEOUT=2"
+          } >> "$GITHUB_ENV"
+      - name: Install, migrate and test Laravel
+        run: |
+          set -euo pipefail
+          composer install --prefer-dist --no-interaction --no-progress
+          php artisan package:discover --no-interaction
+          php artisan migrate --force --no-interaction
+          vendor/bin/phpunit
+          php artisan route:list --path=api --json > "$RUNNER_TEMP/routes.json"
+          /usr/bin/python3 -B tools/check_contracts.py --routes "$RUNNER_TEMP/routes.json"
+      - name: Native HTTP health smoke
+        run: |
+          set -euo pipefail
+          php artisan serve --host=127.0.0.1 --port=18080 > "$RUNNER_TEMP/zn-http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl --silent --fail --max-time 2 http://127.0.0.1:18080/api/v1/health >/dev/null; then break; fi
+            sleep 1
+          done
+          python3 -B tools/zn_health_probe.py --url http://127.0.0.1:18080 --revision "$GITHUB_SHA"
+  frontend-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.18.0'
+      - name: Locked frontend build and lint
+        run: |
+          set -euo pipefail
+          npm install --global pnpm@12.23.0 --ignore-scripts
+          pnpm --dir web install --frozen-lockfile --ignore-scripts
+          pnpm --dir web run lint
+          pnpm --dir web run build
+      - name: Shared logic tests
+        working-directory: web
+        run: |
+          node -e 'const r=require("node:module").createRequire(require.resolve("vite/package.json"));r("esbuild").buildSync({entryPoints:["../tools/p2_shared_tests.mjs"],bundle:true,platform:"node",format:"esm",outfile:process.env.RUNNER_TEMP+"/zn-shared.mjs",tsconfig:"tsconfig.app.json"})'
+          node "$RUNNER_TEMP/zn-shared.mjs"
+      - name: Isolated browser component tests
+        run: |
+          mkdir -p .zeenet/local/ui-test .zeenet/local/ui
+          npm install --prefix .zeenet/local/ui-test --no-save --ignore-scripts playwright-core@1.57.0
+          node .zeenet/local/ui-test/node_modules/playwright-core/cli.js install --with-deps chromium
+          (cd web && pnpm exec vite build --config ../tools/ui_harness/vite.config.mjs)
+          ZN_BROWSER_CHANNEL=bundled node tools/p2_components.mjs
+  release-artifact:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [static-gate, backend-gate, frontend-gate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a
+        with:
+          php-version: '8.5'
+          extensions: pdo_pgsql, redis, mbstring, xml, curl
+          tools: composer:2
+          coverage: none
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.18.0'
+      - name: Assemble revision-bound artifact
+        run: |
+          set -euo pipefail
+          composer install --no-dev --no-scripts --optimize-autoloader --prefer-dist --no-progress --no-interaction
+          npm install --global pnpm@12.23.0 --ignore-scripts
+          pnpm --dir web install --frozen-lockfile --ignore-scripts
+          pnpm --dir web run build
+          out="$RUNNER_TEMP/zn-release"
+          mkdir -p "$out"
+          printf '%s\n' "$GITHUB_SHA" > "$out/revision"
+          tar --exclude='bootstrap/cache/*.php' -czf "$out/zeenet.tar.gz" app bootstrap config database public routes storage artisan composer.json composer.lock vendor web/dist web/LICENSE LARAVEL-LICENSE.md
+          (cd "$out" && sha256sum zeenet.tar.gz > zeenet.tar.gz.sha256)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: zeenet-${{ github.sha }}
+          path: ${{ runner.temp }}/zn-release/
+          if-no-files-found: error
+          retention-days: 7
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ZN_DEPLOY_ENABLED == 'true'
+    needs: [release-artifact]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    concurrency:
+      group: zeenet-production
+      cancel-in-progress: false
+    environment: production
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: zeenet-${{ github.sha }}
+          path: ${{ runner.temp }}/zn-release
+      - name: Verify and hand off to approved production deploy hook
+        env:
+          DEPLOY_HOST: ${{ vars.ZN_DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.ZN_DEPLOY_USER }}
+          DEPLOY_KEY: ${{ secrets.ZN_DEPLOY_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.ZN_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/zn-release"
+          test "$(cat revision)" = "$GITHUB_SHA"
+          sha256sum --check zeenet.tar.gz.sha256
+          digest="$(sha256sum zeenet.tar.gz | cut -d' ' -f1)"
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ && "$digest" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$DEPLOY_HOST" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ && "$DEPLOY_USER" =~ ^[A-Za-z_][A-Za-z0-9_-]*$ ]]
+          test -n "$DEPLOY_KEY" && test -n "$DEPLOY_KNOWN_HOSTS"
+          umask 077
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$tmp/id"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$tmp/hosts"
+          ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/hosts" -o ConnectTimeout=10 -i "$tmp/id" "$DEPLOY_USER@$DEPLOY_HOST" "zn-deploy $GITHUB_SHA $digest" < zeenet.tar.gz

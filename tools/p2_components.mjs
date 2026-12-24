@@ -744,7 +744,7 @@ async function testRecipient(browser) {
   await context.close()
 }
 
-const browser = await chromium.launch({ channel: 'msedge', headless: true })
+const browser = await chromium.launch({ ...(process.env.ZN_BROWSER_CHANNEL === 'bundled' ? {} : { channel: 'msedge' }), headless: true })
 try {
   await testMoney(browser)
   await testJalali(browser)
