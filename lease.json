@@ -1,22 +1,16 @@
 {
   "schema": "zeenet-lease-v1",
-  "lease_id": "4dafd4b4-4368-4f46-92af-aea47b67c505",
+  "lease_id": "81d4e448-8164-4e8d-833f-e1d29d325968",
   "owner": "starqom",
-  "device_id": "dev-9aa4065d-e3b1-4911-a120-e2aaf4c62575",
-  "session_id": "d05acbc4-2337-4241-b23f-0a3a4a757e6d",
+  "device_id": "dev-65e26468-7d42-416c-97e5-d9ccf9f96e7d",
+  "session_id": "da896d9c-d0c2-4c23-a339-b00bf8775d97",
   "branch": "main",
   "base_sha": "4d963434674abaf58ecb2739c14ea356d8f9df90",
-  "state": "released",
-  "acquired_at": "2026-12-24T22:48:35.148882Z",
-  "heartbeat_at": "2026-12-24T22:48:35.148882Z",
-  "expires_at": "2026-12-25T00:48:35.148882Z",
+  "state": "active",
+  "acquired_at": "2026-12-24T23:43:01.638329Z",
+  "heartbeat_at": "2026-12-24T23:43:01.638329Z",
+  "expires_at": "2026-12-25T01:43:01.638329Z",
   "ttl_seconds": 7200,
-  "released_at": "2026-12-24T23:07:52.412Z",
-  "recovery": {
-    "mode": "expired",
-    "reason": "Owner-authorized governance PR via GitHub API",
-    "previous_lease_id": "df03d8ae-3e0a-49c5-bb2a-489f710942ef",
-    "previous_owner": "opencode",
-    "previous_expires_at": "2026-12-23T12:26:29.952652Z"
-  }
+  "released_at": null,
+  "recovery": null
 }
