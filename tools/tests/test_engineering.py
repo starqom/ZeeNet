@@ -103,3 +103,19 @@ class ContextTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ProductionReadinessTests(unittest.TestCase):
+    def test_exact_boolean_and_schema_required(self):
+        import zn_production_gate as gate
+        self.assertFalse(gate.ready({'schema': 'zeenet-production-readiness-v1', 'enabled': False}))
+        self.assertTrue(gate.ready({'schema': 'zeenet-production-readiness-v1', 'enabled': True}))
+        for value in (None, {}, {'schema': 'wrong', 'enabled': True}, {'schema': 'zeenet-production-readiness-v1', 'enabled': 'true'}, {'schema': 'zeenet-production-readiness-v1', 'enabled': 1}, {'schema': 'zeenet-production-readiness-v1', 'enabled': True, 'extra': True}):
+            with self.assertRaises(ValueError):
+                gate.ready(value)
+
+    def test_checked_in_policy_is_valid(self):
+        import zn_production_gate as gate
+        root = Path(__file__).resolve().parents[2]
+        policy = json.loads((root / 'release/production-readiness.json').read_text(encoding='utf-8'))
+        self.assertIsInstance(gate.ready(policy), bool)

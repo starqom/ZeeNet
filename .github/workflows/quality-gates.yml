@@ -121,6 +121,8 @@ jobs:
   release-artifact:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [static-gate, backend-gate, frontend-gate]
+    outputs:
+      production_ready: ${{ steps.production_readiness.outputs.enabled }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -136,6 +138,9 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.18.0'
+      - name: Check committed production readiness
+        id: production_readiness
+        run: python3 -B tools/zn_production_gate.py release/production-readiness.json >> "$GITHUB_OUTPUT"
       - name: Assemble revision-bound artifact
         run: |
           set -euo pipefail
@@ -155,7 +160,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ZN_DEPLOY_ENABLED == 'true'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ZN_DEPLOY_ENABLED == 'true' && needs.release-artifact.outputs.production_ready == 'true'
     needs: [release-artifact]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
