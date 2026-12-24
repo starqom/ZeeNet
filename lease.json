@@ -1,16 +1,22 @@
 {
-  "acquired_at": "2026-12-23T10:56:29.952652Z",
-  "base_sha": "4d963434674abaf58ecb2739c14ea356d8f9df90",
-  "branch": "main",
-  "device_id": "dev-e22fbd3c-c2dc-474f-8877-119087992548",
-  "expires_at": "2026-12-23T12:26:29.952652Z",
-  "heartbeat_at": "2026-12-23T10:56:29.952652Z",
-  "lease_id": "df03d8ae-3e0a-49c5-bb2a-489f710942ef",
-  "owner": "opencode",
-  "recovery": null,
-  "released_at": null,
   "schema": "zeenet-lease-v1",
-  "session_id": "545c5f44-4ed5-42de-9fe1-0f83b50f9613",
+  "lease_id": "4dafd4b4-4368-4f46-92af-aea47b67c505",
+  "owner": "starqom",
+  "device_id": "dev-9aa4065d-e3b1-4911-a120-e2aaf4c62575",
+  "session_id": "d05acbc4-2337-4241-b23f-0a3a4a757e6d",
+  "branch": "main",
+  "base_sha": "4d963434674abaf58ecb2739c14ea356d8f9df90",
   "state": "active",
-  "ttl_seconds": 5400
+  "acquired_at": "2026-12-24T22:48:35.148882Z",
+  "heartbeat_at": "2026-12-24T22:48:35.148882Z",
+  "expires_at": "2026-12-25T00:48:35.148882Z",
+  "ttl_seconds": 7200,
+  "released_at": null,
+  "recovery": {
+    "mode": "expired",
+    "reason": "Owner-authorized governance PR via GitHub API",
+    "previous_lease_id": "df03d8ae-3e0a-49c5-bb2a-489f710942ef",
+    "previous_owner": "opencode",
+    "previous_expires_at": "2026-12-23T12:26:29.952652Z"
+  }
 }
