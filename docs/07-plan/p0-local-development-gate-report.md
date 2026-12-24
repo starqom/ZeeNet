@@ -68,7 +68,7 @@ These gates are deferred by owner decision and are **not** blockers for `P0-LDG-
 |---|---|---|
 | VPS provisioning, registry/staging deployment, external health, real restore/failure, image rollback | P0-12..P0-16, P1-14, host-dependent P10 rows | Pre-official-release |
 | Second-device handoff and multi-device continuity | P0-18, multi-device parts of P0-05/P0-06/P0-07 | When the next developer joins |
-| GitHub Phase B protection/CI, five-developer onboarding, server-side lease enforcement, viewer/unauthorized-push evidence | P0-05/P0-09 and the [Phase B plan](../06-operations/phase-b-protection-and-ci-plan.md) | Owner authorization; pre-release / next developer |
+| GitHub Phase B protection/CI, five-developer onboarding, server-side lease enforcement, viewer/unauthorized-push evidence | P0-05/P0-09 and the [Phase B plan](../06-operations/engineering-workflow.md#consolidated-phase-b-protection-and-ci-plan) | Owner authorization; pre-release / next developer |
 | D6 provider/commercial contracts and live provider access | P3+ commercial work and live operations | Before commercial implementation/live use |
 | D7 Graphify evidence | P1 product code (P1-05+) | Formal D7/GF-05 remains required for formal closure and production; the 2026-12-20 local-comparison amendment later permitted bounded local P1-05..P1-13 work and acceptance without granting D7 |
 | Repository visibility | Public across phases under ADR-0003 | Continuous publication checks |
@@ -83,7 +83,7 @@ All P1 start conditions are satisfied and recorded:
 2. An independent reviewer recorded a PASS verdict against this gate's criteria and evidence on 2026-12-19. — **Satisfied.**
 3. The approval and review are reflected in `plan-status.json` and this report without changing any plan row to `accepted` unless that row's own receipt exists. — **Satisfied; no plan row status changed.**
 
-On 2026-12-19 `P0-LDG-01` moved `active_phase` to `P1` in local Docker scope (the ledger later moved to `P2`; current phase and counts are authoritative only in `plan-status.json`). P1's own gates still applied: formal D7 Graphify, UI-BASE-01 provenance/seeding/dependency review, synthetic data only, and no live provider or production access. The owner's 2026-12-20 local-comparison amendment later allowed bounded local implementation/acceptance of P1-05..P1-13 without granting formal D7. P1-14 staging publication remains deferred to pre-official-release. Initial P1 environment assessment and prerequisite preparation are recorded in the [P1 start readiness assessment](p1-start-readiness-assessment.md). At gate acceptance all P1 rows were pending; later P1 acceptances are recorded only in `plan-status.json`, each requiring its own evidence and independent acceptance.
+On 2026-12-19 `P0-LDG-01` moved `active_phase` to `P1` in local Docker scope (the ledger later moved to `P2`; current phase and counts are authoritative only in `plan-status.json`). P1's own gates still applied: formal D7 Graphify, UI-BASE-01 provenance/seeding/dependency review, synthetic data only, and no live provider or production access. The owner's 2026-12-20 local-comparison amendment later allowed bounded local implementation/acceptance of P1-05..P1-13 without granting formal D7. P1-14 staging publication remains deferred to pre-official-release. Initial P1 environment assessment and prerequisite preparation are recorded in the [P1 start readiness assessment](p1-graphify-evaluation-report.md#consolidated-p1-start-readiness-assessment). At gate acceptance all P1 rows were pending; later P1 acceptances are recorded only in `plan-status.json`, each requiring its own evidence and independent acceptance.
 
 ## Independent review checklist
 
@@ -99,3 +99,20 @@ On 2026-12-19 `P0-LDG-01` moved `active_phase` to `P1` in local Docker scope (th
 ## Non-claims
 
 This gate acceptance accepts only `P0-LDG-01` for local Docker/test scope and permits P1 to begin in that local scope. It does not accept any pending plan row, claim real VPS deployment, publish an image, apply GitHub/CI settings, onboard a second member/device, install Graphify, seed the UI template, or contact an external provider. The separate 2026-12-20 P1-01 acceptance is recorded only in [`plan-status.json`](plan-status.json) for bounded local Docker test-profile capacity measurement and does not alter this gate's scope. D7 Graphify, UI-BASE-01 seeding gates, deferred external evidence, and all row-specific acceptance receipts remain required.
+
+## Consolidated Local infrastructure review — 2026-12-20
+
+<a id="consolidated-p0-local-review"></a>
+
+Historical record; its dates, status and non-claims describe that original round. The current ledger and engineering workflow govern.  [Original version before consolidation](https://github.com/starqom/ZeeNet/blob/ab4d50ad4e7efc1c63c5b6bcb0ddeeae499ae0b6/docs/07-plan/p0-local-review.md).
+
+Based on main 025dad704dcab3a6505bde27405dc78b36c33775. Independent read-only review covered the development port, watcher corrections, progress display and public visibility policy. The initial review found incomplete merge detection and missing HTTP tests. Both were fixed and the follow-up review passed.
+
+| Scope | Observed | Remaining work |
+|---|---|---|
+| P0-05 | Owner login, one admin, public repository, enforced admins and linear history, force push and deletion disabled. Secret scanning and push protection enabled. | Real second member, MFA evidence and server-side lease enforcement deferred. |
+| P0-08/09 | Local watcher fixtures, staged scanning, lost session and merge rejection passed. Scan of 46 reachable local commits covered 548 path/blob pairs with no text findings. Five historical WebP assets were not inspected visually. | Recheck after history changes. Independent CI and remote rejection evidence remain open. |
+| P0-10 | Dashboard computes P0 through P3 and overall acceptance separately using only plan-status.json. | No additional row receipts. |
+| P0-04/14/15/16 | Docker profiles validated. Development exposed only 127.0.0.1 port 8282. Test HTTP, dependency checks, headers, resource limits and synthetic PostgreSQL and Redis markers across stop/start and restart passed in infra/verify.sh. Markers removed, test volumes retained and test stack stopped. | No VPS, TLS, timed external rollout or production recovery claim. |
+
+The local gate remains in effect. No external task was marked accepted.

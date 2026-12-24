@@ -6,12 +6,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ROLES = {
-    "product": ["docs/01-requirements/business-requirements.md", "docs/01-requirements/non-functional-requirements.md", "docs/00-governance/gaps-and-missing-items.md"],
+    "product": ["docs/01-requirements/business-requirements.md", "docs/00-governance/gaps-and-missing-items.md"],
     "architect": ["docs/02-architecture/v5-architecture.md", "docs/02-architecture/module-boundaries.md", "docs/02-architecture/data-and-integration.md", "docs/02-architecture/openapi.json"],
     "backend": ["docs/02-architecture/module-boundaries.md", "docs/02-architecture/openapi.json", "docs/04-sms-engine/sms-engine-contract.md"],
     "frontend": ["docs/05-ui/ui-and-ux-standards.md", "docs/05-ui/page-map.md", "docs/02-architecture/openapi.json"],
-    "qa": ["docs/06-operations/delivery-gates-and-evidence.md", "docs/01-requirements/security-and-access-requirements.md"],
-    "platform": ["docs/06-operations/writer-lease-workflow.md", "docs/06-operations/engineering-workflow.md", "docs/06-operations/phase-b-protection-and-ci-plan.md"],
+    "qa": ["docs/06-operations/delivery-gates-and-evidence.md", "docs/01-requirements/business-requirements.md"],
+    "platform": ["docs/06-operations/writer-lease-workflow.md", "docs/06-operations/engineering-workflow.md"],
+}
+SECTION_HINTS = {
+    "product": {"docs/01-requirements/business-requirements.md": ["Business Requirements", "Consolidated Non-Functional Requirements"]},
+    "qa": {"docs/01-requirements/business-requirements.md": ["Consolidated Security and Access Requirements"], "docs/06-operations/delivery-gates-and-evidence.md": ["Applicable gate and evidence only"]},
+    "architect": {"docs/02-architecture/data-and-integration.md": ["Data and Integration", "Consolidated Security and Privacy Architecture"]},
+    "backend": {"docs/04-sms-engine/sms-engine-contract.md": ["SMS Engine Contract and applicable campaign/inbox section only"]},
+    "platform": {"docs/06-operations/engineering-workflow.md": ["Native CI and rollout", "Protected deploy integration", "Bootstrap production interlock"]},
 }
 CORE = ["AGENTS.md", "docs/00-governance/authority-and-change-control.md", "docs/PHASE_HANDOFF.md"]
 
@@ -29,7 +36,7 @@ def context(task, role, root=ROOT):
     if any(not (root / p).is_file() for p in paths):
         raise ValueError("canonical context path missing")
     return {"role": role, "task": task, "ledger": "docs/07-plan/plan-status.json",
-            "row": row, "read_on_demand": paths,
+            "row": row, "read_on_demand": paths, "section_hints": SECTION_HINTS.get(role, {}),
             "instruction": "Read only relevant sections; full receipt stays in ledger. Do not infer authority from this output."}
 
 

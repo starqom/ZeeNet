@@ -76,8 +76,6 @@
       "used_in": [
         "docs/01-requirements/business-requirements.md",
         "docs/03-finance/wallet-and-billing.md",
-        "docs/03-finance/refunds-and-settlement.md",
-        "docs/01-requirements/security-and-access-requirements.md",
         "docs/05-ui/ui-and-ux-standards.md",
         "docs/00-governance/conflicts-register.md",
         "docs/08-analysis/requirements-extraction-matrix.md",
@@ -137,8 +135,8 @@
       "summary": "Distributed capacity design: laboratory target, admission and queue/recovery rules, host measurement constraints, and LB-A01..A06 evidence requirements.",
       "used_in": [
         "docs/06-operations/capacity-and-performance.md",
-        "docs/01-requirements/non-functional-requirements.md",
-        "docs/02-architecture/security-and-privacy.md",
+        "docs/01-requirements/business-requirements.md",
+        "docs/02-architecture/data-and-integration.md",
         "docs/08-analysis/requirements-extraction-matrix.md",
         "docs/02-architecture/adr-0001-v5-platform-architecture.md"
       ]
@@ -240,8 +238,7 @@
       "contains_sensitive_notes": "Contains historical commercial/rate examples; raw source must remain archive-only.",
       "summary": "Design-era infrastructure and engineering standards (ENG-01..24, TH01..12), UI-base reference, and old Django/cPanel architecture; runtime is superseded while generic security, data, quality, and capacity principles remain inputs.",
       "used_in": [
-        "docs/01-requirements/non-functional-requirements.md",
-        "docs/01-requirements/security-and-access-requirements.md",
+        "docs/01-requirements/business-requirements.md",
         "docs/08-analysis/historical-and-superseded-material.md",
         "docs/00-governance/conflicts-register.md",
         "docs/06-operations/capacity-and-performance.md",
@@ -264,7 +261,7 @@
         "docs/01-requirements/business-requirements.md",
         "docs/02-architecture/data-and-integration.md",
         "docs/08-analysis/historical-and-superseded-material.md",
-        "docs/04-sms-engine/inbox-and-monitoring.md"
+        "docs/04-sms-engine/sms-engine-contract.md"
       ]
     },
     {
@@ -281,9 +278,7 @@
       "summary": "SMS engine core: provider/line model, send queue and idempotency, delivery polling schedule, report timing, refund rule hierarchy, inbox, monitoring, and alerts; legacy pricing examples and some refund rules are superseded.",
       "used_in": [
         "docs/04-sms-engine/sms-engine-contract.md",
-        "docs/04-sms-engine/campaign-and-messaging-rules.md",
-        "docs/04-sms-engine/inbox-and-monitoring.md",
-        "docs/03-finance/refunds-and-settlement.md",
+        "docs/03-finance/wallet-and-billing.md",
         "docs/08-analysis/historical-and-superseded-material.md",
         "docs/08-analysis/requirements-extraction-matrix.md"
       ]
@@ -302,10 +297,9 @@
       "summary": "Accounts, OTP/login, KYC, legacy organizations/subusers/Act-As, contacts/import, and recipient normalization/snapshot rules; organization, contact-profile, and duplicate-recipient rules are superseded by current owner decisions.",
       "used_in": [
         "docs/01-requirements/business-requirements.md",
-        "docs/01-requirements/security-and-access-requirements.md",
         "docs/00-governance/conflicts-register.md",
         "docs/08-analysis/historical-and-superseded-material.md",
-        "docs/04-sms-engine/campaign-and-messaging-rules.md"
+        "docs/04-sms-engine/sms-engine-contract.md"
       ]
     },
     {
@@ -323,7 +317,6 @@
       "used_in": [
         "docs/01-requirements/business-requirements.md",
         "docs/03-finance/wallet-and-billing.md",
-        "docs/01-requirements/security-and-access-requirements.md",
         "docs/00-governance/conflicts-register.md",
         "docs/08-analysis/historical-and-superseded-material.md",
         "docs/08-analysis/requirements-extraction-matrix.md"
@@ -342,8 +335,8 @@
       "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
       "summary": "Campaign revisions, approval queue, scheduling, dispatch structure, recipient cap, snapshots, report/refund links; no-reservation, 21:40 window, and intentional-duplicate-occurrence rules are superseded.",
       "used_in": [
-        "docs/04-sms-engine/campaign-and-messaging-rules.md",
-        "docs/03-finance/refunds-and-settlement.md",
+        "docs/04-sms-engine/sms-engine-contract.md",
+        "docs/03-finance/wallet-and-billing.md",
         "docs/00-governance/conflicts-register.md",
         "docs/08-analysis/historical-and-superseded-material.md",
         "docs/08-analysis/requirements-extraction-matrix.md"
@@ -363,10 +356,9 @@
       "summary": "Wallet, offer, refund, card-to-card payment, tax/invoice, ledger, and financial control requirements; no-reservation, all-refund-to-cash, added-on-top tax, and old offer rules are superseded.",
       "used_in": [
         "docs/03-finance/wallet-and-billing.md",
-        "docs/03-finance/refunds-and-settlement.md",
         "docs/00-governance/conflicts-register.md",
         "docs/08-analysis/historical-and-superseded-material.md",
-        "docs/01-requirements/security-and-access-requirements.md",
+        "docs/01-requirements/business-requirements.md",
         "docs/08-analysis/requirements-extraction-matrix.md"
       ]
     },
@@ -383,7 +375,7 @@
       "contains_sensitive_notes": "Archive-only raw source; refined summaries only.",
       "summary": "Operational product integration rules, async/file ACL, draft API domain catalog, report and settings registries; design reference only, not an approved contract.",
       "used_in": [
-        "docs/04-sms-engine/inbox-and-monitoring.md",
+        "docs/04-sms-engine/sms-engine-contract.md",
         "docs/02-architecture/data-and-integration.md",
         "docs/08-analysis/historical-and-superseded-material.md",
         "docs/08-analysis/requirements-extraction-matrix.md"
