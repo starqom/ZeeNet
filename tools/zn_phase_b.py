@@ -5,9 +5,12 @@ Uses existing gh_request. Does not change visibility, invite people, create
 credentials, or apply protection unless an independent reviewer is available.
 """
 import argparse
+import base64
 import json
 import re
 import sys
+import time
+from zn_ci_lease import verify as verify_lease
 from main_protection import gh_request, ToolError, enabled
 
 REPO = "starqom/ZeeNet"
@@ -48,12 +51,40 @@ def verify_pilot(pr, reviews, checks, current_base, eligible_reviewers):
     approved.discard(pr["user"]["login"])
     if not approved.intersection(eligible_reviewers):
         raise ValueError("eligible independent same-head approval required")
-    merge_sha = pr.get("merge_commit_sha")
-    current_checks = [c for c in checks if c.get("app", {}).get("slug") == "github-actions" and (c.get("head_sha") == sha or (c.get("name") != "lease-guard" and merge_sha and c.get("head_sha") == merge_sha))]
-    latest_checks = latest_by(current_checks, lambda c: c["name"], lambda c: (c.get("started_at") or "", c.get("id", 0)))
-    good = {c["name"] for c in latest_checks if c.get("status") == "completed" and c.get("conclusion") == "success"}
-    if not set(CHECKS).issubset(good):
-        raise ValueError("all required GitHub Actions checks must succeed on pilot head")
+    selected = select_checks(pr, checks)
+    if set(selected) != set(CHECKS) or any(c.get("status") != "completed" or c.get("conclusion") != "success" for c in selected.values()):
+        raise ValueError("latest required GitHub Actions checks must succeed on pilot head/merge commit")
+    return selected
+
+
+def select_checks(pr, checks):
+    head = pr["head"]["sha"]
+    merge = pr.get("merge_commit_sha")
+    selected = {}
+    for name in CHECKS:
+        candidates = [c for c in checks if c.get("name") == name and c.get("app", {}).get("slug") == "github-actions"]
+        # The lease check is explicitly on head. Native PR checks prefer current
+        # test-merge SHA if present; never let a head check shadow a failing merge.
+        on_merge = [c for c in candidates if merge and c.get("head_sha") == merge]
+        pool = on_merge if name != "lease-guard" and on_merge else [c for c in candidates if c.get("head_sha") == head]
+        if pool:
+            selected[name] = max(pool, key=lambda c: c.get("id", 0))
+    return selected
+
+
+def verify_run_sources(prefix, pr, selected):
+    head = pr["head"]["sha"]
+    for name, check in selected.items():
+        url = check.get("details_url") or ""
+        match = re.fullmatch(r"https://github\.com/starqom/ZeeNet/actions/runs/([0-9]+)(?:/job/[0-9]+)?", url)
+        if not match:
+            raise ValueError("check has no verified Actions run")
+        run = gh_request("GET", prefix + "/actions/runs/" + match.group(1))
+        expected = "pull_request_target" if name == "lease-guard" else "pull_request"
+        path = ".github/workflows/lease-guard.yml" if name == "lease-guard" else ".github/workflows/quality-gates.yml"
+        expected_heads = {head, pr["base"]["sha"]} if name == "lease-guard" else {head}
+        if run.get("event") != expected or str(run.get("path", "")).split("@", 1)[0] != path or run.get("head_sha") not in expected_heads or run.get("status") != "completed" or run.get("conclusion") != "success":
+            raise ValueError("check does not come from successful expected PR workflow")
 
 
 def readback(main, lease, app_id):
@@ -92,10 +123,17 @@ def main():
         if not re.fullmatch(r"[a-f0-9]{40}", sha):
             raise ValueError("invalid pilot commit")
         reviews = gh_request("GET", prefix + "/pulls/" + str(args.pilot_pr) + "/reviews?per_page=100")
-        check_runs = gh_request("GET", prefix + "/commits/" + sha + "/check-runs?per_page=100").get("check_runs", [])
+        if len(reviews) >= 100:
+            raise ValueError("review list saturated; paginate and reconcile before apply")
+        def checks_for(commit):
+            result = gh_request("GET", prefix + "/commits/" + commit + "/check-runs?per_page=100")
+            if result.get("total_count", 0) >= 100:
+                raise ValueError("check list saturated; paginate and reconcile before apply")
+            return result.get("check_runs", [])
+        check_runs = checks_for(sha)
         merge_sha = pr.get("merge_commit_sha")
         if merge_sha and merge_sha != sha and re.fullmatch(r"[a-f0-9]{40}",merge_sha):
-            check_runs += gh_request("GET", prefix + "/commits/" + merge_sha + "/check-runs?per_page=100").get("check_runs", [])
+            check_runs += checks_for(merge_sha)
         eligible = set()
         for name in {r["user"]["login"] for r in reviews if r.get("user")}:
             if name == pr["user"]["login"] or not re.fullmatch(r"[A-Za-z0-9-]+",name):
@@ -103,9 +141,10 @@ def main():
             permission = gh_request("GET", prefix + "/collaborators/" + name + "/permission").get("permission")
             if permission in ("admin", "maintain", "write"):
                 eligible.add(name)
-        verify_pilot(pr, reviews, check_runs, main_sha, eligible)
+        selected = verify_pilot(pr, reviews, check_runs, main_sha, eligible)
+        verify_run_sources(prefix, pr, selected)
         # Bind required checks to the GitHub Actions app; do not allow arbitrary status producers.
-        apps = {c["app"]["id"] for c in check_runs if c.get("name") in CHECKS and c.get("conclusion") == "success" and c.get("app", {}).get("slug") == "github-actions"}
+        apps = {c["app"]["id"] for c in selected.values()}
         if len(apps) != 1:
             raise ValueError("ambiguous required-check source")
         app_id = apps.pop()
@@ -119,11 +158,14 @@ def main():
             raise ValueError("unexpected existing protections; independently reconcile before apply")
         if gh_request("GET", prefix + "/branches/main")["commit"]["sha"] != main_sha:
             raise ValueError("main advanced; revalidate pilot")
+        lease_obj = gh_request("GET", prefix + "/contents/lease.json?ref=zeenet%2Flease")
+        active = json.loads(base64.b64decode("".join(lease_obj["content"].split()), validate=True))
+        verify_lease(active, pr["user"]["login"], pr["base"]["sha"], main_sha, time.time())
         gh_request("PUT", lease_url, LEASE_POLICY)
         gh_request("PUT", main_url, policy)
         readback(gh_request("GET", main_url), gh_request("GET", lease_url), app_id)
         print("PASS protection readback; real second-member negative tests remain required")
-    except (ToolError, ValueError, KeyError) as exc:
+    except (ToolError, ValueError, KeyError, RuntimeError) as exc:
         print("BLOCKED: " + type(exc).__name__ + "; re-read both protections before any retry", file=sys.stderr)
         sys.exit(1)
 

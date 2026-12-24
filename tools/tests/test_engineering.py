@@ -89,6 +89,11 @@ class ProtectionTests(unittest.TestCase):
             zn_phase_b.verify_pilot(pr,reviews+[dict(reviews[0],state="DISMISSED",id=2)],checks,base,{"reader"})
         with self.assertRaises(ValueError):
             zn_phase_b.verify_pilot(pr,reviews,checks+[dict(checks[0],conclusion="failure",id=2)],base,{"reader"})
+        with self.assertRaises(ValueError):
+            zn_phase_b.verify_pilot(pr,reviews,checks+[dict(checks[0],status="queued",conclusion=None,id=3,started_at=None)],base,{"reader"})
+        merged = dict(pr, merge_commit_sha="c" * 40)
+        with self.assertRaises(ValueError):
+            zn_phase_b.verify_pilot(merged,reviews,checks+[dict(checks[0],head_sha="c" * 40,conclusion="failure",id=4)],base,{"reader"})
 
 
 class ContextTests(unittest.TestCase):
