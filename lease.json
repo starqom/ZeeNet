@@ -1,16 +1,22 @@
 {
   "schema": "zeenet-lease-v1",
-  "lease_id": "f9c48bf5-f962-4990-a533-02028fbf65b0",
+  "lease_id": "91397b17-2175-48b2-ac1a-6c7855697735",
   "owner": "starqom",
-  "device_id": "dev-b806774d-77f3-4f1e-8341-4aaf656c5f31",
-  "session_id": "56d16a45-6bcd-4a21-9a68-2ab52b299a89",
+  "device_id": "dev-f07e071a-f433-4a77-9561-6c60b187cc8d",
+  "session_id": "644fbc6a-d182-42b2-b6f2-3d5d2378580a",
   "branch": "main",
   "base_sha": "ab4d50ad4e7efc1c63c5b6bcb0ddeeae499ae0b6",
   "state": "active",
-  "acquired_at": "2026-12-25T00:05:01.828328Z",
-  "heartbeat_at": "2026-12-25T00:05:01.828328Z",
-  "expires_at": "2026-12-25T02:05:01.828328Z",
-  "ttl_seconds": 7200,
+  "acquired_at": "2026-12-25T08:52:58.263676Z",
+  "heartbeat_at": "2026-12-25T08:52:58.263676Z",
+  "expires_at": "2026-12-25T09:22:58.263676Z",
+  "ttl_seconds": 1800,
   "released_at": null,
-  "recovery": null
+  "recovery": {
+    "mode": "expired",
+    "reason": "lease-expired",
+    "previous_lease_id": "f9c48bf5-f962-4990-a533-02028fbf65b0",
+    "previous_owner": "starqom",
+    "previous_expires_at": "2026-12-25T02:05:01.828328Z"
+  }
 }
