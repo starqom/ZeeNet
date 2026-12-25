@@ -111,6 +111,24 @@ class LocalAgentMigrationTests(unittest.TestCase):
             self.assertEqual(first.read_text(), "first")
             self.assertEqual(second.read_text(), "second")
 
+    def test_replaced_same_path_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            path = self.create(root, ".opencode/agent/zn-analyst.md", "old")
+            plan = agents.audit_local(root)["candidates"]
+            path.write_text("new version with changed size", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                agents.quarantine(root, plan, set())
+            self.assertEqual(path.read_text(), "new version with changed size")
+
+    def test_tracked_ancestor_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            path = self.create(root, ".opencode/agent/zn-analyst.md")
+            with self.assertRaises(ValueError):
+                agents.quarantine(root, agents.audit_local(root)["candidates"], {".opencode/agent"})
+            self.assertTrue(path.exists())
+
     def test_stale_plan_refused(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

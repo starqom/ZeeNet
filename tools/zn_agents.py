@@ -48,6 +48,18 @@ def regular(path):
     return stat.S_ISREG(path.lstat().st_mode)
 
 
+def file_identity(path):
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode):
+        raise ValueError(f"non-regular agent path refused: {path.name}")
+    return [info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns]
+
+
+def tracked_ancestor(relative, tracked_lower):
+    parts = PurePosixPath(relative).parts
+    return any("/".join(parts[:i]).casefold() in tracked_lower for i in range(1, len(parts) + 1))
+
+
 def github_profile(root, role):
     if role not in ROLES:
         raise ValueError("unknown role")
@@ -137,9 +149,8 @@ def audit_local(root):
                 continue
             if name in RETIRED or name in ACTIVE:
                 safe_path(root, relative)
-                if not regular(p):
-                    raise ValueError(f"non-regular agent path refused: {relative}")
-                candidates.append({"path": relative, "replacement": RETIRED.get(name, name)})
+                candidates.append({"path": relative, "replacement": RETIRED.get(name, name),
+                                   "identity": file_identity(p)})
             else:
                 unknown.append(relative)
     configs = []
@@ -157,11 +168,11 @@ def quarantine(root, candidates, tracked):
     if candidates != audit_local(root)["candidates"]:
         raise ValueError("local migration plan changed; audit again")
     tracked_lower = {p.casefold() for p in tracked}
-    if any(item["path"].casefold() in tracked_lower for item in candidates):
+    if any(tracked_ancestor(item["path"], tracked_lower) for item in candidates):
         raise ValueError("tracked legacy file refused; change it through a reviewed PR")
     if not candidates:
         return None
-    if any(p.startswith(BACKUP_ROOT.casefold() + "/") for p in tracked_lower):
+    if tracked_ancestor(BACKUP_ROOT, tracked_lower) or any(p.startswith(BACKUP_ROOT.casefold() + "/") for p in tracked_lower):
         raise ValueError("backup location contains tracked files")
     base = safe_path(root, BACKUP_ROOT)
     base.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -171,7 +182,7 @@ def quarantine(root, candidates, tracked):
     try:
         for item in candidates:
             src = safe_path(root, item["path"])
-            if not regular(src):
+            if file_identity(src) != item["identity"]:
                 raise ValueError("legacy path changed since audit")
             dest = backup / item["path"]
             dest.parent.mkdir(parents=True, exist_ok=True)
