@@ -146,7 +146,8 @@ def audit_local(root):
             name = p.stem.casefold()
             relative = f"{rel_dir}/{p.name}"
             if rel_dir == CANONICAL and name in ACTIVE and p.name == name + ".md":
-                continue
+                if p.read_text(encoding="utf-8") == render_opencode(root, name.removeprefix("zn-")):
+                    continue
             if name in RETIRED or name in ACTIVE:
                 safe_path(root, relative)
                 candidates.append({"path": relative, "replacement": RETIRED.get(name, name),

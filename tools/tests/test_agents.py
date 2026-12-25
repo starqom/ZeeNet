@@ -47,12 +47,35 @@ class LocalAgentMigrationTests(unittest.TestCase):
         p.write_text(contents, encoding="utf-8")
         return p
 
+    def create_canonical(self, root, role):
+        profile = self.create(
+            root,
+            f".github/agents/zn-{role}.agent.md",
+            f"---\nname: zn-{role}\ndescription: Test {role}.\ntools: [read, search]\n---\nRole key: {role}.\n",
+        )
+        return self.create(root, f".opencode/agents/zn-{role}.md", agents.render_opencode(root, role))
+
+    def test_stale_active_profile_in_canonical_directory_is_migrated(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.create_canonical(root, "qa")
+            stale = root / ".opencode/agents/zn-qa.md"
+            stale.write_text("old local active-name profile", encoding="utf-8")
+            info = agents.audit_local(root)
+            self.assertEqual([c["path"] for c in info["candidates"]], [".opencode/agents/zn-qa.md"])
+            backup = agents.quarantine(root, info["candidates"], set())
+            self.assertFalse(stale.exists())
+            self.assertEqual(
+                (backup / ".opencode/agents/zn-qa.md").read_text(encoding="utf-8"),
+                "old local active-name profile",
+            )
+
     def test_dry_run_and_reversible_migration(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             old = self.create(root, ".opencode/agent/zn-analyst.md", "old analyst")
             duplicate = self.create(root, ".zeenet/local/opencode/agents/zn-qa.md", "local QA")
-            canonical = self.create(root, ".opencode/agents/zn-qa.md", "canonical")
+            canonical = self.create_canonical(root, "qa")
             custom = self.create(root, ".opencode/agents/other-team.md", "custom")
             info = agents.audit_local(root)
             self.assertEqual(len(info["candidates"]), 2)
@@ -61,8 +84,8 @@ class LocalAgentMigrationTests(unittest.TestCase):
             backup = agents.quarantine(root, info["candidates"], set())
             self.assertFalse(old.exists())
             self.assertFalse(duplicate.exists())
-            self.assertEqual(canonical.read_text(), "canonical")
-            self.assertEqual(custom.read_text(), "custom")
+            self.assertEqual(canonical.read_text(encoding="utf-8"), agents.render_opencode(root, "qa"))
+            self.assertEqual(custom.read_text(encoding="utf-8"), "custom")
             self.assertEqual((backup / ".opencode/agent/zn-analyst.md").read_text(), "old analyst")
             self.assertEqual((backup / ".zeenet/local/opencode/agents/zn-qa.md").read_text(), "local QA")
             self.assertEqual(len(json.loads((backup / "manifest.json").read_text())["moved"]), 2)
