@@ -86,10 +86,10 @@ Horizon evidence.
   admin review/decision/download, contacts support read-only/create/search/
   import preview+replace confirm+commit/detail, 320px no-overflow checks and
   screenshots. Local execution used the installed Edge channel because bundled
-  Chromium is absent on this host; GitHub CI runs bundled Chromium and its
-  actual result remains pending.
+  Chromium is absent on this host; GitHub CI `frontend-gate` later ran the
+  bundled-Chromium suite and passed.
 - **Safety and static gates:** `python -X utf8 -B tools/zn_ops.py scan --all`
-  PASS (`files=574 findings=0`); WSL
+  PASS (`files=575 findings=0`); WSL
   `python3 -B tools/zn_quality.py --base ab4d50ad4e7efc1c63c5b6bcb0ddeeae499ae0b6`
   PASS (static syntax, ledger, links, safety scan, changed/test pairing);
   `python -B -m unittest discover -s tools/tests -p 'test_*.py' -v` PASS
@@ -120,6 +120,20 @@ Residual non-blocking observations (not waived as acceptance conditions):
   endpoints that reject unknown inputs with 422.
 - The browser component script requires the harness bundle to be built first;
   tooling-only ordering constraint.
+
+## GitHub PR and exact-head checks
+
+Candidate branch was pushed and published as
+[PR #3](https://github.com/starqom/ZeeNet/pull/3) against `main`. Observed
+exact-head required checks: `static-gate` PASS, `backend-gate` PASS,
+`frontend-gate` PASS (including the bundled-Chromium browser component suite
+`ZN_BROWSER_CHANNEL=bundled node tools/p2_components.mjs`), `lease-guard` PASS
+(plus `trusted-lease-evaluator` PASS); `release-artifact` and `deploy` skipped
+for a pull request as intended. Merge
+remains **HOLD**: there is still no eligible independent GitHub review, and
+Phase B server-side protection apply remains blocked because the repository has
+only the single collaborator account. No self-approval or protection bypass was
+attempted. Git publication is not deployment.
 
 ## Limitations and non-claims
 
