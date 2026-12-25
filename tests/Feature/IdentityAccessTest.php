@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Modules\Finance\Contracts\GiftEntitlements;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -216,6 +217,55 @@ final class IdentityAccessTest extends TestCase
             ->assertJsonPath('identity_status', 'approved')
             ->assertJsonPath('mobile_verified', true)
             ->assertJsonPath('admin_permissions', []);
+    }
+
+    public function test_approval_decision_rolls_back_when_gift_issuance_fails_and_retry_issues_once(): void
+    {
+        $this->setGiftConfigFile();
+        $customer = $this->createCustomerRecord('incomplete');
+        $this->seedIdentityProfile($customer['account'], 'submitted');
+        $admin = $this->createAdminRecord();
+        $this->grantAdminPermission($admin['principal'], ['identity.review']);
+        $this->loginP3($admin);
+        $realGifts = $this->app->make(GiftEntitlements::class);
+        $this->app->instance(GiftEntitlements::class, new class($realGifts) implements GiftEntitlements
+        {
+            private int $calls = 0;
+
+            public function __construct(private GiftEntitlements $real) {}
+
+            public function issueFreePlanGift(string $accountId): array
+            {
+                if ($this->calls++ === 0) {
+                    throw new \RuntimeException('gift storage failure');
+                }
+
+                return $this->real->issueFreePlanGift($accountId);
+            }
+
+            public function confirmPanelPurchaseGift(string $accountId, string $panelId, string $purchaseRef): array
+            {
+                return $this->real->confirmPanelPurchaseGift($accountId, $panelId, $purchaseRef);
+            }
+        });
+        $this->postJson('/api/v1/admin/identity/reviews/'.$customer['account'].'/decision', [
+            'decision' => 'approve',
+        ])->assertStatus(500);
+        $this->assertSame('submitted', DB::table('identity_profiles')
+            ->where('account_id', $customer['account'])->value('status'));
+        $this->assertSame(0, DB::table('gift_entitlements')->where('account_id', $customer['account'])->count());
+        $this->assertSame(0, DB::table('wallet_ledger')->where('account_id', $customer['account'])->count());
+
+        $this->postJson('/api/v1/admin/identity/reviews/'.$customer['account'].'/decision', [
+            'decision' => 'approve',
+        ])->assertOk()
+            ->assertJsonPath('status', 'approved')
+            ->assertJsonPath('gift.status', 'issued')
+            ->assertJsonPath('gift.credit_issued', true);
+        $this->assertSame('approved', DB::table('identity_profiles')
+            ->where('account_id', $customer['account'])->value('status'));
+        $this->assertSame(1, DB::table('gift_entitlements')->where('account_id', $customer['account'])->count());
+        $this->assertSame(1, DB::table('wallet_ledger')->where('account_id', $customer['account'])->count());
     }
 
     public function test_admin_permissions_live_revocation_legacy_routes_and_direct_id_denial(): void

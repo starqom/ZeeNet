@@ -8,6 +8,7 @@ use App\Modules\Accounts\IdentityProfiles;
 use App\Modules\Accounts\PanelAccess;
 use App\Modules\Finance\Contracts\GiftEntitlements;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 final class AdminIdentityController
@@ -57,20 +58,23 @@ final class AdminIdentityController
             'decision' => ['required', 'string', Rule::in(['approve', 'reject'])],
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
-        $result = $this->profiles->review($account, $data['decision'], $data['reason'] ?? null, $actor->id);
-        if ($result['status'] === 'approved') {
+        $payload = DB::transaction(function () use ($account, $data, $actor): array {
+            $result = $this->profiles->review($account, $data['decision'], $data['reason'] ?? null, $actor->id);
+            if ($result['status'] !== 'approved') {
+                return ['status' => 'rejected'];
+            }
             $gift = $this->gifts->issueFreePlanGift($account);
 
-            return response()->json([
+            return [
                 'status' => 'approved',
                 'gift' => [
                     'status' => $gift['status'],
                     'credit_issued' => $gift['credit_issued'],
                 ],
-            ]);
-        }
+            ];
+        });
 
-        return response()->json(['status' => 'rejected']);
+        return response()->json($payload);
     }
 
     public function permissions(Request $request, string $principal)
