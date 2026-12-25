@@ -24,6 +24,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -B tools/zn_quality.py --base "$BASE_SHA"
+          python3 -B tools/zn_agents.py check
           python3 -B -m unittest discover -s tools/tests -p 'test_*.py' -v
   backend-gate:
     runs-on: ubuntu-24.04

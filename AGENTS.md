@@ -21,7 +21,7 @@ The owner authorized the engineering-method upgrade (six specialist roles, CI qu
 | `zn-qa` | Tests, security checks and independent code review; no self-approval |
 | `zn-platform` | GitHub, CI/CD, governance, safety, monitoring and release |
 
-Commander assigns only necessary work, serially when agent work is used, carries concise handoff evidence, and performs ordinary deterministic work with scripts rather than model calls. Reviewer must be independent of change author; no synthetic reviewer/session/test claims. Roles define responsibilities, not automatically installed agents.
+Commander assigns only necessary work, serially when agent work is used, carries concise handoff evidence, and performs ordinary deterministic work with scripts rather than model calls. Reviewer must be independent of change author; no synthetic reviewer/session/test claims. Six canonical GitHub profiles in [agent definitions](.github/agents) generate the six project-local OpenCode subagents in [.opencode/agents](.opencode/agents). Run `python -B tools/zn_agents.py check` for drift and `audit` before migrating old local files; global/runtime discovery remains a separate check. Read-only roles have edit/shell denied and writer roles ask for authorization in OpenCode. Do not use blanket auto-approval. Only the commander coordinates roles; subagents may not launch nested agents.
 
 ## Non-negotiable rules
 

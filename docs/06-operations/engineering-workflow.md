@@ -155,3 +155,23 @@ This draft is a plan only. It does not create organizations, transfer repositori
 The owner authorized implementation on an isolated PR and native CI without executing Codex or Docker for this round. [Engineering workflow](engineering-workflow.md) defines current check names, protected rollout, new six-role agreement and candidate-level proof boundaries. The prior proposed configuration remains historical until real server-side readback. The candidate must not enable branch protection until trusted base workflow and real green pilot/check source are verified and an eligible independent reviewer is available. If the lease check cannot be bound to the exact PR head, keep Phase B HOLD and correct the design. No second-member test or production deployment is claimed.
 
 The candidate's base-only lease evaluator explicitly posts a check to the PR head using a narrowly scoped `checks: write` token; it never checks out/executes head code or uses deployment secrets. This supersedes the earlier read-only-token concept for the trusted metadata-only evaluator, not untrusted quality checks. Verify exact check source, head association and real negative cases on a post-bootstrap pilot before requiring it. No status is an atomic merge-time TTL guarantee; recheck immediately before merge.
+
+## Specialist activation and local migration (2026-12-25)
+
+The role registry has exactly six logical specialists, not twelve: .github/agents canonical definitions generate the six .opencode/agents profiles. The project keeps the existing commander/primary agent separate. Profiles are compatible with OpenCode's documented V1 permission fields and V2 compatibility reader; they inherit the parent model instead of pinning a paid model. Read-only product/architect/QA roles deny edit and shell; backend/frontend/platform request approval before editing or executing. Every role denies child delegation and outside-project access in the OpenCode profile. These are client permissions, not an operating-system sandbox or server policy; global settings and the actual installed OpenCode version/runtime still require verification. Do not use blanket auto-approval; never bypass the writer lease or GitHub gates.
+
+Retired IDs and replacement roles: zn-analyst/zn-product-manager/zn-prompt → zn-product; zn-database → zn-architect; zn-frontend-qa/zn-reviewer → zn-qa; zn-devops/zn-efficiency/zn-governance/zn-police → zn-platform. Four existing IDs remain, two new IDs replace the ten retired IDs. No extra agents are created for deterministic work.
+
+After the reviewed revision is available locally, close OpenCode and run from the project root:
+
+~~~text
+python -B tools/zn_agents.py check
+python -B tools/zn_agents.py audit
+python -B tools/zn_agents.py migrate
+python -B tools/zn_agents.py migrate --apply
+python -B tools/zn_agents.py audit
+~~~
+
+Only the explicit apply command moves allowlisted **untracked** project-local files to a unique ignored .zeenet/local/agent-quarantine directory while preserving original paths/content and creating a manifest. Dry-run is read-only. Symlinks/reparse points, tracked legacy files, stale plans, and unexpected paths fail closed; on a partial failure the tool attempts to restore moves without overwriting data. Unrelated or unknown custom files and global configuration are not changed. The audit reports presence of project config overrides without reading their content; review those manually, and inspect effective agents in the actual OpenCode UI after restart. A backup can be restored by moving each file listed in its manifest back to its original absent path while OpenCode is stopped; never overwrite existing files. CI checks the canonical/profile registry and tests migration fixtures; it does not prove a user's local runtime is installed or cleaned. No Codex or Docker was run for this round.
+
+References: [OpenCode agent profiles](https://opencode.ai/docs/agents), [V1 compatibility](https://opencode.ai/docs/migrate-v1), [GitHub custom agents](https://docs.github.com/en/copilot/reference/custom-agents-configuration).
