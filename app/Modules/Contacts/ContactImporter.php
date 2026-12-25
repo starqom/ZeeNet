@@ -477,11 +477,13 @@ final class ContactImporter
                         $message = 'duplicate row in file';
                     } else {
                         $seen[$mobileKey] = true;
-                        $exists = DB::table('contacts')->where('account_id', $accountId)
-                            ->where('mobile_key', $mobileKey)->exists();
-                        if ($exists) {
+                        $existing = DB::table('contacts')->where('account_id', $accountId)
+                            ->where('mobile_key', $mobileKey)->first(['id', 'deleted_at']);
+                        if ($existing) {
                             $status = 'conflict';
-                            $message = 'existing contact differs';
+                            $message = $existing->deleted_at !== null
+                                ? 'deleted contact requires restore'
+                                : 'existing contact differs';
                         }
                     }
                 }
@@ -706,6 +708,8 @@ final class ContactImporter
                             'created_at' => $now,
                         ]);
                         $action = 'created';
+                    } elseif ($existing && $existing->deleted_at !== null) {
+                        $action = 'rejected';
                     } elseif ($existing) {
                         $contactId = $existing->id;
                         $changed = false;

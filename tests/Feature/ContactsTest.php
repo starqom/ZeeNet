@@ -457,6 +457,59 @@ final class ContactsTest extends TestCase
         $this->get('/api/v1/contacts/imports/sample')->assertOk();
     }
 
+    public function test_import_rejects_soft_deleted_contact_until_restored_for_all_strategies(): void
+    {
+        $customer = $this->createCustomerRecord('incomplete');
+        $this->loginP3($customer);
+        $notebook = $this->createNotebook('حذف‌شده');
+        $mobile = $this->syntheticMobile();
+        $contactId = $this->postJson('/api/v1/contacts', [
+            'mobile' => $mobile, 'first_name' => 'اصلی', 'last_name' => 'قدیمی',
+        ])->assertStatus(201)->json('contact.id');
+        $this->deleteJson('/api/v1/contacts/'.$contactId)->assertNoContent();
+        $this->assertNotNull(DB::table('contacts')->where('id', $contactId)->value('deleted_at'));
+
+        foreach ([
+            'keep_existing' => [],
+            'fill_empty' => [],
+            'replace' => ['confirm_replace' => true],
+        ] as $strategy => $extra) {
+            $preview = $this->p3Upload('/api/v1/contacts/imports', [
+                'notebook_id' => $notebook,
+                'file' => $this->csvUpload("mobile,first_name,last_name\n".$mobile.",تغییر,جدید\n"),
+            ])->assertStatus(201);
+            $preview->assertJsonPath('summary.valid', 0)
+                ->assertJsonPath('summary.conflict', 1)
+                ->assertJsonPath('rows.0.status', 'conflict')
+                ->assertJsonPath('rows.0.message', 'deleted contact requires restore');
+            $this->postJson('/api/v1/contacts/imports/'.$preview->json('id').'/commit', array_merge([
+                'strategy' => $strategy,
+            ], $extra))->assertOk()
+                ->assertJsonPath('committed.created', 0)
+                ->assertJsonPath('committed.attached', 0)
+                ->assertJsonPath('committed.updated', 0)
+                ->assertJsonPath('committed.rejected', 1);
+            $row = DB::table('contacts')->where('id', $contactId)->first();
+            $this->assertSame('اصلی', $row->first_name);
+            $this->assertSame('قدیمی', $row->last_name);
+            $this->assertNotNull($row->deleted_at);
+            $this->assertSame(0, DB::table('notebook_memberships')
+                ->where('notebook_id', $notebook)->where('contact_id', $contactId)->count());
+            $this->getJson('/api/v1/contacts/'.$contactId)->assertNotFound();
+        }
+
+        $this->postJson('/api/v1/contacts/'.$contactId.'/restore', [])->assertOk();
+        $preview = $this->p3Upload('/api/v1/contacts/imports', [
+            'notebook_id' => $notebook,
+            'file' => $this->csvUpload("mobile,first_name,last_name\n".$mobile.",تغییر,جدید\n"),
+        ])->assertStatus(201);
+        $this->postJson('/api/v1/contacts/imports/'.$preview->json('id').'/commit', [])->assertOk()
+            ->assertJsonPath('committed.attached', 1)
+            ->assertJsonPath('committed.rejected', 0);
+        $this->assertSame(1, DB::table('notebook_memberships')
+            ->where('notebook_id', $notebook)->where('contact_id', $contactId)->count());
+    }
+
     private function createNotebookForOther(array $customer, string $name): string
     {
         $id = (string) \Illuminate\Support\Str::uuid();
