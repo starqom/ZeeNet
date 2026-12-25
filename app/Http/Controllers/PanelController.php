@@ -3,14 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Modules\Accounts\LoginChallenges;
-use App\Modules\Accounts\PanelAccess;
 use App\Modules\Accounts\Mobile;
+use App\Modules\Accounts\OtpChallenges;
+use App\Modules\Accounts\PanelAccess;
 use App\Modules\Accounts\PanelIdentity;
 use App\Modules\Providers\QmSms;
 use App\Modules\SmsEngine\Contracts\ResultOutbox;
 use App\Modules\SmsEngine\Contracts\WakeupSignal;
 use App\Support\SecretFile;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 
 final class PanelController
@@ -42,7 +44,7 @@ final class PanelController
         ]);
     }
 
-    public function login(Request $request, LoginChallenges $challenges)
+    public function login(Request $request, LoginChallenges $challenges, OtpChallenges $otp)
     {
         foreach (['source:'.$request->ip() => 30, 'session:'.$request->session()->getId() => 10] as $key => $limit) {
             abort_if(RateLimiter::hit('panel:'.hash('sha256', $key), 60) > $limit, 429);
@@ -55,25 +57,52 @@ final class PanelController
         abort_if(RateLimiter::hit('credentials:'.Mobile::key($mobile), 300) > 10, 429);
         $actor = $this->identity->authenticate($mobile, $values['password']);
         abort_unless($actor && $this->access->eligible($actor), 401);
-        $sent = false;
-        $id = $challenges->issue($actor->id, function ($principal, $id, $code) use ($mobile, &$sent) {
-            $sent = $this->sms->send($principal, $id, $mobile, $code);
-        }, $actor->session_version);
-        abort_unless($id, 429);
-        abort_unless($sent, 503);
+        if ($this->sms->configured()) {
+            $sent = false;
+            $id = $challenges->issue($actor->id, function ($principal, $id, $code) use ($mobile, &$sent) {
+                $sent = $this->sms->send($principal, $id, $mobile, $code);
+            }, $actor->session_version);
+            abort_unless($id, 429);
+            abort_unless($sent, 503);
+        } else {
+            abort_unless(app()->environment('local', 'testing'), 503);
+            $challenge = $otp->issue('login', $mobile, null, $actor->id, $actor->session_version);
+            abort_unless($challenge, 429);
+            $otp->recordSimulatedDelivery(
+                $challenge['id'], $actor->id, $challenge['mobile_key'], 'login', $challenge['code']
+            );
+            $id = $challenge['id'];
+        }
         $request->session()->put('pending_login', $id);
 
         return response()->json(['expires_in' => 120, 'resend_after' => 60], 202);
     }
 
-    public function verify(Request $request, LoginChallenges $challenges)
+    public function verify(Request $request, LoginChallenges $challenges, OtpChallenges $otp)
     {
         $data = $request->validate(['code' => ['required', 'string', 'max:6']]);
         $code = Mobile::digits($data['code']);
         abort_unless(preg_match('/\A[0-9]{6}\z/', $code), 422);
         $id = $request->session()->get('pending_login');
         abort_unless($id, 401);
-        $actor = $challenges->consume($id, $code);
+        if (DB::table('login_challenges')->where('id', $id)->exists()) {
+            $actor = $challenges->consume($id, $code);
+        } else {
+            $actor = $otp->consume($id, 'login', $code, function ($row) {
+                if ($row->principal_id === null) {
+                    return null;
+                }
+                $actor = DB::table('panel_principals')->where('id', $row->principal_id)->lockForUpdate()->first();
+                if (! $actor || $actor->disabled_at !== null
+                    || (int) $actor->session_version !== (int) $row->session_version
+                    || ! hash_equals((string) ($actor->mobile_key ?? ''), (string) $row->mobile_key)
+                    || ! $this->access->eligible($actor)) {
+                    return null;
+                }
+
+                return $actor;
+            });
+        }
         abort_unless($actor && $this->access->eligible($actor), 401);
         $this->identity->verified($actor->id);
         $this->access->close($request);
@@ -93,13 +122,18 @@ final class PanelController
         $support = $this->access->support($request, $actor);
         $canConfigure = ! $support && $actor->role === 'admin' && $actor->id === $this->sms->owner();
         $navigation = $this->access->navigation($actor, $support, $canConfigure);
+        $permissions = $this->access->adminPermissions($actor);
         $generation = substr(hash('sha256', implode('|', [
             $actor->id, $actor->role, (string) ($support?->account_id ?? $actor->account_id ?? ''),
-            (string) ($support?->id ?? ''), $canConfigure ? '1' : '0', 'navigation-v1',
+            (string) ($support?->id ?? ''), $canConfigure ? '1' : '0',
+            implode(',', $permissions), 'navigation-v1',
         ])), 0, 16);
 
         return response()->json([
             'actor_id' => $actor->id, 'role' => $actor->role,
+            'mobile_verified' => $this->access->mobileVerified($actor),
+            'identity_status' => $this->access->identityStatus($actor),
+            'admin_permissions' => $permissions,
             'diagnostics' => app()->environment('local', 'testing'),
             'can_configure' => $canConfigure,
             'account_id' => $support->account_id ?? $actor->account_id,

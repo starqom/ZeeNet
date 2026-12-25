@@ -16,6 +16,11 @@ final class QmSms
         return DB::table('otp_settings')->where('id', 1)->value('owner_id');
     }
 
+    public function configured(): bool
+    {
+        return DB::table('otp_settings')->where('id', 1)->whereNotNull('configuration')->exists();
+    }
+
     private function settings(): array
     {
         $encrypted = DB::table('otp_settings')->where('id', 1)->value('configuration');

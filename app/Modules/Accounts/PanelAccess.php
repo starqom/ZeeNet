@@ -10,7 +10,63 @@ use Illuminate\Support\Str;
 
 final class PanelAccess
 {
-    public function __construct(private AccountDirectory $accounts) {}
+    public function __construct(private AccountDirectory $accounts, private AdminPermissions $permissions) {}
+
+    public function identityStatus(object $actor): ?string
+    {
+        if ($actor->role !== 'customer' || $actor->account_id === null) {
+            return null;
+        }
+        $status = DB::table('identity_profiles')->where('account_id', $actor->account_id)->value('status');
+
+        return is_string($status) ? $status : null;
+    }
+
+    /** @return array<int, string> */
+    public function adminPermissions(object $actor): array
+    {
+        return $actor->role === 'admin' ? $this->permissions->active($actor->id) : [];
+    }
+
+    public function mobileVerified(object $actor): bool
+    {
+        return $actor->mobile_verified_at !== null;
+    }
+
+    public function requireCustomer(Request $request): object
+    {
+        $actor = $this->actor($request);
+        abort_unless($actor->role === 'customer', 403);
+
+        return $actor;
+    }
+
+    public function requireAdminPermission(
+        Request $request,
+        object $actor,
+        string $permission,
+        string $auditAction,
+        ?string $target = null,
+    ): void {
+        $support = $actor->role === 'admin' ? $this->support($request, $actor) : null;
+        $allowed = $actor->role === 'admin' && $support === null
+            && $this->permissions->has($actor->id, $permission);
+        $this->audit($actor->id, $target, $auditAction, $allowed);
+        abort_unless($allowed, 403);
+    }
+
+    public function requireSupportRead(Request $request, object $actor, ?string $target = null): object
+    {
+        $support = $actor->role === 'admin' ? $this->support($request, $actor) : null;
+        $header = (string) $request->header('X-Support-Id');
+        $account = $support?->account_id;
+        $allowed = $support !== null && $header !== '' && hash_equals($support->id, $header)
+            && ($target === null || $account === $target);
+        $this->audit($actor->id, $account ?? $target, 'support.read', $allowed);
+        abort_unless($allowed, 403);
+
+        return $support;
+    }
 
     public function eligible(object $actor): bool
     {
@@ -46,8 +102,11 @@ final class PanelAccess
             && array_diff(['support.open', 'account.read'], $this->grants($actor, $target)) === [];
     }
 
-    private function audit(string $actor, ?string $target, string $action, bool $allowed): void
+    public function audit(string $actor, ?string $target, string $action, bool $allowed): void
     {
+        if ($target !== null && ! Str::isUuid($target)) {
+            $target = null;
+        }
         DB::table('panel_audit')->insert([
             'actor_id' => $actor, 'target_id' => $target, 'action' => $action, 'allowed' => $allowed,
         ]);
@@ -81,6 +140,11 @@ final class PanelAccess
         if ($support !== null) {
             return $groups;
         }
+        if ($actor->role === 'customer') {
+            $groups[0]['items'][] = ['title' => 'احراز هویت', 'url' => '/identity', 'icon' => 'id-card', 'status' => 'ready'];
+            $groups[0]['items'][] = ['title' => 'دفترچه مخاطبین', 'url' => '/contacts', 'icon' => 'address-book', 'status' => 'ready'];
+            $groups[0]['items'][] = ['title' => 'گیرندگان', 'url' => '/recipients', 'icon' => 'users', 'status' => 'ready'];
+        }
         $groups[] = [
             'title' => 'حساب کاربری',
             'items' => [
@@ -106,6 +170,16 @@ final class PanelAccess
                     'status' => 'ready',
                     'items' => [[
                         'title' => 'پیامک ورود', 'url' => '/settings/otp', 'icon' => 'message', 'status' => 'ready',
+                    ]],
+                ];
+            }
+            if ($this->permissions->has($actor->id, 'identity.review')) {
+                $items[] = [
+                    'title' => 'احراز هویت',
+                    'icon' => 'id-card',
+                    'status' => 'ready',
+                    'items' => [[
+                        'title' => 'بررسی پرونده‌ها', 'url' => '/admin/identity', 'icon' => 'list', 'status' => 'ready',
                     ]],
                 ];
             }

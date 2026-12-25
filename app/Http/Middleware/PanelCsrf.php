@@ -11,7 +11,11 @@ final class PanelCsrf extends PreventRequestForgery
     {
         $origin = $request->headers->get('Origin');
         $originAllowed = $origin === null || $this->sameOrigin($request, (string) $origin);
-        if (! $this->isReading($request) && (! $request->isJson() || $request->query->count() !== 0
+        $contentType = strtolower(trim(explode(';', (string) $request->headers->get('Content-Type'))[0]));
+        $acceptedType = $request->isJson()
+            || $contentType === 'multipart/form-data'
+            || ($contentType === 'application/x-www-form-urlencoded' && $request->files->count() > 0);
+        if (! $this->isReading($request) && (! $acceptedType || $request->query->count() !== 0
             || ! hash_equals($request->session()->token(), (string) $request->header('X-CSRF-TOKEN'))
             || ! $originAllowed)) {
             return response()->json(['message' => 'Session expired'], 419)

@@ -708,6 +708,9 @@ final class PanelAccessTest extends TestCase
         $this->assertSame(['فضای کاری', 'حساب کاربری'], array_column($customer->json('navigation'), 'title'));
         $this->assertSame([
             '/' => 'ready',
+            '/identity' => 'ready',
+            '/contacts' => 'ready',
+            '/recipients' => 'ready',
             '/settings/profile' => 'ready',
             '/settings' => 'ready',
             '/settings/account' => 'under_construction',

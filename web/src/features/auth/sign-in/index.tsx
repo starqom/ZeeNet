@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { panelRequest } from '@/stores/auth-store'
 import { Button } from '@/components/ui/button'
 import {
@@ -45,7 +46,23 @@ export function SignIn() {
               initial={query.data.defaults}
             />
           ) : (
-            <UserAuthForm />
+            <div className='grid gap-4'>
+              <UserAuthForm />
+              <div className='text-muted-foreground flex flex-wrap justify-between gap-2 text-sm'>
+                <Link
+                  to='/sign-up'
+                  className='hover:text-primary underline underline-offset-4'
+                >
+                  ساخت حساب کاربری
+                </Link>
+                <Link
+                  to='/forgot-password'
+                  className='hover:text-primary underline underline-offset-4'
+                >
+                  بازیابی رمز عبور
+                </Link>
+              </div>
+            </div>
           )}
         </CardContent>
       </Card>

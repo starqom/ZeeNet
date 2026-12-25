@@ -8,7 +8,13 @@ const origin = 'http://127.0.0.1:18080'
 const dist = '.zeenet/local/ui-harness-dist'
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-async function openScenario(browser, scenario, width = 1280, height = 900) {
+async function openScenario(
+  browser,
+  scenario,
+  width = 1280,
+  height = 900,
+  extraQuery = ''
+) {
   const context = await browser.newContext({
     locale: 'fa-IR',
     serviceWorkers: 'block',
@@ -28,9 +34,22 @@ async function openScenario(browser, scenario, width = 1280, height = 900) {
     }
     return route.abort()
   })
-  await page.goto(origin + '/harness/?scenario=' + scenario)
+  await page.goto(
+    origin +
+      '/harness/?scenario=' +
+      scenario +
+      (extraQuery ? '&' + extraQuery : '')
+  )
   await page.evaluate(() => document.fonts.ready)
   return { context, page }
+}
+
+async function p3Requests(page) {
+  return page.evaluate(() => window.__p3Harness?.requests ?? [])
+}
+
+async function p3State(page) {
+  return page.evaluate(() => window.__p3Harness ?? null)
 }
 
 async function assertNoOverflow(page, label) {
@@ -760,6 +779,704 @@ async function testRecipient(browser) {
   await context.close()
 }
 
+async function testP3SignUp(browser) {
+  const { context, page } = await openScenario(browser, 'p3-sign-up', 320, 800)
+  await page.getByText('ساخت حساب کاربری', { exact: true }).waitFor()
+  await assertNoOverflow(page, 'p3 sign-up 320')
+
+  const mobile = page.locator('input[name=mobile]')
+  const password = page.locator('input[name=password]')
+  const confirm = page.locator('input[name=confirm_password]')
+  const submit = page.getByRole('button', { name: 'دریافت کد تأیید' })
+
+  await submit.click()
+  await page.getByText('شماره موبایل را وارد کنید.', { exact: true }).waitFor()
+  assert.equal((await p3Requests(page)).length, 0)
+
+  await mobile.fill('09120000001')
+  await password.fill('short')
+  await confirm.fill('short')
+  await submit.click()
+  await page.getByText('رمز عبور باید بین ۸ تا ۷۲ نویسه باشد.').waitFor()
+  assert.equal((await p3Requests(page)).length, 0)
+
+  await password.fill('correct-pass')
+  await confirm.fill('different-pass')
+  await submit.click()
+  await page.getByText('تکرار رمز عبور با رمز عبور یکسان نیست.').waitFor()
+  assert.equal((await p3Requests(page)).length, 0)
+
+  await confirm.fill('correct-pass')
+  await submit.click()
+  await page.getByTestId('sign-up-verify-step').waitFor()
+  let requests = await p3Requests(page)
+  assert.deepEqual(
+    requests.map((request) => request.method + ' ' + request.path),
+    ['GET csrf', 'POST register']
+  )
+  assert.deepEqual(requests[1].body, {
+    mobile: '09120000001',
+    password: 'correct-pass',
+  })
+  assert.equal(requests[1].csrf, 'csrf-1')
+  const verifyStep = page.getByTestId('sign-up-verify-step')
+  assert.match(await verifyStep.innerText(), /09120000001/)
+  assert.match(await verifyStep.innerText(), /اعتبار کد: [12]:[0-5][0-9]/)
+  const resend = verifyStep.getByRole('button', { name: /ارسال دوباره کد تا/ })
+  assert.equal(await resend.isDisabled(), true)
+
+  const code = page.locator('input[name=code]')
+  await code.fill('123')
+  await verifyStep.getByRole('button', { name: 'تأیید کد و ساخت حساب' }).click()
+  await page.getByText('کد تأیید باید شش رقم باشد.').waitFor()
+  assert.equal((await p3Requests(page)).length, 2)
+
+  await code.fill('۱۲۳۴۵۶')
+  await verifyStep.getByRole('button', { name: 'تأیید کد و ساخت حساب' }).click()
+  await page
+    .getByText(
+      'کد نادرست یا منقضی است، یا درخواست تازه‌ای لازم است. کد جدید دریافت کنید.'
+    )
+    .waitFor()
+  requests = await p3Requests(page)
+  assert.deepEqual(
+    requests.map((request) => request.method + ' ' + request.path),
+    ['GET csrf', 'POST register', 'GET csrf', 'POST register/verify']
+  )
+  assert.deepEqual(requests[3].body, { code: '123456' })
+  assert.equal(requests[3].csrf, 'csrf-2')
+  await shot(page, 'p3-sign-up-verify-320')
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.evaluate(() => document.fonts.ready)
+  await shot(page, 'p3-sign-up-verify-1280')
+  await context.close()
+
+  const conflict = await openScenario(
+    browser,
+    'p3-sign-up',
+    1280,
+    900,
+    'variant=conflict'
+  )
+  await conflict.page.getByText('ساخت حساب کاربری', { exact: true }).waitFor()
+  await conflict.page.locator('input[name=mobile]').fill('09120000002')
+  await conflict.page.locator('input[name=password]').fill('correct-pass')
+  await conflict.page.locator('input[name=confirm_password]').fill('correct-pass')
+  await conflict.page.getByRole('button', { name: 'دریافت کد تأیید' }).click()
+  await conflict.page
+    .getByText(
+      'این شماره موبایل قبلاً ثبت شده است. وارد شوید یا رمز عبور را بازیابی کنید.'
+    )
+    .waitFor()
+  assert.equal(
+    await conflict.page.getByTestId('sign-up-verify-step').count(),
+    0
+  )
+  await conflict.context.close()
+}
+
+async function testP3ForgotPassword(browser) {
+  const { context, page } = await openScenario(
+    browser,
+    'p3-forgot-password',
+    320,
+    800
+  )
+  await page.getByText('بازیابی رمز عبور', { exact: true }).first().waitFor()
+  await assertNoOverflow(page, 'p3 forgot-password 320')
+
+  const requestButton = page.getByRole('button', { name: 'دریافت کد بازیابی' })
+  await requestButton.click()
+  await page.getByText('شماره موبایل را وارد کنید.').waitFor()
+  assert.equal((await p3Requests(page)).length, 0)
+
+  await page.locator('input[name=mobile]').fill('09120000003')
+  await requestButton.click()
+  await page.getByTestId('forgot-password-verify-step').waitFor()
+  let requests = await p3Requests(page)
+  assert.deepEqual(
+    requests.map((r) => r.method + ' ' + r.path),
+    ['GET csrf', 'POST recovery/request']
+  )
+  assert.deepEqual(requests[1].body, { mobile: '09120000003' })
+  assert.equal(requests[1].csrf, 'csrf-1')
+  const verifyStep = page.getByTestId('forgot-password-verify-step')
+  assert.match(
+    await verifyStep.innerText(),
+    /اگر حسابی با این شماره وجود داشته باشد، کد بازیابی برایش پیامک می‌شود/
+  )
+  assert.match(await verifyStep.innerText(), /اعتبار کد: [12]:[0-5][0-9]/)
+  const resend = verifyStep.getByRole('button', { name: /ارسال دوباره کد تا/ })
+  assert.equal(await resend.isDisabled(), true)
+
+  const resetButton = verifyStep.getByRole('button', {
+    name: 'ثبت رمز عبور جدید',
+  })
+  await verifyStep.locator('input[name=code]').fill('123')
+  await resetButton.click()
+  await page.getByText('کد بازیابی باید شش رقم باشد.').waitFor()
+
+  await verifyStep.locator('input[name=code]').fill('۱۲۳۴۵۶')
+  await verifyStep.locator('input[name=password]').fill('newpass12')
+  await verifyStep.locator('input[name=confirm_password]').fill('mismatch')
+  await resetButton.click()
+  await page
+    .getByText('تکرار رمز عبور با رمز عبور جدید یکسان نیست.')
+    .waitFor()
+  assert.equal((await p3Requests(page)).length, 2)
+
+  await verifyStep.locator('input[name=confirm_password]').fill('newpass12')
+  await resetButton.click()
+  await page.getByTestId('forgot-password-done').waitFor()
+  await page
+    .getByText('رمز عبور با موفقیت تغییر کرد.', { exact: false })
+    .waitFor()
+  requests = await p3Requests(page)
+  assert.deepEqual(
+    requests.map((r) => r.method + ' ' + r.path),
+    ['GET csrf', 'POST recovery/request', 'GET csrf', 'POST recovery/verify']
+  )
+  assert.deepEqual(requests[3].body, { code: '123456', password: 'newpass12' })
+  assert.equal(requests[3].csrf, 'csrf-2')
+  assert.equal(
+    await page.getByRole('link', { name: 'رفتن به صفحهٔ ورود' }).count(),
+    1
+  )
+  await shot(page, 'p3-forgot-password-done-320')
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.evaluate(() => document.fonts.ready)
+  await shot(page, 'p3-forgot-password-done-1280')
+  await context.close()
+}
+
+async function testP3Identity(browser) {
+  const forbidden = await openScenario(
+    browser,
+    'p3-identity',
+    1280,
+    900,
+    'variant=forbidden'
+  )
+  await forbidden.page.getByTestId('forbidden-card').waitFor()
+  assert.match(
+    await forbidden.page.getByTestId('forbidden-card').innerText(),
+    /صفحهٔ احراز هویت فقط برای حساب مشتری/
+  )
+  assert.equal((await p3Requests(forbidden.page)).length, 0)
+  await forbidden.context.close()
+
+  const { context, page } = await openScenario(browser, 'p3-identity', 1280, 900)
+  await page.getByTestId('identity-page').waitFor()
+  assert.equal(await page.getByTestId('identity-status').innerText(), 'تکمیل‌نشده')
+  const submitProfile = page.getByRole('button', {
+    name: 'ارسال پرونده برای بررسی',
+  })
+  assert.equal(await submitProfile.isDisabled(), true)
+
+  await page.locator('#identity-first-name').fill('سارا')
+  await page.locator('#identity-family-name').fill('احمدی')
+  await page.locator('#identity-national-id').fill('۰۰۱۲۳۴۵۶۷۸')
+  await page.locator('#identity-birth-certificate').fill('123456')
+  await page.locator('#identity-birth-date').fill('1990-01-15')
+  await page.locator('#identity-bank-card').fill('0000000000000000')
+  await page.locator('#identity-address').fill('تهران، خیابان آزمایشی')
+  await page.getByRole('button', { name: 'ذخیرهٔ اطلاعات هویتی' }).click()
+  await page.getByText('اطلاعات هویتی ذخیره شد.').waitFor()
+  let requests = await p3Requests(page)
+  const put = requests.find((r) => r.method === 'PUT' && r.path === 'identity')
+  assert.ok(put)
+  assert.deepEqual(put.body, {
+    first_name: 'سارا',
+    family_name: 'احمدی',
+    national_id: '0012345678',
+    birth_certificate_number: '123456',
+    birth_date: '1990-01-15',
+    bank_card: '0000000000000000',
+    address: 'تهران، خیابان آزمایشی',
+  })
+  assert.equal(put.csrf, 'csrf-token')
+  await page.getByText('6037-****-****-1234').waitFor()
+  assert.match(await page.getByTestId('identity-page').innerText(), /اطلاعات هویتی کامل/)
+  assert.equal(await submitProfile.isDisabled(), true)
+
+  await page
+    .locator('input[name=file_national_id_card]')
+    .setInputFiles({
+      name: 'id-card.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4 synthetic'),
+    })
+  await page
+    .getByTestId('document-upload-national_id_card')
+    .locator('button[type=submit]')
+    .click()
+  await page.getByText('مدرک با موفقیت بارگذاری شد.').waitFor()
+  await page.getByTestId('identity-documents').getByText('id-card.pdf').waitFor()
+  assert.equal(await submitProfile.isDisabled(), true)
+
+  await page
+    .locator('input[name=file_birth_certificate]')
+    .setInputFiles({
+      name: 'birth-certificate.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a]),
+    })
+  await page
+    .getByTestId('document-upload-birth_certificate')
+    .locator('button[type=submit]')
+    .click()
+  await page
+    .getByTestId('identity-documents')
+    .getByText('birth-certificate.png')
+    .waitFor()
+  assert.equal(
+    await page.getByTestId('identity-documents').locator('li').count(),
+    2
+  )
+  requests = await p3Requests(page)
+  const uploads = requests.filter(
+    (r) => r.method === 'POST' && r.path === 'identity/documents'
+  )
+  assert.equal(uploads.length, 2)
+  assert.equal(uploads[0].body.formData.kind, 'national_id_card')
+  assert.equal(uploads[0].body.formData.file.name, 'id-card.pdf')
+  assert.equal(uploads[0].body.formData.file.mimeType, undefined)
+  assert.equal(uploads[0].body.formData.file.type, 'application/pdf')
+  assert.equal(uploads[1].body.formData.kind, 'birth_certificate')
+  assert.equal(uploads[1].body.formData.file.name, 'birth-certificate.png')
+  assert.equal(uploads[0].csrf, 'csrf-token')
+
+  assert.equal(await submitProfile.isDisabled(), false)
+  await submitProfile.click()
+  await page.getByText('پرونده برای بررسی کارشناس ارسال شد.').waitFor()
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[data-testid=identity-status]')?.textContent ===
+      'در انتظار بررسی'
+  )
+  requests = await p3Requests(page)
+  const submitRequest = requests.find(
+    (r) => r.method === 'POST' && r.path === 'identity/submit'
+  )
+  assert.ok(submitRequest)
+  assert.deepEqual(submitRequest.body, {})
+  assert.equal(submitRequest.csrf, 'csrf-token')
+  assert.equal(await page.locator('#identity-first-name').isDisabled(), true)
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.evaluate(() => document.fonts.ready)
+  await assertNoOverflow(page, 'p3 identity 320')
+  await shot(page, 'p3-identity-320')
+  await context.close()
+}
+
+async function testP3Recipients(browser) {
+  const gate = await openScenario(
+    browser,
+    'p3-recipients',
+    1280,
+    900,
+    'variant=unapproved'
+  )
+  await gate.page.getByTestId('recipients-identity-gate').waitFor()
+  assert.match(
+    await gate.page.getByTestId('recipients-identity-gate').innerText(),
+    /احراز هویت تأیید نشده است/
+  )
+  assert.equal(
+    await gate.page.getByTestId('create-recipient-snapshot').isDisabled(),
+    true
+  )
+  assert.equal(
+    await gate.page.locator('#recipient-manual-mobiles').isDisabled(),
+    true
+  )
+  assert.equal(
+    await gate.page.locator('input[name=notebook_ids]').first().isDisabled(),
+    true
+  )
+  await gate.context.close()
+
+  const { context, page } = await openScenario(browser, 'p3-recipients', 320, 800)
+  await page.getByTestId('recipient-builder').waitFor()
+  await page
+    .locator('[data-testid=recipient-contacts-table][data-table-state=ready]')
+    .waitFor()
+  await page
+    .locator('[data-testid=recipient-snapshots-table][data-table-state=ready]')
+    .waitFor()
+  await assertNoOverflow(page, 'p3 recipients 320')
+  await shot(page, 'p3-recipients-320')
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.evaluate(() => document.fonts.ready)
+
+  await page
+    .locator('input[name=notebook_ids][value="11111111-1111-4111-8111-111111111111"]')
+    .check()
+  await page.getByLabel('انتخاب مخاطب 09120000001').check()
+  await page
+    .locator('#recipient-manual-mobiles')
+    .fill('09120000003\n09120000003, ۰۹۱۲۰۰۰۰۰۰۴')
+  assert.equal(
+    await page.getByTestId('manual-count').innerText(),
+    '3 شمارهٔ دستی شناسایی شد.'
+  )
+  await page.getByTestId('create-recipient-snapshot').click()
+  await page.getByTestId('recipient-create-result').waitFor()
+  assert.match(
+    await page.getByTestId('recipient-create-notice').innerText(),
+    /فهرست گیرندگان با 3 گیرندهٔ یکتا ساخته شد/
+  )
+  const state = await p3State(page)
+  assert.deepEqual(state.lastCreatePayload, {
+    notebook_ids: ['11111111-1111-4111-8111-111111111111'],
+    contact_ids: ['33333333-3333-4333-8333-333333333333'],
+    manual: ['09120000003', '09120000003', '۰۹۱۲۰۰۰۰۰۰۴'],
+  })
+  const requests = await p3Requests(page)
+  const createRequest = requests.find(
+    (r) => r.method === 'POST' && r.path === 'recipients/snapshots'
+  )
+  assert.ok(createRequest)
+  assert.equal(createRequest.csrf, 'csrf-token')
+  const createdTable = page.getByTestId('created-recipient-items')
+  await createdTable.getByText('09120000003').waitFor()
+  await createdTable.getByText('09120000001').waitFor()
+  const createdText = await page.getByTestId('recipient-create-result').innerText()
+  assert.match(createdText, /گیرندگان یکتا/)
+  assert.match(createdText, /دستی/)
+
+  await page
+    .locator('[data-testid=recipient-snapshots-table] [data-snapshot-id="66666666-6666-4666-8666-666666666666"]')
+    .click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByTestId('recipient-detail').waitFor()
+  await dialog.getByText('09120000004').waitFor()
+  assert.match(await dialog.innerText(), /تکراری حذف‌شده/)
+  await dialog.getByRole('button', { name: 'بستن' }).first().click()
+  await dialog.waitFor({ state: 'detached' })
+  await shot(page, 'p3-recipients-1280')
+  await context.close()
+}
+
+async function testP3AdminIdentity(browser) {
+  for (const variant of ['no-permission', 'support']) {
+    const forbidden = await openScenario(
+      browser,
+      'p3-admin-identity',
+      1280,
+      900,
+      'variant=' + variant
+    )
+    await forbidden.page.getByTestId('forbidden-card').waitFor()
+    assert.match(
+      await forbidden.page.getByTestId('forbidden-card').innerText(),
+      /بررسی احراز هویت مجاز نیست/
+    )
+    assert.equal((await p3Requests(forbidden.page)).length, 0)
+    await forbidden.context.close()
+  }
+
+  const { context, page } = await openScenario(
+    browser,
+    'p3-admin-identity',
+    1280,
+    900
+  )
+  await page.getByTestId('identity-review-list').waitFor()
+  assert.equal(await page.getByTestId('identity-review-item').count(), 2)
+  const first = page.locator(
+    '[data-testid=identity-review-item][data-account-id="e1111111-1111-4111-8111-111111111111"]'
+  )
+  const second = page.locator(
+    '[data-testid=identity-review-item][data-account-id="e2222222-2222-4222-8222-222222222222"]'
+  )
+  const firstText = await first.innerText()
+  assert.match(firstText, /سارا/)
+  assert.match(firstText, /0012345678/)
+  assert.match(firstText, /1990-01-01/)
+  assert.match(firstText, /6037-\*\*\*\*-\*\*\*\*-1234/)
+  assert.equal(await first.getByTestId('identity-document-row').count(), 2)
+  assert.match(await first.innerText(), /تصویر کارت ملی/)
+  assert.match(await first.innerText(), /id-card\.pdf/)
+
+  await first.getByTestId('reject-e1111111-1111-4111-8111-111111111111').click()
+  await first.getByText('برای رد پرونده، وارد کردن دلیل الزامی است.').waitFor()
+  let state = await p3State(page)
+  assert.equal(state.decisions.length, 0)
+
+  await first
+    .locator('#rejection-reason-e1111111-1111-4111-8111-111111111111')
+    .fill('  تصویر ناخوانا  ')
+  await first.getByTestId('reject-e1111111-1111-4111-8111-111111111111').click()
+  await page.getByTestId('decision-result').waitFor()
+  assert.match(
+    await page.getByTestId('decision-result').innerText(),
+    /پرونده رد شد و دلیل برای مشتری ثبت شد/
+  )
+  await page.waitForFunction(
+    () =>
+      document.querySelectorAll('[data-testid=identity-review-item]').length ===
+      1
+  )
+  state = await p3State(page)
+  assert.deepEqual(state.decisions[0], {
+    accountId: 'e1111111-1111-4111-8111-111111111111',
+    body: { decision: 'reject', reason: 'تصویر ناخوانا' },
+    csrf: 'csrf-token',
+  })
+
+  await second.getByTestId('approve-e2222222-2222-4222-8222-222222222222').click()
+  await page.waitForFunction(() =>
+    (document.querySelector('[data-testid=decision-result]')?.textContent ?? '').includes(
+      'اعتبار هدیه صادر شد'
+    )
+  )
+  await page.getByTestId('identity-review-empty').waitFor()
+  state = await p3State(page)
+  assert.deepEqual(state.decisions[1], {
+    accountId: 'e2222222-2222-4222-8222-222222222222',
+    body: { decision: 'approve' },
+    csrf: 'csrf-token',
+  })
+
+  await page.locator('button[data-status=approved]').click()
+  await page
+    .locator(
+      '[data-testid=identity-review-item][data-status=approved]'
+    )
+    .waitFor()
+  const requests = await p3Requests(page)
+  assert.ok(
+    requests.some(
+      (r) =>
+        r.method === 'GET' &&
+        r.path === 'admin/identity/reviews?status=approved'
+    )
+  )
+  assert.equal(
+    await page.locator('[data-testid=identity-review-item] button[data-testid^=approve-]').count(),
+    0
+  )
+  await page
+    .getByRole('button', { name: 'دریافت تصویر کارت ملی' })
+    .first()
+    .click()
+  await page.getByText('دریافت سند آغاز شد.').first().waitFor()
+  const afterDownload = await p3Requests(page)
+  assert.ok(
+    afterDownload.some(
+      (r) =>
+        r.method === 'GET' &&
+        r.path === 'admin/identity/documents/88888888-8888-4888-8888-888888888888'
+    )
+  )
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.evaluate(() => document.fonts.ready)
+  await assertNoOverflow(page, 'p3 admin identity 320')
+  await shot(page, 'p3-admin-identity-320')
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await shot(page, 'p3-admin-identity-1280')
+  await context.close()
+}
+
+async function testP3Contacts(browser) {
+  const support = await openScenario(
+    browser,
+    'p3-contacts',
+    1280,
+    900,
+    'variant=support'
+  )
+  const sp = support.page
+  await sp
+    .locator('[data-testid=contacts-table][data-table-state=ready]')
+    .waitFor()
+  await sp.getByTestId('support-readonly-notice').waitFor()
+  assert.match(await sp.getByText('نمای پشتیبانی (فقط‌خواندنی)').innerText(), /پشتیبانی/)
+  const supportTableText = await sp.getByTestId('contacts-table').innerText()
+  assert.match(supportTableText, /0912\*\*\*0001/)
+  assert.match(supportTableText, /علی ر\*\*\*/)
+  assert.equal(supportTableText.includes('09120000001'), false)
+  assert.equal(await sp.getByTestId('contact-create-form').count(), 0)
+  assert.equal(await sp.getByTestId('import-tab').count(), 0)
+  let requests = await p3Requests(sp)
+  assert.ok(
+    requests.some(
+      (r) =>
+        r.method === 'GET' &&
+        r.path.startsWith('contacts') &&
+        r.support === 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+    )
+  )
+  await sp.getByTestId('contacts-table').getByRole('button', { name: 'جزئیات' }).first().click()
+  const supportDialog = sp.getByRole('dialog')
+  await supportDialog.getByText('0912***0001').waitFor()
+  assert.match(await supportDialog.innerText(), /0912\*\*\*0001/)
+  assert.equal(await supportDialog.locator('#contact-edit-first-name').count(), 0)
+  await sp.keyboard.press('Escape')
+  await supportDialog.waitFor({ state: 'detached' })
+
+  await sp.getByTestId('notebooks-tab').click()
+  await sp.getByTestId('notebooks-panel').waitFor()
+  await sp.getByText('دفترچه آزمایشی').waitFor()
+  assert.equal(await sp.getByRole('button', { name: 'ساخت دفترچه' }).count(), 0)
+  await shot(sp, 'p3-contacts-support-1280')
+  await support.context.close()
+
+  const { context, page } = await openScenario(browser, 'p3-contacts', 320, 800)
+  await page
+    .locator('[data-testid=contacts-table][data-table-state=ready]')
+    .waitFor()
+  await page.getByTestId('contact-create-form').waitFor()
+  await assertNoOverflow(page, 'p3 contacts 320')
+  await shot(page, 'p3-contacts-320')
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.evaluate(() => document.fonts.ready)
+
+  await page.locator('#create-contact-mobile').fill('09120000005')
+  await page.locator('#create-contact-first-name').fill('سارا')
+  await page
+    .getByTestId('contact-create-form')
+    .getByRole('button', { name: 'افزودن مخاطب' })
+    .click()
+  await page.getByText('مخاطب جدید ساخته شد.').waitFor()
+  let state = await p3State(page)
+  assert.deepEqual(state.createdPayload, {
+    mobile: '09120000005',
+    first_name: 'سارا',
+    last_name: null,
+  })
+  requests = await p3Requests(page)
+  const createRequest = requests.find(
+    (r) => r.method === 'POST' && r.path === 'contacts'
+  )
+  assert.ok(createRequest)
+  assert.equal(createRequest.csrf, 'csrf-token')
+  await page
+    .locator('[data-testid=contacts-table]')
+    .getByText('09120000005')
+    .waitFor()
+
+  await page.locator('#contacts-search-q').fill('۰۹۱۲')
+  await page.getByTestId('contacts-search-form').getByRole('button', { name: 'جستجو' }).click()
+  await page.getByText('جستجوی فعال برای:').waitFor()
+  requests = await p3Requests(page)
+  const searchRequest = requests.find(
+    (r) =>
+      r.method === 'GET' &&
+      r.path.startsWith('contacts?') &&
+      new URLSearchParams(r.path.split('?')[1]).get('q') === '۰۹۱۲'
+  )
+  assert.ok(searchRequest)
+
+  await page.getByTestId('import-tab').click()
+  await page.getByTestId('import-panel').waitFor()
+  await page.locator('#import-notebook').selectOption(
+    '11111111-1111-4111-8111-111111111111'
+  )
+  await page.locator('#import-file').setInputFiles({
+    name: 'contacts.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(
+      'mobile,first_name,last_name\n09120000005,سارا,کریمی\n123,,\n',
+      'utf8'
+    ),
+  })
+  await page.locator('#mapping-mobile').fill(' mobile ')
+  await page.locator('#mapping-first-name').fill(' first_name ')
+  await page.getByRole('button', { name: 'ساخت پیش‌نمایش' }).click()
+  await page.getByTestId('import-report').waitFor()
+  state = await p3State(page)
+  assert.equal(state.importUpload.formData.notebook_id, '11111111-1111-4111-8111-111111111111')
+  assert.equal(state.importUpload.formData.file.name, 'contacts.csv')
+  assert.equal(state.importUpload.formData.file.type, 'text/csv')
+  assert.deepEqual(JSON.parse(state.importUpload.formData.mapping), {
+    mobile: 'mobile',
+    first_name: 'first_name',
+  })
+  let importRequests = await p3Requests(page)
+  const previewRequest = importRequests.find(
+    (r) => r.method === 'POST' && r.path === 'contacts/imports'
+  )
+  assert.ok(previewRequest)
+  assert.equal(previewRequest.csrf, 'csrf-token')
+  const reportText = await page.getByTestId('import-report').innerText()
+  assert.match(reportText, /گزارش پیش‌نمایش/)
+  assert.match(reportText, /شماره موبایل نامعتبر است/)
+  assert.match(reportText, /پیش‌نمایش \(بدون تغییر در مخاطبین\)/)
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.evaluate(() => document.fonts.ready)
+  await assertNoOverflow(page, 'p3 contacts import 320')
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.evaluate(() => document.fonts.ready)
+
+  await page.locator('#import-strategy').selectOption('replace')
+  const confirmReplace = page.locator('input[name=confirm_replace]')
+  await confirmReplace.waitFor()
+  const commitButton = page.getByRole('button', {
+    name: 'نهایی‌سازی ورود مخاطبین',
+  })
+  assert.equal(await commitButton.isDisabled(), true)
+  await confirmReplace.check()
+  assert.equal(await commitButton.isDisabled(), false)
+  await commitButton.click()
+  await page.getByTestId('import-commit-result').waitFor()
+  state = await p3State(page)
+  assert.deepEqual(state.importCommit, {
+    strategy: 'replace',
+    confirm_replace: true,
+  })
+  importRequests = await p3Requests(page)
+  const commitRequest = importRequests.find(
+    (r) =>
+      r.method === 'POST' &&
+      r.path === 'contacts/imports/f1111111-1111-4111-8111-111111111111/commit'
+  )
+  assert.ok(commitRequest)
+  assert.equal(commitRequest.csrf, 'csrf-token')
+  const commitText = await page.getByTestId('import-commit-result').innerText()
+  assert.match(commitText, /ساخته‌شده/)
+  assert.match(commitText, /ردشده/)
+  assert.match(await page.getByTestId('import-report').innerText(), /نهایی‌شده/)
+  await shot(page, 'p3-contacts-import-1280')
+  await page.getByTestId('contacts-tab').click()
+  await page.getByTestId('contacts-table').waitFor()
+
+  await page
+    .getByTestId('contacts-table')
+    .getByRole('button', { name: 'جزئیات' })
+    .first()
+    .click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByTestId('contact-detail').waitFor()
+  assert.match(await dialog.innerText(), /09120000001/)
+  assert.equal(
+    await dialog
+      .locator(
+        '#membership-11111111-1111-4111-8111-111111111111-22222222-2222-4222-8222-222222222222'
+      )
+      .inputValue(),
+    'تهران'
+  )
+  await dialog.locator('#contact-edit-first-name').fill('علی‌رضا')
+  await dialog.getByRole('button', { name: 'ذخیرهٔ نام مخاطب' }).click()
+  await dialog.getByText('نام مخاطب ذخیره شد.').waitFor()
+  requests = await p3Requests(page)
+  const patchRequest = requests.find(
+    (r) => r.method === 'PATCH' && r.path === 'contacts/33333333-3333-4333-8333-333333333333'
+  )
+  assert.ok(patchRequest)
+  assert.deepEqual(patchRequest.body, {
+    first_name: 'علی‌رضا',
+    last_name: 'رضایی',
+  })
+  assert.equal(patchRequest.csrf, 'csrf-token')
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'detached' })
+  await shot(page, 'p3-contacts-1280')
+  await context.close()
+}
+
 const browser = await chromium.launch({ ...(process.env.ZN_BROWSER_CHANNEL === 'bundled' ? {} : { channel: 'msedge' }), headless: true })
 try {
   await testMoney(browser)
@@ -768,8 +1485,14 @@ try {
   await testAdvanced(browser)
   await testDetail(browser)
   await testRecipient(browser)
+  await testP3SignUp(browser)
+  await testP3ForgotPassword(browser)
+  await testP3Identity(browser)
+  await testP3Recipients(browser)
+  await testP3AdminIdentity(browser)
+  await testP3Contacts(browser)
   console.log(
-    'PASS isolated P2 components: money/number/identifier/display, Jalali date/datetime/range (leap/year/midnight/reversed/date-only), DataTable states/sort/pagination/single-line/independent-scroll, five-card stats strip/debounce/facets/reset, UniversalAdvancedFilter debounce/invalid block/persistence-compatible keys, DetailModal focus-trap/Escape/return-focus/states, RecipientTable 3-column exception/no-eye/independent-scroll/copy; 320px no-overflow and screenshots captured'
+    'PASS isolated P2 + P3 components: money/Jalali/table/advanced/detail/recipient and P3 sign-up/recovery lifecycle, identity readiness/upload/submit, recipients builder/gate/history, admin identity review/decision/filter/download, contacts support-read-only/customer create/search/import preview+replace-confirm+commit/detail; 320px no-overflow and screenshots captured'
   )
 } finally {
   await browser.close()

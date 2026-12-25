@@ -41,6 +41,32 @@ import {
   usersTableRegistry,
   validateUsersFilterValue,
 } from '../web/src/shared/table-registry.ts'
+import {
+  ADMIN_PERMISSION_LABELS,
+  IDENTITY_STATUS_LABELS,
+  adminPermissionLabel,
+  buildRecipientPayload,
+  canReviewIdentity,
+  contactDisplayName,
+  contactsQuery,
+  documentKindLabel,
+  errorStatus,
+  formatBytes,
+  giftStatusLabel,
+  identityDecisionResultMessage,
+  identityReadiness,
+  identityStatusLabel,
+  importMappingFromInput,
+  importRowStatusLabel,
+  importStrategyLabel,
+  parseManualRecipients,
+  recipientSourceLabel,
+} from '../web/src/shared/p3.ts'
+import {
+  authErrorMessage,
+  formatCountdown,
+  remainingSeconds,
+} from '../web/src/shared/auth.ts'
 
 function memoryStorage() {
   const map = new Map()
@@ -335,6 +361,202 @@ assert.deepEqual(usersStateFromPersisted({ status: 'bogus', q: 'x' }), {
   q: 'x',
 })
 
+// P3-01..P3-09 shared helpers: labels, readiness, recipient payloads, import mapping.
+assert.equal(Object.keys(IDENTITY_STATUS_LABELS).length, 4)
+assert.equal(identityStatusLabel('submitted'), 'در انتظار بررسی')
+assert.equal(identityStatusLabel('approved'), 'تأییدشده')
+assert.equal(identityStatusLabel('incomplete'), 'تکمیل‌نشده')
+assert.equal(identityStatusLabel('rejected'), 'ردشده')
+assert.equal(identityStatusLabel(null), 'نامشخص')
+assert.equal(identityStatusLabel('bogus'), 'نامشخص')
+assert.equal(Object.keys(ADMIN_PERMISSION_LABELS).length, 6)
+assert.equal(adminPermissionLabel('identity.review'), 'بررسی احراز هویت')
+assert.equal(adminPermissionLabel('contacts.restore'), 'بازیابی مخاطبین حذف‌شده')
+assert.equal(adminPermissionLabel('unknown.perm'), 'unknown.perm')
+assert.equal(documentKindLabel('national_id_card'), 'تصویر کارت ملی')
+assert.equal(documentKindLabel('birth_certificate'), 'تصویر شناسنامه')
+assert.equal(documentKindLabel('other'), 'other')
+assert.equal(importRowStatusLabel('conflict'), 'موجود در مخاطبین')
+assert.equal(importStrategyLabel('replace'), 'جایگزینی اطلاعات موجود')
+assert.equal(recipientSourceLabel('notebook'), 'دفترچه')
+assert.equal(recipientSourceLabel('contact'), 'مخاطب')
+assert.equal(recipientSourceLabel('manual'), 'دستی')
+assert.equal(recipientSourceLabel('other'), 'other')
+assert.equal(giftStatusLabel('issued'), 'صادرشده')
+assert.equal(giftStatusLabel('already_issued'), 'قبلاً صادر شده')
+assert.equal(giftStatusLabel('configuration_missing'), 'پیکربندی مبلغ هدیه تنظیم نشده است')
+assert.equal(giftStatusLabel('disabled'), 'حساب غیرفعال است')
+assert.equal(giftStatusLabel('not_eligible'), 'حساب واجد شرایط نیست')
+assert.equal(giftStatusLabel('other'), 'other')
+
+assert.equal(
+  identityDecisionResultMessage('reject', { status: 'rejected' }),
+  'پرونده رد شد و دلیل برای مشتری ثبت شد.'
+)
+assert.match(
+  identityDecisionResultMessage('approve', {
+    status: 'approved',
+    gift: { status: 'issued', credit_issued: true },
+  }),
+  /اعتبار هدیه صادر شد/
+)
+assert.match(
+  identityDecisionResultMessage('approve', {
+    status: 'approved',
+    gift: { status: 'already_issued', credit_issued: false },
+  }),
+  /اعتبار هدیه صادر نشد/
+)
+assert.match(
+  identityDecisionResultMessage('approve', {
+    status: 'approved',
+    gift: { status: 'configuration_missing', credit_issued: false },
+  }),
+  /پیکربندی مبلغ هدیه تنظیم نشده است/
+)
+assert.equal(
+  identityDecisionResultMessage('approve', { status: 'approved' }),
+  'پرونده تأیید شد.'
+)
+
+assert.deepEqual(
+  parseManualRecipients(' 09120000000\n۰۹۱۲۰۰۰۰۰۰۱, 09120000002، ;  '),
+  ['09120000000', '۰۹۱۲۰۰۰۰۰۰۱', '09120000002']
+)
+assert.deepEqual(parseManualRecipients('\n , ; '), [])
+assert.deepEqual(importMappingFromInput({}), undefined)
+assert.deepEqual(
+  importMappingFromInput({ mobile: '  ', first_name: '', last_name: '\t' }),
+  undefined
+)
+assert.deepEqual(
+  importMappingFromInput({
+    mobile: ' شماره تماس ',
+    first_name: '',
+    last_name: ' نام خانوادگی ',
+  }),
+  { mobile: 'شماره تماس', last_name: 'نام خانوادگی' }
+)
+
+assert.equal(contactsQuery({}), '')
+assert.equal(
+  contactsQuery({
+    q: ' 0912 ',
+    notebookId: 'nb-1',
+    includeDeleted: true,
+    page: 2,
+    perPage: 50,
+  }),
+  'q=0912&notebook_id=nb-1&include_deleted=1&page=2&per_page=50'
+)
+const persianQuery = contactsQuery({ q: '۱۲۳ ۴۵۶' })
+assert.equal(new URLSearchParams(persianQuery).get('q'), '۱۲۳ ۴۵۶')
+assert.equal(
+  contactsQuery({ page: 0, perPage: -1 }),
+  ''
+)
+assert.equal(
+  contactsQuery({ page: 1.5, perPage: Number.NaN }),
+  ''
+)
+assert.equal(contactsQuery({ includeDeleted: false, notebookId: '' }), '')
+
+assert.equal(contactDisplayName({ first_name: 'علی', last_name: 'رضایی' }), 'علی رضایی')
+assert.equal(contactDisplayName({ first_name: 'علی', last_name: null }), 'علی')
+assert.equal(contactDisplayName({ first_name: '  ', last_name: '' }), '')
+assert.equal(formatBytes(0), '0 بایت')
+assert.equal(formatBytes(1023), '1023 بایت')
+assert.equal(formatBytes(1024), '1.0 کیلوبایت')
+assert.equal(formatBytes(5 * 1024 * 1024), '5.0 مگابایت')
+assert.equal(formatBytes(-1), '—')
+assert.equal(formatBytes(Number.NaN), '—')
+
+const reviewerSession = {
+  role: 'admin',
+  support_id: null,
+  admin_permissions: ['identity.review'],
+}
+assert.equal(canReviewIdentity(reviewerSession), true)
+assert.equal(canReviewIdentity({ ...reviewerSession, admin_permissions: [] }), false)
+assert.equal(canReviewIdentity({ ...reviewerSession, support_id: 'support-1' }), false)
+assert.equal(canReviewIdentity({ ...reviewerSession, role: 'customer' }), false)
+
+const completeIdentity = {
+  first_name: 'علی',
+  family_name: 'رضایی',
+  national_id: '0123456789',
+  birth_certificate_number: '123456',
+  address: 'نشانی آزمایشی',
+  birth_date: '1990-01-01',
+  bank_card_masked: '6037-****-****-1234',
+  mobile_verified: true,
+  documents: [
+    { kind: 'national_id_card' },
+    { kind: 'birth_certificate' },
+  ],
+}
+assert.deepEqual(identityReadiness(completeIdentity), {
+  fieldsComplete: true,
+  documentsComplete: true,
+  mobileVerified: true,
+  ready: true,
+})
+assert.deepEqual(identityReadiness({ ...completeIdentity, address: '' }), {
+  fieldsComplete: false,
+  documentsComplete: true,
+  mobileVerified: true,
+  ready: false,
+})
+assert.deepEqual(
+  identityReadiness({
+    ...completeIdentity,
+    documents: [{ kind: 'national_id_card' }],
+  }),
+  { fieldsComplete: true, documentsComplete: false, mobileVerified: true, ready: false }
+)
+assert.deepEqual(
+  identityReadiness({ ...completeIdentity, mobile_verified: false }),
+  { fieldsComplete: true, documentsComplete: true, mobileVerified: false, ready: false }
+)
+
+assert.deepEqual(
+  buildRecipientPayload({
+    notebookIds: [' nb-1 ', 'nb-1', '', 'nb-2'],
+    contactIds: ['c-1', ' c-1 ', 'c-2'],
+    manual: [' 09120000000 ', '', '09120000000'],
+  }),
+  {
+    notebook_ids: ['nb-1', 'nb-2'],
+    contact_ids: ['c-1', 'c-2'],
+    manual: ['09120000000', '09120000000'],
+  }
+)
+assert.deepEqual(
+  buildRecipientPayload({ notebookIds: [], contactIds: [], manual: [] }),
+  { notebook_ids: [], contact_ids: [], manual: [] }
+)
+assert.equal(errorStatus(new Error('403')), '403')
+assert.equal(errorStatus('403'), '')
+assert.equal(errorStatus(null), '')
+
+assert.match(authErrorMessage('419', 'register'), /نشست منقضی شده است/)
+assert.match(authErrorMessage('429', 'recovery'), /تعداد درخواست‌ها زیاد است/)
+assert.match(authErrorMessage('503', 'register'), /سرویس پیامک در دسترس نیست/)
+assert.match(authErrorMessage('409', 'register'), /قبلاً ثبت شده است/)
+assert.match(authErrorMessage('409', 'recovery-verify'), /قابل بازیابی نیست/)
+assert.match(authErrorMessage('422', 'recovery'), /اطلاعات واردشده معتبر نیست/)
+assert.match(authErrorMessage('401', 'register-verify'), /کد نادرست یا منقضی است/)
+assert.match(authErrorMessage('401', 'recovery'), /درخواست ثبت‌نام یا بازیابی معتبر نیست/)
+assert.match(authErrorMessage('500', 'register'), /ارتباط با سرور برقرار نشد/)
+assert.equal(remainingSeconds(120000, 100000), 20)
+assert.equal(remainingSeconds(120200, 100000), 21)
+assert.equal(remainingSeconds(90000, 100000), 0)
+assert.equal(remainingSeconds(Number.NaN, 1), 0)
+assert.equal(formatCountdown(0), '0:00')
+assert.equal(formatCountdown(65), '1:05')
+assert.equal(formatCountdown(-5), '0:00')
+assert.equal(formatCountdown(59.9), '0:59')
+
 console.log(
-  'PASS P2-06 money/digits/leading zeros; P2-07 Jalali leap/midnight/date-only/digits; P2-08 scoped filter persistence; P2-09/P2-10 registry five cards and details/recipient exception'
+  'PASS P2-06..P2-10 + P3 shared helpers (labels, readiness, recipient payloads, contacts query, import mapping, auth errors/countdowns)'
 )
