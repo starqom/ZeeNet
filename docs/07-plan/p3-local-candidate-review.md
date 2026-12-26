@@ -1,8 +1,10 @@
 # P3 Local Candidate Implementation and Independent QA Review
 
-Prepared 2026-12-25/26 UTC against base `main` commit
-`ab4d50ad4e7efc1c63c5b6bcb0ddeeae499ae0b6` on isolated branch
-`p3/identity-contacts-recipients-20261225`.
+Current PR #3 candidate head is `ed4e7deaa45042de50dd0c25d4001884a78d11e9` against
+`main` base `7a59293f64560919579ffbcfb07c5e0baf991282` on isolated branch
+`p3/identity-contacts-recipients-20261225` (earlier rounds below started from
+`ab4d50ad4e7efc1c63c5b6bcb0ddeeae499ae0b6`; PR #2 was merged into the branch at
+`02fccdf`).
 
 Candidate commits:
 
@@ -12,7 +14,7 @@ Candidate commits:
   soft-deleted contacts until restored.
 - `34c55a9ef9741f1e9eea4abb36a9d4065e655c01` — atomic identity approval and
   free-plan gift issuance.
-- `75afed89c4357e3a2349899340fe8b7db90109cd` ? owner-authorized OTP delivery
+- `75afed89c4357e3a2349899340fe8b7db90109cd` — owner-authorized OTP delivery
   modes/variable/settings extension and QA blocker fixes.
 
 This is local synthetic verification evidence only. All P3 rows P3-01..P3-09
@@ -25,14 +27,15 @@ Horizon evidence.
 
 - **P3-01 operation allowlist:** frozen API matrix in
   [`p3-01-operation-matrix.md`](p3-01-operation-matrix.md), OpenAPI `1.3.0`
-  (56 operations verified against Laravel routes), legacy organization/subuser/
+  (57 operations verified against Laravel routes), legacy organization/subuser/
   collaborator/branch/Act-As routes not registered (404).
 - **P3-02 account lifecycle:** registration OTP request/resend/verify, login
   request/verify, logout, recovery request/verify; canonical Iranian mobile
   normalization; six-digit two-minute single-use OTPs with atomic consume,
   three-failure invalidation, three issues per 15-minute window and 60-second
   resend; session/CSRF rotation and recovery session invalidation; simulated
-  encrypted delivery store only; sign-up and forgot-password UI.
+  encrypted delivery store in the baseline round (extended to owner-configured
+  QmSms delivery below); sign-up and forgot-password UI.
 - **P3-03 identity and admin review:** customer identity profile update and
   projection, national ID/birth certificate/bank-card encryption and masking,
   national-ID HMAC uniqueness including disabled accounts, private PDF/PNG/JPEG
@@ -53,8 +56,8 @@ Horizon evidence.
   duplicate create attach, soft delete/restore, admin restore with live
   `contacts.restore`; responsive `/contacts` UI with support read-only mode.
 - **P3-07 file import:** CSV/TXT/XLSX validation with size/row limits, mapping,
-  preview report without contact side effects, formula rejection without
-  execution, duplicate detection, safe neutralized errors CSV, commit
+  preview report without contact side effects, XLSX formula rejection without
+  execution (CSV/TXT literal handling per matrix), duplicate detection, safe neutralized errors CSV, commit
   strategies with explicit `replace` confirmation, single commit; soft-deleted
   contact conflicts require restore and are rejected without mutating or
   attaching the hidden contact; `/contacts` import panel with sample download.
@@ -78,7 +81,7 @@ Horizon evidence.
   tests / 3098 assertions; atomic approval+gift RED 84 tests with 1 failure
   (approval persisted after gift threw) → GREEN 84 tests / 3119 assertions.
 - **Contracts:** `python -B tools/check_contracts.py` PASS including fixtures
-  and negative/missing-field checks; fresh route list matched all 56 OpenAPI
+  and negative/missing-field checks; fresh route list matched all 57 OpenAPI
   operations (QA verified with a freshly derived test image).
 - **Frontend:** `pnpm --dir web exec tsc -b --pretty false`,
   `pnpm --dir web run lint`, `pnpm --dir web run build` PASS;
@@ -117,9 +120,9 @@ Residual non-blocking observations (not waived as acceptance conditions):
 - After three OTP failures, reissue is blocked for the remainder of the
   15-minute window; this is the implemented anti-abuse policy and should be
   confirmed as intended product behavior.
-- `PUT /identity` ignores unknown JSON fields and
-  `GET /admin/identity/reviews` ignores unknown query parameters, unlike
-  endpoints that reject unknown inputs with 422.
+- `GET /admin/identity/reviews` ignores unknown query parameters, unlike
+  endpoints that reject unknown inputs with 422. `PUT /identity` rejects
+  unknown JSON fields with 422 and is covered by `IdentityAccessTest`.
 - The browser component script requires the harness bundle to be built first;
   tooling-only ordering constraint.
 
@@ -131,10 +134,11 @@ exact-head required checks: `static-gate` PASS, `backend-gate` PASS,
 `frontend-gate` PASS (including the bundled-Chromium browser component suite
 `ZN_BROWSER_CHANNEL=bundled node tools/p2_components.mjs`), `lease-guard` PASS
 (plus `trusted-lease-evaluator` PASS); `release-artifact` and `deploy` skipped
-for a pull request as intended. Merge
-remains **HOLD**: there is still no eligible independent GitHub review, and
-Phase B server-side protection apply remains blocked because the repository has
-only the single collaborator account. No self-approval or protection bypass was
+for a pull request as intended. Merge and P3 acceptance remain **HOLD** under
+the owner's direction pending owner real-SMS settings/probe and a separate
+merge/acceptance decision. Current `main` protection requires the five checks
+with zero required human GitHub reviews until P11; independent technical QA
+remains required by policy. No self-approval, protection bypass or merge was
 attempted. Git publication is not deployment.
 
 ## Limitations and non-claims
@@ -174,7 +178,7 @@ acceptance is claimed.
 - **Frontend:** `/settings/otp` and first-run setup expose the delivery-mode
   selector, editable variable (default `verification-code`), and conditional
   pattern (`pattern_id`,`format`) or custom-text (`template`, default
-  `?? ???? ???: {code}`) fields. Controlled state keeps saved/edited values when
+  `کد ورود شما: {code}`) fields. Controlled state keeps saved/edited values when
   switching modes; the PUT response is schema-parsed, applied to component state
   and the query cache; token/password inputs clear after save; 320px has no
   overflow. OpenAPI `1.3.0`, page map, SMS contract and A-12..A-14 operation
@@ -186,7 +190,7 @@ acceptance is claimed.
   had 4 failures: inactive explicit null persisted; omitted mode stored prior
   text; direct `save()` accepted invalid template/bounds; invalid loop hit the
   settings rate limiter. Component RED (`tools/p2_components.mjs:1553`) observed
-  stale `'?? ???? ???: {code}'` instead of saved `'?? ????? ???: {code}'` after
+  stale `'کد ورود شما: {code}'` instead of saved `'کد تایید شما: {code}'` after
   text->pattern->text. Final GREEN: `bash infra/panel.sh test test` ->
   `OK (93 tests, 3365 assertions)`; `node tools/p2_components.mjs` PASS
   (text->pattern->text and 320px screenshots); `node tools/p2_shared_tests.mjs`
@@ -208,7 +212,7 @@ acceptance is claimed.
 - **Native gate:** `tools/zn_quality.py` now passes the tracked relative POSIX
   shell path to `bash -n` (Windows local portability); paired test
   `test_shell_check_path_is_posix_for_bash` added in `tools/tests/test_engineering.py`.
-  Local tooling tests `12 tests OK`; contracts PASS (56 operations); safety scan
+  Local tooling tests `12 tests OK`; contracts PASS (57 operations); safety scan
   PASS (576 files, 0 findings); `git diff --check` PASS.
 - **Limits/non-claims:** all automated provider interactions use `Http::fake()`
   and synthetic fixtures; no token printed or committed. This round did not send
@@ -219,6 +223,15 @@ acceptance is claimed.
 
 ## Follow-up after integrating 7a59293 (2026-12-26)
 
-On integration base 02fccdf the new tests first failed on the missing named template, per-issuance challenge and identity-field checks. The browser timed out waiting for the absent preview. The fixed implementation passed local isolated PHPUnit (95 tests, 3391 assertions), TypeScript and the P2/P3 component browser suite including 320px. Identity and OTP issuance now serialize on transaction-scoped PostgreSQL advisory keys. Each issue rotates the challenge UUID. Resend checks the previous generation inside the transaction. Tests cover invalid placeholders, legacy compatibility, disabling dispatch, rejection of recipient overrides and a throttled non-login probe using fake HTTP. QA independently reviewed the corrected implementation. Final acceptance awaits matching CI. Provider delivery remains owner-only.
+On integration base 02fccdf the new tests first failed on the missing named template, per-issuance challenge and identity-field checks. The browser timed out waiting for the absent preview. An initial fix passed local isolated PHPUnit (95 tests, 3391 assertions), TypeScript and the P2/P3 component browser suite including 320px. Identity and OTP issuance now serialize on transaction-scoped PostgreSQL advisory keys. Each issue rotates the challenge UUID. Resend checks the previous generation inside the transaction. Tests cover invalid placeholders, legacy compatibility, disabling dispatch, rejection of recipient overrides and a throttled non-login probe using fake HTTP. Provider delivery remains owner-only; later CI, tie-fix and QA follow-up evidence is recorded below.
 
 The routing tests initially failed for misplaced external rows, invalid counts, role, missing receipt and absent context phase. The corrected router and validator passed all three scope tests. The synthetic dashboard test now labels its temporary receipt explicitly. Local shift, lease, safety, dashboard refresh, synthetic PostgreSQL and Redis restore and controlled rollback were exercised with verify_p0_05.py, verify_p0_06_07.py, verify_p0_08_09_10.py and verify_p0_14_16.py. No external acceptance follows.
+
+## Final candidate verification and owner HOLD (2026-12-26)
+
+- **Tie-flake fix (`4b055ed`):** GitHub `backend-gate` on `821d2e7` failed at `OtpDeliverySettingsTest` because fake-HTTP in-flight capture selected `otp_dispatches` by `started_at` when multiple dispatches shared a second. Local frozen-time RED (`.zeenet/local/phpunit-tie-red.log`): `Tests: 95, Assertions: 3387, Failures: 1` (expected `UNKNOWN`, actual `ACCEPTED`). The fix tracks seen dispatch ids and captures the unseen current row; GREEN (`.zeenet/local/phpunit-tie-green.log`): `OK (95 tests, 3404 assertions)`. Exact-head GitHub required checks on `4b055ed` PASS: `static-gate`, `backend-gate`, `frontend-gate`, `lease-guard`, `trusted-lease-evaluator`; `release-artifact` and `deploy` skipped for a PR.
+- **Independent QA of `4b055ed` (session `ses_d4dbdc64affeUnRb22PvNbwSvn`):** read-only verdict **FAIL** on two blockers: inaccurate/outdated claims in this review document, and `/register/resend` provider-failure mismatch where the challenge row rotated while the session retained the old id (later verify 401/resend 429). Non-blocking notes: unknown query parameters tolerated by `GET /admin/identity/reviews`; corrupt encrypted settings in `QmSms::settings()` may surface a 500; CSV/TXT literal import behavior matches the matrix.
+- **Resend fix (`ed4e7de`):** `AccountLifecycleController::resendRegistration` now stores the rotated challenge id in the session before `deliver()`, so a provider `503` keeps resend recoverable after cooldown. Regression test `test_failed_provider_resend_keeps_rotated_challenge_bound_to_session` uses `Http::fake()` only. RED (`.zeenet/local/phpunit-resend-red.log`): expected 202 received 429 at `OtpDeliverySettingsTest.php:437`; `Tests: 96, Assertions: 3419, Failures: 1`. GREEN (`.zeenet/local/phpunit-resend-green.log`): `OK (96 tests, 3424 assertions)`.
+- **Local gates on the final tree:** `python -B tools/check_contracts.py` PASS (57 OpenAPI operations); `python -B tools/zn_ops.py scan --all` PASS (`files=574 findings=0`); `python -B -m unittest discover -s tools/tests -p 'test_*.py' -v` PASS (27 tests); `python -B tools/zn_quality.py --base 7a59293f64560919579ffbcfb07c5e0baf991282` PASS; `git diff --check` clean.
+- **Independent QA re-review of `ed4e7de` and corrected docs (same read-only session):** verdict **PASS** — both blockers resolved; regression test is meaningful and document claims corrected. Reviewer did not run tests or inspect GitHub checks; these remain the implementer's recorded local evidence to be verified by required CI on the final committed head. Residual non-blocking notes: unknown query parameters tolerated by `GET /admin/identity/reviews`; corrupt encrypted settings in `QmSms::settings()` may surface a 500.
+- **HOLD / owner action:** required GitHub checks must be observed on the final PR #3 head after push. Merge and P3 acceptance remain **HOLD** under the owner's direction pending (1) the owner entering real QmSms settings in the product UI at `/settings/otp` and performing the saved-settings real probe to the owner's mobile, and (2) a separate owner decision after approvals/evidence. All P3 rows remain `pending` in `plan-status.json`. No real SMS, live `localhost:8282`/dev-stack mutation, VPS/staging, second-member/device, D6, D7/GF-05, PERF-05, Horizon or P4 claim.
