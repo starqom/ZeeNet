@@ -12,6 +12,8 @@ Candidate commits:
   soft-deleted contacts until restored.
 - `34c55a9ef9741f1e9eea4abb36a9d4065e655c01` — atomic identity approval and
   free-plan gift issuance.
+- `75afed89c4357e3a2349899340fe8b7db90109cd` ? owner-authorized OTP delivery
+  modes/variable/settings extension and QA blocker fixes.
 
 This is local synthetic verification evidence only. All P3 rows P3-01..P3-09
 remain `pending` in [`plan-status.json`](plan-status.json); nothing here accepts
@@ -142,3 +144,75 @@ and server-side protection enablement, second-member/device evidence, D6
 commercial/provider contracts, D7/GF-05, real owner login/SMS/provider calls,
 PERF-05 VPS/capacity/cost evidence, Horizon/`ext-pcntl`, fresh-volume migration
 and P4. No live `localhost:8282` state was changed by this candidate.
+
+
+## 2026-12-26 owner-authorized OTP delivery extension
+
+The owner directed (2026-12-26): enable real OTP delivery with owner
+authorization; support both pattern and custom-text login-code sending; keep the
+login-code variable editable with default `verification-code`; expose wording
+and delivery settings. This is candidate evidence on PR #3 only: `plan-status.json`
+is unchanged, all P3 rows remain `pending`, and no merge, deployment, P4 or
+acceptance is claimed.
+
+- **Backend (`75afed89c4357e3a2349899340fe8b7db90109cd`):** `QmSms` normalizes
+  legacy/encrypted rows (default `mode=pattern`, editable `variable` default
+  `verification-code`, integer `pattern_id` 1..2147483647, `format=string|object`,
+  non-empty control-free template). Pattern dispatch posts to `sms/pattern-send`
+  with `type:0` and the configured variable in JSON-string or JSON-object format;
+  custom text posts to `sms/send` with `type:0` after literal `{code}` replacement.
+  Blank/omitted token preserves the encrypted token. `save()` re-validates
+  template/control characters/bounds/placeholder, applies only active-mode fields,
+  retains prior inactive values (never stores inactive nulls), persists a
+  normalized whitelist, and normalizes `settings()` defensively. Dispatch rows
+  are inserted as `UNKNOWN` before the provider POST and become `ACCEPTED` only
+  on HTTP success, provider status 200 and positive numeric `messageid`.
+  `OtpSettingsController` conditionally validates active-mode fields, defaults an
+  omitted `mode` to `pattern` consistently for validation and storage, strips
+  inactive keys, keeps owner/password/credit/rate-limit gates, and setup
+  defaults/redaction include `mode`/`template` only.
+- **Frontend:** `/settings/otp` and first-run setup expose the delivery-mode
+  selector, editable variable (default `verification-code`), and conditional
+  pattern (`pattern_id`,`format`) or custom-text (`template`, default
+  `?? ???? ???: {code}`) fields. Controlled state keeps saved/edited values when
+  switching modes; the PUT response is schema-parsed, applied to component state
+  and the query cache; token/password inputs clear after save; 320px has no
+  overflow. OpenAPI `1.3.0`, page map, SMS contract and A-12..A-14 operation
+  matrix were updated.
+- **TDD RED->GREEN:** backend `OtpDeliverySettingsTest` and `OwnerSetupTest`
+  cover pattern/custom-text sends, legacy rows, credential/provider/credit
+  failures, inactive-null retention, omitted-mode persistence, direct service
+  validation and no token leakage. RED run (`.zeenet/local/phpunit-otp-red.log`)
+  had 4 failures: inactive explicit null persisted; omitted mode stored prior
+  text; direct `save()` accepted invalid template/bounds; invalid loop hit the
+  settings rate limiter. Component RED (`tools/p2_components.mjs:1553`) observed
+  stale `'?? ???? ???: {code}'` instead of saved `'?? ????? ???: {code}'` after
+  text->pattern->text. Final GREEN: `bash infra/panel.sh test test` ->
+  `OK (93 tests, 3365 assertions)`; `node tools/p2_components.mjs` PASS
+  (text->pattern->text and 320px screenshots); `node tools/p2_shared_tests.mjs`
+  PASS; `tsc -b`, ESLint, web build and harness build PASS.
+- **Browser smoke:** refreshed isolated test stack (image
+  `zeenet/panel-test:1.0.0-1215c2a27949-modified-a746fae0`, health healthy,
+  `data_services_touched=no`) and `node tools/panel_smoke.mjs` PASS, including
+  owner-only OTP settings, token privacy, no-store, responsive and unauthorized
+  checks.
+- **Independent QA re-review:** session `ses_d4e520131ffeduSXtSLokDXJVD`
+  (read-only, no Docker/live). Initial verdict **FAIL** on three blockers: stale
+  saved settings after mode switching; omitted-mode validation/storage mismatch;
+  nullable inactive fields persisted. Fix re-review verdict **PASS** with no
+  blocking findings. Residual non-blocking notes: OpenAPI numeric-string
+  `pattern_id` pattern admits some 10-digit values above the backend bound; the
+  schema does not express nullable inactive fields being ignored; a manually
+  corrupted text template without `{code}` safely fails dispatch as `UNKNOWN`
+  and is unreachable through save/setup.
+- **Native gate:** `tools/zn_quality.py` now passes the tracked relative POSIX
+  shell path to `bash -n` (Windows local portability); paired test
+  `test_shell_check_path_is_posix_for_bash` added in `tools/tests/test_engineering.py`.
+  Local tooling tests `12 tests OK`; contracts PASS (56 operations); safety scan
+  PASS (576 files, 0 findings); `git diff --check` PASS.
+- **Limits/non-claims:** all automated provider interactions use `Http::fake()`
+  and synthetic fixtures; no token printed or committed. This round did not send
+  a real SMS, verify real delivery, or mutate live `localhost:8282`/dev stacks.
+  Owner must configure and verify real provider settings in the product UI. No
+  P3 acceptance, merge, VPS/staging, second-member/device, D6, D7/GF-05, PERF-05,
+  Horizon/`ext-pcntl`, fresh-volume migration or P4 claim.
