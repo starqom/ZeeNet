@@ -3,8 +3,8 @@
   "base_sha": "7a59293f64560919579ffbcfb07c5e0baf991282",
   "branch": "main",
   "device_id": "dev-e22fbd3c-c2dc-474f-8877-119087992548",
-  "expires_at": "2026-12-26T12:24:59.906625Z",
-  "heartbeat_at": "2026-12-26T12:09:59.906625Z",
+  "expires_at": "2026-12-26T12:51:10.669854Z",
+  "heartbeat_at": "2026-12-26T12:21:10.669854Z",
   "lease_id": "19104da1-4038-4ebe-8687-d2d512a1e0f2",
   "owner": "starqom",
   "recovery": {
@@ -18,5 +18,5 @@
   "schema": "zeenet-lease-v1",
   "session_id": "65774541-df58-4c88-a9ed-18f6903a6112",
   "state": "active",
-  "ttl_seconds": 900
+  "ttl_seconds": 1800
 }
