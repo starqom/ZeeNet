@@ -93,7 +93,7 @@ The canonical detail is in [data and integration](data-and-integration.md). At t
 - Public ingress terminates TLS and exposes only required HTTP(S) routes. Nginx serves built static assets and forwards application requests to PHP-FPM.
 - PostgreSQL, Redis, workers, scheduler, and SMS worker/processors reside on private Docker networks with no public ports. Outbound provider calls use approved HTTPS destinations with allowlists/SSRF protection.
 - Secrets and credentials are injected at runtime from outside Git; images contain no secrets or dev dependencies. Code runs as non-root where practical; resource limits and health/readiness checks are defined per service.
-- Trust boundaries and privacy controls are detailed in [security and privacy architecture](security-and-privacy.md) and [security and access requirements](../01-requirements/security-and-access-requirements.md).
+- Trust boundaries and privacy controls are detailed in [security and privacy architecture](data-and-integration.md#consolidated-security-and-privacy) and [security and access requirements](../01-requirements/business-requirements.md#consolidated-security-and-access-requirements).
 
 ## Environments and deployment flow
 
