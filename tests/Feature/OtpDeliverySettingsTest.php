@@ -111,6 +111,44 @@ final class OtpDeliverySettingsTest extends TestCase
         $this->adoptSession($verified);
     }
 
+    public function test_custom_variable_and_owner_only_probe_without_auth_challenge(): void
+    {
+        $admin = $this->createAdminRecord();
+        $sms = app(QmSms::class);
+        $sms->save($admin['principal'], [
+            'from' => '1234', 'token' => $this->token, 'mode' => 'text',
+            'template' => 'Login {my-code}', 'variable' => 'my-code',
+        ]);
+        $this->loginAdmin($admin);
+        $this->assertMatchesRegularExpression('/^Login [0-9]{6}$/', $this->sendRequests('sms/send')[0]['body']['message']);
+        $this->postJson('/api/v1/settings/otp/test', [
+            'password' => $admin['password'], 'recipient' => 'forbidden',
+        ])->assertStatus(422);
+        $this->postJson('/api/v1/settings/otp/test', ['password' => $admin['password']])->assertStatus(202);
+        $this->postJson('/api/v1/settings/otp/test', ['password' => $admin['password']])->assertStatus(429);
+        $this->assertCount(2, $this->sendRequests('sms/send'));
+        $this->assertSame([self::recipient($admin['mobile'])], $this->sendRequests('sms/send')[1]['body']['recipients']);
+        $input = ['password' => $admin['password'], 'mode' => 'text', 'from' => '1234', 'variable' => 'my-code'];
+        $this->putJson('/api/v1/settings/otp', $input + ['template' => '{code} {other}'])->assertStatus(422);
+        $this->putJson('/api/v1/settings/otp', $input + ['template' => '{my-code}', 'enabled' => false])
+            ->assertOk()->assertJsonPath('enabled', false);
+        $this->assertFalse($sms->send($admin['principal'], (string) Str::uuid(), $admin['mobile'], '123456'));
+        $this->assertCount(2, $this->sendRequests('sms/send'));
+    }
+
+    public function test_reissue_rotates_delivery_id_and_rejects_stale_session(): void
+    {
+        $admin = $this->createAdminRecord();
+        $otp = app(\App\Modules\Accounts\OtpChallenges::class);
+        $one = $otp->issue('register', $admin['mobile'], 'payload');
+        $this->travel(61)->seconds();
+        $two = $otp->issue('register', $admin['mobile'], expectedId: $one['id']);
+        $this->assertNotSame($one['id'], $two['id']);
+        $this->travel(61)->seconds();
+        $this->assertNull($otp->issue('register', $admin['mobile'], expectedId: $one['id']));
+        $this->assertNull($otp->consume($one['id'], 'register', $two['code']));
+    }
+
     public function test_pattern_mode_uses_legacy_default_then_editable_variable_and_format(): void
     {
         $admin = $this->createAdminRecord();

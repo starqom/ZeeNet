@@ -3,8 +3,8 @@
   "source_schema": "zeenet-plan-v5",
   "source_plan_sha256": "658bef83843654ef2a9e6d3c32eca537ff51cf03c1a25ec398490014bc80fefe",
   "generation": "laravel-docker-vps-01",
-  "snapshot_date": "2026-12-23",
-  "active_phase": "P2",
+  "snapshot_date": "2026-12-26",
+  "active_phase": "P3",
   "total": 118,
   "pending": 91,
   "working": 0,
@@ -18,8 +18,8 @@
     "decision_basis": "owner confirmation recorded in docs/00-governance/repository-visibility.md"
   },
   "phase_counts": {
-    "P0": 18,
-    "P1": 14,
+    "P0": 16,
+    "P1": 13,
     "P2": 10,
     "P3": 9,
     "P4": 7,
@@ -29,7 +29,7 @@
     "P8": 6,
     "P9": 6,
     "P10": 9,
-    "P11": 7
+    "P11": 10
   },
   "amendment_rows": [
     "P0-05",
@@ -53,20 +53,21 @@
     "G-18 tracked owner-approved P0-LDG-01 and is closed by the recorded independent PASS at the reviewed revision. No plan row status was changed by the gate or P1 entry; counts at that point remained 118 total / 7 accepted / 111 pending (current counts are top-level in this file).",
     "P1-01 and P1-05 through P1-13 have local receipts. Formal GF-05 and P1-02 through P1-04 remain open. Staging is deferred.",
     "2026-12-22 documentation/verification snapshot on published base 6bc37111e27e0e379e0aa4a56981ccfd7bc0d56b plus uncommitted panel changes: counts unchanged (21 accepted / 97 pending); P0-05..P0-09/P0-12..P0-18, P1-02..P1-04/P1-14, P2-05..P2-10 and all P3 rows remain pending with their evidence_required and gaps-register blockers (D6/D7/GF-05/VPS/second-device/owner direction); no row was accepted by documentation work. Each pending row keeps its required remaining test in evidence_required and its blocker in the gaps register.",
-    "2026-12-23 P2-05..P2-10 acceptance on base a4828a9dadcf52723a70e91f5bdb727cef468198 plus the accepted candidate tree: 6 rows accepted for the tested local path after independent zn-reviewer/zn-qa/zn-police PASS, targeted/isolated tests, and pre-acceptance official gates (backend 59 tests/2024 assertions, browser, contracts 17 operations, frontend, lint, template digest c3f04e78, police 499 files/0 findings, diff); top-level now 27 accepted/91 pending/22.9% and P2 10/10. Real owner login/SMS, live mutation, VPS/staging/capacity/PERF-05, fresh-volume migration, Horizon/ext-pcntl and P3/P4 remain unclaimed/prohibited; final frozen-tree revalidation gates run before official watcher publication."
+    "2026-12-23 P2-05..P2-10 acceptance on base a4828a9dadcf52723a70e91f5bdb727cef468198 plus the accepted candidate tree: 6 rows accepted for the tested local path after independent zn-reviewer/zn-qa/zn-police PASS, targeted/isolated tests, and pre-acceptance official gates (backend 59 tests/2024 assertions, browser, contracts 17 operations, frontend, lint, template digest c3f04e78, police 499 files/0 findings, diff); top-level now 27 accepted/91 pending/22.9% and P2 10/10. Real owner login/SMS, live mutation, VPS/staging/capacity/PERF-05, fresh-volume migration, Horizon/ext-pcntl and P3/P4 remain unclaimed/prohibited; final frozen-tree revalidation gates run before official watcher publication.",
+    "2026-12-26 ZN-R1 owner amendment: P0-12, P0-18 and P1-14 transferred to P11. Mixed external obligations retained in P11-01. Six-role routing. No acceptance by transfer."
   ],
   "phases": [
     {
       "id": "P0",
-      "title": "New infrastructure, Docker, collaboration, and VPS publication",
-      "objective": "Reproducible Docker environment and real deployment of the versioned health page on a test VPS; successful handoff across two devices.",
-      "row_count": 18,
+      "title": "Local infrastructure and release controls",
+      "objective": "Reproducible local services, recovery and guarded publication.",
+      "row_count": 16,
       "accepted": 7,
-      "pending": 11,
+      "pending": 9,
       "rows": [
         {
           "id": "P0-01",
-          "role": "zn-analyst",
+          "role": "zn-product",
           "task": "Archive the previous version and extract owner requirements; identify business rules and contracts without copying the previous architecture.",
           "status": "accepted",
           "evidence_required": "Baseline SHA and recoverable archive reference; requirements list and per-document mapping; no deletion of private data.",
@@ -97,7 +98,7 @@
         },
         {
           "id": "P0-02",
-          "role": "zn-conductor",
+          "role": "zn-platform",
           "task": "Finalize the Laravel/Docker/VPS architecture ADR; define the new plan generation and zero progress baseline.",
           "status": "accepted",
           "evidence_required": "Plan version, owner decision, P0/P1 scope, D6, D7, and UI-BASE-01 recorded and separated from legacy receipts.",
@@ -129,7 +130,7 @@
         },
         {
           "id": "P0-03",
-          "role": "zn-devops",
+          "role": "zn-platform",
           "task": "Check Docker Desktop/WSL2, Compose, Git/GitHub CLI, Node/pnpm, containerized PHP/Composer, and Python tooling; OpenCode model/roles.",
           "status": "accepted",
           "evidence_required": "Exact versions, resource/access report; actual run of one container and approved model/roles.",
@@ -170,7 +171,7 @@
         },
         {
           "id": "P0-04",
-          "role": "zn-devops",
+          "role": "zn-platform",
           "task": "Build minimal Docker Compose and private network; define dev/test/staging profiles, pinned versions and digests, health checks, and persistent volumes.",
           "status": "accepted",
           "evidence_required": "Compose config and real smoke test of Nginx, test PHP, PostgreSQL, and Redis; no product code or public database port.",
@@ -205,25 +206,25 @@
         },
         {
           "id": "P0-05",
-          "role": "zn-governance",
-          "task": "Define repository access policy for the public repository under ADR-0003: MFA/personal keys, `main` as reference, writer lease, and view-only access for other members during an active shift.",
+          "role": "zn-platform",
+          "task": "Protect public main, single-owner shift, lease and access policy.",
           "status": "pending",
-          "evidence_required": "Owner/repo access policy covering public-safe publication, mandatory access and history checks, viewer test for the second member, lease expiry, and unauthorized-push rejection.",
+          "evidence_required": "Read back strict required PR checks and administrator protection. Verify lease ownership, expiry and conflicts.",
           "receipt": null,
           "compliance_note": "Applied in refined snapshot (C-02): replaces private-now wording with public-safe publication under ADR-0003. Access tests remain pending."
         },
         {
           "id": "P0-06",
-          "role": "zn-devops",
-          "task": "Team bootstrap and shift start from latest main; verify clean/fast-forward state and run Docker with synchronized versions.",
+          "role": "zn-platform",
+          "task": "Bootstrap a local shift from current main with version checks.",
           "status": "pending",
-          "evidence_required": "Second member clones/starts on an independent device and makes a round-trip change; no data overwrite or lock bypass.",
+          "evidence_required": "Prove clean start, safe fast-forward and refusal of conflicting local state.",
           "receipt": null,
           "compliance_note": null
         },
         {
           "id": "P0-07",
-          "role": "zn-devops",
+          "role": "zn-platform",
           "task": "Test network loss, conflict, stale version, local change, crash, stop, and shift recovery.",
           "status": "pending",
           "evidence_required": "Positive and negative test reports without force-push, automatic deletion, or auto-stash.",
@@ -232,19 +233,19 @@
         },
         {
           "id": "P0-08",
-          "role": "zn-devops",
-          "task": "File-change watcher with debounce and deterministic gate; record and push valid changes to main automatically.",
+          "role": "zn-platform",
+          "task": "Watch local changes with debounce and deterministic gates. Publish via guarded PR only.",
           "status": "pending",
-          "evidence_required": "Diff/hash receipt, targeted tests, and healthy push; test failure or change during build blocks publication.",
+          "evidence_required": "Fixture receipts for changes, failed checks and stale snapshots. Verify remote PR quality gates.",
           "receipt": null,
           "compliance_note": null
         },
         {
           "id": "P0-09",
-          "role": "zn-governance",
-          "task": "Secrets, env files, customer data, artifacts, and logs safety; restrict GitHub/CI/VPS access.",
+          "role": "zn-platform",
+          "task": "Protect secrets, private data and artifacts in Git and CI.",
           "status": "pending",
-          "evidence_required": "Negative tests with mock secrets and private data; unsafe build rejected; isolated environments and least privilege enforced.",
+          "evidence_required": "Synthetic negative scans, CI permission review and isolated test configuration.",
           "receipt": null,
           "compliance_note": null
         },
@@ -281,7 +282,7 @@
         },
         {
           "id": "P0-11",
-          "role": "zn-devops",
+          "role": "zn-platform",
           "task": "Pipeline building immutable images from a fixed revision and locks; separate code sync from release stage.",
           "status": "accepted",
           "evidence_required": "Build, lint, scan, lock, and manifest tests; no development tools or incomplete builds sent to runtime.",
@@ -316,26 +317,17 @@
           "compliance_note": null
         },
         {
-          "id": "P0-12",
-          "role": "zn-devops",
-          "task": "Prepare test VPS: supported Linux, Docker/Compose, restricted SSH, firewall, valid TLS, disk, and system time.",
-          "status": "pending",
-          "evidence_required": "VPS profile outside Git; authorized real connection and valid HTTPS/SSH; measured resources. Missing VPS = blocked.",
-          "receipt": null,
-          "compliance_note": null
-        },
-        {
           "id": "P0-13",
-          "role": "zn-devops",
-          "task": "Push approved image to registry and deploy staging automatically with the commit ID; allowed fallback path if CI/registry is limited.",
+          "role": "zn-platform",
+          "task": "Build a pinned local release artifact with manifest.",
           "status": "pending",
-          "evidence_required": "Digest-matched final bundle; deployment only after receipt; brief real log; no developer volumes on server.",
+          "evidence_required": "Verify release digest, source revision and manifest integrity locally.",
           "receipt": null,
           "compliance_note": null
         },
         {
           "id": "P0-14",
-          "role": "zn-devops",
+          "role": "zn-platform",
           "task": "Manage versions, health checks, volumes, snapshots/backups, compatible migrations, release lock, and restart.",
           "status": "pending",
           "evidence_required": "Real restore and failed-install/backup tests; DB/Redis data preserved after restart; no automatic DB downgrade.",
@@ -344,16 +336,16 @@
         },
         {
           "id": "P0-15",
-          "role": "zn-frontend-qa",
-          "task": "Deploy the P0 page and versioned health endpoint; make one small approved change and observe it externally.",
+          "role": "zn-qa",
+          "task": "Verify versioned local deployment and measure response time.",
           "status": "pending",
-          "evidence_required": "Valid TLS, HTTP 200, exact SHA, real recorded time (target <= 3 minutes for a pre-built change; record real build time too).",
+          "evidence_required": "Local HTTP 200, exact released SHA, timing and health evidence.",
           "receipt": null,
           "compliance_note": null
         },
         {
           "id": "P0-16",
-          "role": "zn-devops",
+          "role": "zn-platform",
           "task": "Controlled release failure and rollback to the previous image; prevent running a stale release.",
           "status": "pending",
           "evidence_required": "Previous version with exact health and intact data; real evidence recorded and rollback without a healthy version rejected.",
@@ -394,15 +386,6 @@
             }
           },
           "compliance_note": null
-        },
-        {
-          "id": "P0-18",
-          "role": "zn-conductor",
-          "task": "Real handoff test on two devices, synthetic data continuity via migration/seed, shared staging; end shift and phase gate.",
-          "status": "pending",
-          "evidence_required": "Second-member start/end log, identical state/commit, lease released; P0 only after all evidence and independent approval.",
-          "receipt": null,
-          "compliance_note": null
         }
       ]
     },
@@ -410,9 +393,9 @@
       "id": "P1",
       "title": "Laravel, Graphify, and the main Persian dashboard",
       "objective": "Real Laravel API with PostgreSQL and Redis, the shadcn-admin dashboard exactly based on upstream, and staging deployment.",
-      "row_count": 14,
+      "row_count": 13,
       "accepted": 10,
-      "pending": 4,
+      "pending": 3,
       "rows": [
         {
           "id": "P1-01",
@@ -449,16 +432,16 @@
         },
         {
           "id": "P1-02",
-          "role": "zn-analyst",
-          "task": "Evaluate GF-01 for Graphify version, license, hash, isolated install, and real execution; document D7 status.",
+          "role": "zn-product",
+          "task": "Evaluate local GF-01 with isolated Graphify installation.",
           "status": "pending",
-          "evidence_required": "Real tool output and version provenance and GF-01 through GF-05 approval per mandatory owner decision. Missing decision is not an exemption.",
+          "evidence_required": "Record version, license, checksum, actual graph execution and independent review.",
           "receipt": null,
           "compliance_note": null
         },
         {
           "id": "P1-03",
-          "role": "zn-analyst",
+          "role": "zn-product",
           "task": "Run GF-02 through GF-04 for change-impact analysis, sensitive-data stripping, graph refresh, and stale-graph rejection.",
           "status": "pending",
           "evidence_required": "Query example, data/interface/access impact, input IDs, and graph-validity tests. A static file graph is insufficient.",
@@ -467,10 +450,10 @@
         },
         {
           "id": "P1-04",
-          "role": "zn-analyst",
-          "task": "Evaluate GF-05 and independent handoff with six H01-H06 exercises and review of 17 design skills.",
+          "role": "zn-product",
+          "task": "Evaluate the local GF-05 comparison on fixed tasks.",
           "status": "pending",
-          "evidence_required": "With-graph vs without-graph comparison on fixed model/work; answer correctness and indexing/query cost recorded separately.",
+          "evidence_required": "Record answer correctness and separate indexing and query cost. Independent team handoff belongs to P11.",
           "receipt": null,
           "compliance_note": null
         },
@@ -540,7 +523,7 @@
         },
         {
           "id": "P1-07",
-          "role": "zn-governance",
+          "role": "zn-platform",
           "task": "Review install scripts and lock before install; replace banned direct/transitive versions and scan.",
           "status": "accepted",
           "evidence_required": "No vite 7.1.11, vite 7.3.7, axios 1.12.2, or other blocked items in the final lock. Sample Clerk/external service disabled.",
@@ -633,7 +616,7 @@
         },
         {
           "id": "P1-10",
-          "role": "zn-frontend-qa",
+          "role": "zn-qa",
           "task": "Match the path from index.html to React, router, layout, and active app using imports and browser DOM.",
           "status": "accepted",
           "evidence_required": "Provenance of seven components layout, header, sidebar, dashboard, table, theme, ui recorded. Table may be verified on local reference.",
@@ -664,7 +647,7 @@
         },
         {
           "id": "P1-11",
-          "role": "zn-frontend-qa",
+          "role": "zn-qa",
           "task": "Capture original reference, Persian, and connected result at desktop 1440x900 and mobile 390x844 with pixel ratio 1.",
           "status": "accepted",
           "evidence_required": "Six independent real PNGs stay in .zeenet/local/ui/. Differences documented; raw images not in Git or bundle.",
@@ -695,7 +678,7 @@
         },
         {
           "id": "P1-12",
-          "role": "zn-frontend-qa",
+          "role": "zn-qa",
           "task": "Run Laravel/PostgreSQL/Redis, PHP and TypeScript lint, build, and browser tests at 1440 and widths 320, 360, 375, 390, 400.",
           "status": "accepted",
           "evidence_required": "Positive/negative API, DB, and ACL tests; interaction/UI snapshots in RTL; fixed-SHA build; baseline resource report.",
@@ -722,7 +705,7 @@
         },
         {
           "id": "P1-13",
-          "role": "zn-governance",
+          "role": "zn-platform",
           "task": "After build, run diff and draft, complete review file and evidence report with independent two-reviewer vote.",
           "status": "accepted",
           "evidence_required": "review.json and successful verify and verify --local for the same content. Any new change requires re-review.",
@@ -750,15 +733,6 @@
             }
           },
           "compliance_note": null
-        },
-        {
-          "id": "P1-14",
-          "role": "zn-conductor",
-          "task": "Publish only the final approved build to staging VPS and match panel/API versions.",
-          "status": "pending",
-          "evidence_required": "Valid HTTPS, panel/API SHA and manifest, external health checks; local vs staging differences recorded without fake ticks.",
-          "receipt": null,
-          "compliance_note": null
         }
       ]
     },
@@ -772,7 +746,7 @@
       "rows": [
         {
           "id": "P2-01",
-          "role": "zn-analyst",
+          "role": "zn-product",
           "task": "For each page record route, role, reference component, states, data, and API dependencies.",
           "status": "accepted",
           "evidence_required": "Customer and admin menu matrix with reference page and blocked operation list.",
@@ -1091,7 +1065,7 @@
         },
         {
           "id": "P2-10",
-          "role": "zn-frontend-qa",
+          "role": "zn-qa",
           "task": "Test the details modal and independent eye button in the last logical column on the left. Preserve the three-column recipient table exception.",
           "status": "accepted",
           "evidence_required": "Touch, focus, Escape, legibility, error, access, offline, empty, and loading tests for base components.",
@@ -1139,21 +1113,21 @@
       "rows": [
         {
           "id": "P3-01",
-          "role": "zn-analyst",
+          "role": "zn-product",
           "task": "For each permitted operation in this domain define request, response, errors, row/field access, data effect, and negative test.",
           "status": "pending",
           "evidence_required": "Approved and blocked operation matrix with IDs and test permission evidence. The list of 159 legacy items alone is not execution permission.",
           "receipt": null,
-          "compliance_note": null
+          "compliance_note": "2026-12-26: local implementation in PR #3. Pending final integrated checks and independent review. See docs/07-plan/p3-local-candidate-review.md."
         },
         {
           "id": "P3-02",
           "role": "zn-backend",
-          "task": "Build account creation, mobile verification with simulated OTP, login, logout, and recovery.",
+          "task": "Account creation, mobile verification, login, logout and recovery with configured QmSms.",
           "status": "pending",
-          "evidence_required": "Tests for expired code, reuse, attempt limit, logout, and session invalidation. No real SMS is sent.",
+          "evidence_required": "Verify OTP expiry, single use, three failures, resend, session invalidation and both modes using synthetic transport. Owner alone verifies actual receipt in the panel.",
           "receipt": null,
-          "compliance_note": null
+          "compliance_note": "2026-12-26: local implementation in PR #3. Pending final integrated checks and independent review. See docs/07-plan/p3-local-candidate-review.md."
         },
         {
           "id": "P3-03",
@@ -1162,7 +1136,7 @@
           "status": "pending",
           "evidence_required": "An account with verified mobile but incomplete identity cannot access operations requiring full verification.",
           "receipt": null,
-          "compliance_note": null
+          "compliance_note": "2026-12-26: local implementation in PR #3. Pending final integrated checks and independent review. See docs/07-plan/p3-local-candidate-review.md."
         },
         {
           "id": "P3-04",
@@ -1171,16 +1145,16 @@
           "status": "pending",
           "evidence_required": "Tests for two customer/admin accounts, two role/permission sets, permission change during a live session, direct-ID access denial across accounts, and denial of removed legacy organization/subuser paths.",
           "receipt": null,
-          "compliance_note": "Applied in refined snapshot (C-03): organization/subuser model replaced by customer + admin with independent admin permissions. Use account scope per ADR-0004. Verify line and inbox permissions separately (G-08)."
+          "compliance_note": "2026-12-26: local implementation in PR #3. Pending final integrated checks and independent review. See docs/07-plan/p3-local-candidate-review.md."
         },
         {
           "id": "P3-05",
-          "role": "zn-governance",
+          "role": "zn-platform",
           "task": "Provide a permission-gated customer-panel button for administrators with time-bounded support access and full actor/target/action auditing.",
           "status": "pending",
           "evidence_required": "Tests prove customer-panel access never replaces the actual actor, admin actions record the real actor, private data cannot be accessed by bypassing user restrictions, and any authorized support access is audited and time-bounded.",
           "receipt": null,
-          "compliance_note": "Applied in refined snapshot (C-03): Act-As layer removed. Owner authorized scoped administrative entry on 2026-12-20 under ADR-0004."
+          "compliance_note": "2026-12-26: local implementation in PR #3. Pending final integrated checks and independent review. See docs/07-plan/p3-local-candidate-review.md."
         },
         {
           "id": "P3-06",
@@ -1189,7 +1163,7 @@
           "status": "pending",
           "evidence_required": "Permitted create/edit/soft delete/restore, phone search preserving leading zeros, shared-profile behavior across notebooks, no row/column leakage in browser, and tests for cross-notebook duplicate handling (G-09).",
           "receipt": null,
-          "compliance_note": "Applied in refined snapshot (C-05): groups removed; shared profile across notebooks. Use shared core fields and notebook-specific custom values per ADR-0004 (G-09)."
+          "compliance_note": "2026-12-26: local implementation in PR #3. Pending final integrated checks and independent review. See docs/07-plan/p3-local-candidate-review.md."
         },
         {
           "id": "P3-07",
@@ -1198,25 +1172,25 @@
           "status": "pending",
           "evidence_required": "Row acceptance/rejection report, keep first row on duplicate removal, and no formula execution from files.",
           "receipt": null,
-          "compliance_note": null
+          "compliance_note": "2026-12-26: local implementation in PR #3. Pending final integrated checks and independent review. See docs/07-plan/p3-local-candidate-review.md."
         },
         {
           "id": "P3-08",
-          "role": "zn-frontend-qa",
+          "role": "zn-qa",
           "task": "Test recipient selection from notebooks, file import, and manual entry with canonical-number dedupe, duplicate-recipient-once counting, and frozen recipient snapshots.",
           "status": "pending",
           "evidence_required": "Later contact edits do not change the recorded list; a duplicate recipient in one campaign is counted once; unique-recipient count and snapshot match; no duplicate occurrence adds a recipient or charge.",
           "receipt": null,
-          "compliance_note": "Applied in refined snapshot (C-04): intentional duplicate occurrences removed; duplicate canonical recipient counted once. Deliberate resend requires a new campaign unless the owner changes this rule."
+          "compliance_note": "2026-12-26: local implementation in PR #3. Pending final integrated checks and independent review. See docs/07-plan/p3-local-candidate-review.md."
         },
         {
           "id": "P3-09",
-          "role": "zn-product-manager",
+          "role": "zn-product",
           "task": "Define the customer account/wallet boundary with P5 and verify gift eligibility and timing: free-plan gift after identity approval; panel-purchase gift after a confirmed successful panel purchase, once per same panel; exact values stay archive-only.",
           "status": "pending",
           "evidence_required": "Test contract covers incomplete identity, identity approval, confirmed panel purchase, repeat purchase, multiple panels, and race conditions; no real gift or automatic credit before the conditions are met; values come from secured configuration, not public docs.",
           "receipt": null,
-          "compliance_note": "Applied in refined snapshot (C-06): old pre-purchase single-offer wording separated into free-plan and panel-purchase gifts. Exact values remain archive-only; gifts expire in seven days within the single balance, funding and allocation rules remain open (G-10)."
+          "compliance_note": "2026-12-26: local implementation in PR #3. Pending final integrated checks and independent review. See docs/07-plan/p3-local-candidate-review.md."
         }
       ]
     },
@@ -1284,7 +1258,7 @@
         },
         {
           "id": "P4-07",
-          "role": "zn-governance",
+          "role": "zn-platform",
           "task": "Review provider, account, purchase, margin, and derived sensitive data across all customer paths.",
           "status": "pending",
           "evidence_required": "Tests of API response, error, table, filter, and customer export. Visual-only hiding rejected.",
@@ -1375,7 +1349,7 @@
         },
         {
           "id": "P5-09",
-          "role": "zn-governance",
+          "role": "zn-platform",
           "task": "Review interruption mid-transaction, re-execution, mismatch report, and financial access control.",
           "status": "pending",
           "evidence_required": "Real test on test PostgreSQL with no partial/duplicate effect and no unauthorized detail disclosure.",
@@ -1475,7 +1449,7 @@
         },
         {
           "id": "P6-10",
-          "role": "zn-frontend-qa",
+          "role": "zn-qa",
           "task": "Build recipient table with exactly three columns: recipient number, delivery status, and last report.",
           "status": "pending",
           "evidence_required": "Number visible only to authorized person, single-line row, valid time to the second, and 'no report' state. No eye column added.",
@@ -1493,7 +1467,7 @@
         },
         {
           "id": "P6-12",
-          "role": "zn-product-manager",
+          "role": "zn-product",
           "task": "Test selective resend and end-to-end campaign path on the simulator.",
           "status": "pending",
           "evidence_required": "Only eligible items go to a new draft with fresh pricing and approval. No real send occurs.",
@@ -1548,7 +1522,7 @@
         },
         {
           "id": "P7-05",
-          "role": "zn-governance",
+          "role": "zn-platform",
           "task": "Separate public API docs from authenticated features and enforce free-text limits.",
           "status": "pending",
           "evidence_required": "Default path is pattern; free-text permission alone does not bypass send rules, caps, and pricing.",
@@ -1630,7 +1604,7 @@
         },
         {
           "id": "P8-02",
-          "role": "zn-frontend-qa",
+          "role": "zn-qa",
           "task": "Check all main customer and admin routes at five approved widths and one real device.",
           "status": "pending",
           "evidence_required": "Report route, device, browser, version, theme, direction, and usable features for each role.",
@@ -1639,7 +1613,7 @@
         },
         {
           "id": "P8-03",
-          "role": "zn-frontend-qa",
+          "role": "zn-qa",
           "task": "Test virtual keyboard, back button, modals, touch, zoom, screen reader, Jalali dates, and rial amounts.",
           "status": "pending",
           "evidence_required": "Primary button not hidden below keyboard; table scroll independent from page scroll.",
@@ -1657,7 +1631,7 @@
         },
         {
           "id": "P8-05",
-          "role": "zn-governance",
+          "role": "zn-platform",
           "task": "Review cache, logout, account switch, role change, and private data.",
           "status": "pending",
           "evidence_required": "After logout or role revocation, page, reports, and private evidence cannot be recovered from installed version storage.",
@@ -1666,7 +1640,7 @@
         },
         {
           "id": "P8-06",
-          "role": "zn-product-manager",
+          "role": "zn-product",
           "task": "Compare key journeys with desktop web and record platform differences.",
           "status": "pending",
           "evidence_required": "Parity matrix of permitted features and real install/remove/upgrade results.",
@@ -1712,7 +1686,7 @@
         },
         {
           "id": "P9-04",
-          "role": "zn-governance",
+          "role": "zn-platform",
           "task": "Review token storage security, device permissions, link/file opening, error reporting, and signing-key separation.",
           "status": "pending",
           "evidence_required": "No session disclosure in logs, code, or bundle. Access revocation and logout tested on both platforms.",
@@ -1721,7 +1695,7 @@
         },
         {
           "id": "P9-05",
-          "role": "zn-frontend-qa",
+          "role": "zn-qa",
           "task": "Test fresh install, upgrade, rollback, background cycle, weak network, and permitted native features such as notifications.",
           "status": "pending",
           "evidence_required": "Device/OS version table, real feature support, behavior after app termination, and parity with web.",
@@ -1730,7 +1704,7 @@
         },
         {
           "id": "P9-06",
-          "role": "zn-conductor",
+          "role": "zn-platform",
           "task": "Record version, hash, build provenance, and test signature for both outputs and repeat independent delivery.",
           "status": "pending",
           "evidence_required": "Successful test installation of both files with matching IDs. No public/store release.",
@@ -1749,7 +1723,7 @@
       "rows": [
         {
           "id": "P10-01",
-          "role": "zn-analyst",
+          "role": "zn-product",
           "task": "Match historical resolutions, in-domain operations, API/data/page/permission contracts, and acceptance scenarios against implementation.",
           "status": "pending",
           "evidence_required": "Full traceability matrix and validation of permitted contracts. Reconstructed and blocked operation status kept separate.",
@@ -1758,7 +1732,7 @@
         },
         {
           "id": "P10-02",
-          "role": "zn-frontend-qa",
+          "role": "zn-qa",
           "task": "Run login, verification, contacts, pricing, top-up, campaign, report, refund, and inbox in one test scenario.",
           "status": "pending",
           "evidence_required": "End-to-end result with record IDs and UI/API/queue/ledger consistency on web, PWA, and native clients.",
@@ -1767,7 +1741,7 @@
         },
         {
           "id": "P10-03",
-          "role": "zn-governance",
+          "role": "zn-platform",
           "task": "Review cross-account access denial, role changes, field level, session, private files, backups, and sensitive information.",
           "status": "pending",
           "evidence_required": "Negative-test report, defect fixes, and retest. No critical defect compensated by an average score.",
@@ -1812,7 +1786,7 @@
         },
         {
           "id": "P10-08",
-          "role": "zn-product-manager",
+          "role": "zn-product",
           "task": "Match external environment requirements, provider/bank/tax/identity/privacy evidence to release scope.",
           "status": "pending",
           "evidence_required": "No live service call before independent authorization. Simulator results do not replace required real tests.",
@@ -1821,7 +1795,7 @@
         },
         {
           "id": "P10-09",
-          "role": "zn-conductor",
+          "role": "zn-platform",
           "task": "Summarize G01-G17 results, product/process/architecture/security perspectives, and independent team handoff.",
           "status": "pending",
           "evidence_required": "Go/no-go report with owner per blocker, evidence, measured capacity and service objectives. No automatic deployment.",
@@ -1834,22 +1808,22 @@
       "id": "P11",
       "title": "Manual release and operational handoff",
       "objective": "Signed version, health report, operations guide, and formal handoff to the owner.",
-      "row_count": 7,
+      "row_count": 10,
       "accepted": 0,
-      "pending": 7,
+      "pending": 10,
       "rows": [
         {
           "id": "P11-01",
-          "role": "zn-product-manager",
+          "role": "zn-product",
           "task": "Finalize release scope, out-of-commitment items, date, release owner, change window, and stop criteria.",
           "status": "pending",
-          "evidence_required": "Explicit owner authorization recorded for this version and destination. Test permission is not sufficient for this phase.",
+          "evidence_required": "Explicit owner authorization recorded for this version and destination. Test permission is not sufficient for this phase. Include registry and staging publication (P0-13/15), public monitoring and rollback (P0-14/16), team access and handoff (P0-05..09), human PR approvals, GF-05 team review (P1-04), external capacity PERF-05 and VPS costs.",
           "receipt": null,
           "compliance_note": null
         },
         {
           "id": "P11-02",
-          "role": "zn-governance",
+          "role": "zn-platform",
           "task": "Review environment separation, secrets, least privilege, real settings, and closed automatic connection from test tools to production.",
           "status": "pending",
           "evidence_required": "Destination/permission control record without credentials. Operational release cannot occur via automatic zn path.",
@@ -1858,7 +1832,7 @@
         },
         {
           "id": "P11-03",
-          "role": "zn-conductor",
+          "role": "zn-platform",
           "task": "Freeze the approved final version with hash, manifest, signature, changes, and previous healthy version.",
           "status": "pending",
           "evidence_required": "Bundle matches tested P10 version; signature verification and rollback instructions for that same release.",
@@ -1876,7 +1850,7 @@
         },
         {
           "id": "P11-05",
-          "role": "zn-conductor",
+          "role": "zn-platform",
           "task": "Manually release at the approved time and destination; verify health and critical pages from outside.",
           "status": "pending",
           "evidence_required": "Match web, API, and package versions, low-risk smoke test, recorded time. No real send/payment under presumed permission.",
@@ -1894,12 +1868,39 @@
         },
         {
           "id": "P11-07",
-          "role": "zn-conductor",
+          "role": "zn-platform",
           "task": "Hand off operations guide, backup/recovery plan, incident owners, alerts, and remaining items.",
           "status": "pending",
           "evidence_required": "Final version report and owner confirmation with incident and change follow-up path.",
           "receipt": null,
           "compliance_note": null
+        },
+        {
+          "id": "P0-12",
+          "role": "zn-platform",
+          "task": "Prepare test VPS: supported Linux, Docker/Compose, restricted SSH, firewall, valid TLS, disk, and system time.",
+          "status": "pending",
+          "evidence_required": "VPS profile outside Git; authorized real connection and valid HTTPS/SSH; measured resources. Missing VPS = blocked.",
+          "receipt": null,
+          "compliance_note": "2026-12-26 owner amendment ZN-R1: moved intact to P11, pending external evidence. Original ID retained."
+        },
+        {
+          "id": "P0-18",
+          "role": "zn-platform",
+          "task": "Real handoff test on two devices, synthetic data continuity via migration/seed, shared staging; end shift and phase gate.",
+          "status": "pending",
+          "evidence_required": "Second-member start/end log, identical state/commit, lease released; P0 only after all evidence and independent approval.",
+          "receipt": null,
+          "compliance_note": "2026-12-26 owner amendment ZN-R1: moved intact to P11, pending external evidence. Original ID retained."
+        },
+        {
+          "id": "P1-14",
+          "role": "zn-platform",
+          "task": "Publish only the final approved build to staging VPS and match panel/API versions.",
+          "status": "pending",
+          "evidence_required": "Valid HTTPS, panel/API SHA and manifest, external health checks; local vs staging differences recorded without fake ticks.",
+          "receipt": null,
+          "compliance_note": "2026-12-26 owner amendment ZN-R1: moved intact to P11, pending external evidence. Original ID retained."
         }
       ]
     }
@@ -1924,7 +1925,8 @@
       "P6-03": "Sender-line change must reprice/check credit and audit old/new line without renewed consent; stale revision rejected; aligned with owner rules.",
       "P6-05": "Atomic capacity, frozen unique list, tariff, debit, and durable job record match C-04/C-08; no negative balance (C-12).",
       "P6-11": "Refund entitlement/settlement must preserve unknown status and return to the original source; aligned with C-07/C-13.",
-      "P10-05": "100,000 synthetic occurrence inputs are a load-generator volume, not campaign recipient count; report unique-recipient capacity and event throughput separately; dedupe-once applies to campaign recipients (C-04)."
+      "P10-05": "100,000 synthetic occurrence inputs are a load-generator volume, not campaign recipient count; report unique-recipient capacity and event throughput separately; dedupe-once applies to campaign recipients (C-04).",
+      "P11-01": "P0-12, P0-18 and P1-14 are P11 tasks. Their original IDs are stable. Local delivery no longer depends on them."
     }
   },
   "development_gate": {
@@ -1970,7 +1972,7 @@
       "D6 and live provider access: commercial/provider contracts; required before commercial implementation or live use",
       "D7 Graphify: mandatory before product code (P1-05+); owner-approved `graphifyy 0.9.118` installed offline with real local GF-01..GF-04 evidence PASS and independent read-only review PASS at candidate revision e2178c88169d8ec98b98588920dfbcaa6240e5be; local comparison reviewed separately under the 2026-12-20 token exception, human handoff deferred; `.zeenet/reports/Graphify.json` and P1-02..P1-04 receipts absent"
     ],
-    "next_action": "P2-05..P2-10 pending; await owner direction. Formal D7 and VPS remain open.",
+    "next_action": "Finish P0–P3 local verification. P11 owns outside hosting, second device and second member gates. P4 not authorized.",
     "owner_decision_note": "Owner approval of P0-LDG-01 for local development was recorded 2026-12-19; independent read-only review PASS was recorded 2026-12-19 at revision eee1def1b369412b40bb2e12db991f4146936220. Current phase and counts are tracked at the top level.",
     "blocker_gap": null,
     "closure_gap": "G-18",

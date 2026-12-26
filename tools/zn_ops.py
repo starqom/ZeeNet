@@ -1017,6 +1017,25 @@ def validate_plan(data):
             total += 1
             if status == "accepted":
                 accepted += 1
+    roles = {"zn-product", "zn-architect", "zn-backend", "zn-frontend", "zn-qa", "zn-platform"}
+    external = {"P0-12", "P0-18", "P1-14"}
+    if [phase.get("id") for phase in phases] != ["P%d" % i for i in range(12)]:
+        raise OpsError(EXIT_ERROR, "phase order changed")
+    for phase in phases:
+        pid = phase["id"]
+        rows = phase["rows"]
+        count = sum(r["status"] == "accepted" for r in rows)
+        if (phase.get("accepted") != count or phase.get("pending") != len(rows) - count
+                or data.get("phase_counts", {}).get(pid) != len(rows)):
+            raise OpsError(EXIT_ERROR, "stale phase counts: " + pid)
+        for row in rows:
+            expected = "P11" if row["id"] in external else row["id"].partition("-")[0]
+            if expected != pid or row.get("role") not in roles:
+                raise OpsError(EXIT_ERROR, "invalid routing: " + row["id"])
+            if row["status"] == "accepted" and not row.get("receipt"):
+                raise OpsError(EXIT_ERROR, "missing acceptance receipt: " + row["id"])
+    if not external <= seen:
+        raise OpsError(EXIT_ERROR, "missing transferred row")
     if total != data.get("total"):
         raise OpsError(EXIT_ERROR, "plan total does not match row count")
     if accepted != data.get("accepted"):

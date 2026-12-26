@@ -1509,6 +1509,9 @@ async function testP3OtpSettings(browser) {
   await page.locator('[name=variable]').fill('login-code')
   await page.locator('[name=password]').fill('current-pass-123')
 
+  await template.fill('کد {login-code}')
+  assert.match(await page.getByTestId('otp-preview').innerText(), /123456/)
+  assert.equal(await page.locator('[name=enabled]').count(), 1)
   await template.fill('متن بدون جایگزین')
   await page.getByRole('button', { name: 'بررسی اتصال و ذخیره' }).click()
   await page.getByRole('alert').waitFor()
@@ -1531,6 +1534,8 @@ async function testP3OtpSettings(browser) {
   assert.equal(textPut.path, 'settings/otp')
   assert.equal(textPut.csrf, 'csrf-token')
   assert.deepEqual(textPut.body, {
+    enabled: true,
+    provider: 'qmsms',
     mode: 'text',
     from: '500010',
     variable: 'login-code',
@@ -1567,6 +1572,8 @@ async function testP3OtpSettings(browser) {
   assert.equal(requests.length, 3)
   assert.deepEqual(requests[2].body, {
     mode: 'pattern',
+    enabled: true,
+    provider: 'qmsms',
     from: '500010',
     variable: 'verification-code',
     pattern_id: '77',

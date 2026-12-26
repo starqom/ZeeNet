@@ -73,6 +73,9 @@ final class IdentityAccessTest extends TestCase
         $this->assertSame(substr($payload['bank_card'], -4), $row->bank_card_last4);
         $this->assertSame(64, strlen($row->national_id_hmac));
 
+        $this->putJson('/api/v1/identity', ['first_name' => 'Test', 'unexpected' => true])->assertStatus(422);
+        $this->assertGreaterThan(0, DB::table('pg_locks')->where('locktype', 'advisory')
+            ->whereRaw('pid = pg_backend_pid()')->count());
         $this->putJson('/api/v1/identity', ['national_id' => '123'])->assertStatus(422);
         $this->putJson('/api/v1/identity', ['bank_card' => 'not-a-card'])->assertStatus(422);
         $this->putJson('/api/v1/identity', ['birth_date' => '1995-02-30'])->assertStatus(422);

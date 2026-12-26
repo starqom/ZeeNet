@@ -93,10 +93,7 @@ final class AccountLifecycleController
         $mobileKey = Mobile::key($canonical);
         abort_if($this->existingMobile($mobileKey), 409);
 
-        $existing = DB::table('panel_otp_challenges')
-            ->where('mobile_key', $mobileKey)->where('purpose', 'register')->first();
-        abort_unless($existing !== null, 401);
-        $challenge = $this->otp->issue('register', $canonical);
+        $challenge = $this->otp->issue('register', $canonical, expectedId: $pending['challenge']);
         abort_unless($challenge !== null, 429);
         $this->deliver($challenge, 'register', $canonical);
         $request->session()->put('pending_registration', [

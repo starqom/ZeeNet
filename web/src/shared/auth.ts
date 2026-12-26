@@ -7,10 +7,8 @@ export type AuthErrorContext =
 
 const EXPIRED_SESSION =
   'نشست منقضی شده است. صفحه را تازه کنید و دوباره تلاش کنید.'
-const RATE_LIMIT =
-  'تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کنید.'
-const SMS_UNAVAILABLE =
-  'سرویس پیامک در دسترس نیست. کمی بعد دوباره تلاش کنید.'
+const RATE_LIMIT = 'تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کنید.'
+const SMS_UNAVAILABLE = 'سرویس پیامک در دسترس نیست. کمی بعد دوباره تلاش کنید.'
 const NETWORK_ERROR =
   'ارتباط با سرور برقرار نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.'
 
@@ -38,10 +36,7 @@ export function authErrorMessage(
   return NETWORK_ERROR
 }
 
-export function remainingSeconds(
-  deadlineMs: number,
-  nowMs: number
-): number {
+export function remainingSeconds(deadlineMs: number, nowMs: number): number {
   if (!Number.isFinite(deadlineMs) || !Number.isFinite(nowMs)) return 0
   return Math.max(0, Math.ceil((deadlineMs - nowMs) / 1000))
 }
@@ -63,6 +58,16 @@ export type OtpSettingsInput = {
   template?: unknown
 }
 
+export function previewOtp(template: string, variable: string) {
+  if (!/^[a-zA-Z_][a-zA-Z0-9_-]{0,63}$/.test(variable)) return ''
+  const text = template
+    .split('{' + variable + '}')
+    .join('123456')
+    .split('{code}')
+    .join('123456')
+  return text !== template && !/[{}]/.test(text) ? text : ''
+}
+
 export function otpSettingsPayload(values: OtpSettingsInput) {
   const mode = values.mode
   if (mode !== 'pattern' && mode !== 'text') throw new Error('422')
@@ -72,7 +77,8 @@ export function otpSettingsPayload(values: OtpSettingsInput) {
   if (from === '' || variable === '') throw new Error('422')
   if (mode === 'text') {
     const template = typeof values.template === 'string' ? values.template : ''
-    if (!template.includes('{code}')) throw new Error('422')
+    const preview = previewOtp(template, variable)
+    if (!preview) throw new Error('422')
     return { mode, from, variable, template }
   }
   const patternId =

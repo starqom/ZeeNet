@@ -1,5 +1,7 @@
 # Authority and Change Control
 
+The [owner's 2026-12-26 amendment](../07-plan/v5-rebuild-plan.md) governs local P0–P3 and supersedes older gate timing. External hosting, second-member approvals and device handoff move to P11. Technical review remains mandatory.
+
 ## Purpose
 
 This document defines which sources govern ZeeNet V5, how older material is treated, and what is required before a requirement or plan row can be called accepted. It protects the project from silently reviving superseded architecture, copying private material into public Git, or treating documentation as implementation evidence.

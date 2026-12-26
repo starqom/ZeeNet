@@ -1,5 +1,7 @@
 # ZeeNet V5 documentation map
 
+Start with the [local P0–P3 amendment](07-plan/v5-rebuild-plan.md), [workflow](06-operations/engineering-workflow.md) and [current handoff](PHASE_HANDOFF.md). Earlier estimates and role names in historical reports are not assignments or current counts.
+
 Start with [AGENTS.md](../AGENTS.md), the [authority rules](00-governance/authority-and-change-control.md), [handoff](PHASE_HANDOFF.md), and the applicable ledger row selected by `python -B tools/zn_context.py --task <row-id> --role <role>`. Use `--task governance` for explicitly authorized work outside a row.
 
 [plan-status.json](07-plan/plan-status.json) is the sole authoritative plan status/receipt/count source. Other files are requirements, constraints, evidence or dated observations; do not infer acceptance or deployment from them. Historical data is not live state. All four machine-readable contracts/registries remain separate; only the source register's refined document cross-references were redirected.

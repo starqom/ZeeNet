@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { otpSettingsPayload } from '@/shared/auth'
+import { otpSettingsPayload, previewOtp } from '@/shared/auth'
 import {
   otpSettingsSchema,
   panelRequest,
@@ -7,12 +7,13 @@ import {
 } from '@/stores/auth-store'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { PasswordInput } from '@/components/password-input'
 import { Textarea } from '@/components/ui/textarea'
+import { PasswordInput } from '@/components/password-input'
 
 const DEFAULT_TEMPLATE = 'کد ورود شما: {code}'
 
 type Fields = {
+  enabled?: boolean
   from?: string | null
   mode?: string | null
   pattern_id?: number | string | null
@@ -22,6 +23,7 @@ type Fields = {
 }
 
 type Values = {
+  enabled: boolean
   from: string
   mode: 'pattern' | 'text'
   pattern_id: string
@@ -32,6 +34,7 @@ type Values = {
 
 function normalize(initial: Fields): Values {
   return {
+    enabled: initial.enabled ?? true,
     from: typeof initial.from === 'string' ? initial.from : '',
     mode: initial.mode === 'text' ? 'text' : 'pattern',
     pattern_id:
@@ -78,7 +81,35 @@ export function OtpSettings({
         setBusy(true)
         setFeedback(null)
         try {
-          const settings = otpSettingsPayload(values)
+          if ((e.nativeEvent as SubmitEvent).submitter?.id === 'test-otp') {
+            if (
+              !window.confirm(
+                'یک پیامک واقعی با تنظیمات ذخیره‌شده فقط به موبایل مدیر اصلی ارسال شود؟'
+              )
+            )
+              return
+            await panelRequest('settings/otp/test', 'POST', csrf, {
+              password: String(raw.password ?? ''),
+            })
+            setFeedback({
+              message:
+                'درخواست آزمایشی پذیرفته شد. دریافت را روی گوشی بررسی کنید.',
+              error: false,
+            })
+            return
+          }
+          const settings = {
+            ...otpSettingsPayload(values),
+            provider: 'qmsms',
+            enabled: values.enabled,
+          }
+          if (
+            !values.enabled &&
+            !window.confirm(
+              'ورود پیامکی متوقف خواهد شد. پیش از خروج ارسال را دوباره فعال کنید. ادامه می‌دهید؟'
+            )
+          )
+            return
           const result = await panelRequest(
             setup ? 'setup' : 'settings/otp',
             setup ? 'POST' : 'PUT',
@@ -111,7 +142,7 @@ export function OtpSettings({
           setFeedback({
             message:
               status === '503'
-                ? 'استعلام اعتبار انجام نشد. توکن و اتصال به قم اس‌ام‌اس را بررسی کنید.'
+                ? 'پذیرش درخواست تأیید نشد. پیش از تکرار، وضعیت ارسال و تنظیمات را بررسی کنید.'
                 : status === '403'
                   ? 'مجوز یا رمز عبور واردشده معتبر نیست.'
                   : status === '429'
@@ -177,6 +208,25 @@ export function OtpSettings({
         </>
       )}
       <fieldset className='grid min-w-0 gap-3 rounded-lg border p-4'>
+        <label className='grid gap-1'>
+          سرویس‌دهنده
+          <select name='provider' defaultValue='qmsms'>
+            <option value='qmsms'>قم اس‌ام‌اس</option>
+          </select>
+        </label>
+        {!setup && (
+          <label className='flex items-center gap-2'>
+            <input
+              type='checkbox'
+              name='enabled'
+              checked={values.enabled}
+              onChange={(event) =>
+                setValues({ ...values, enabled: event.target.checked })
+              }
+            />
+            ارسال واقعی کد ورود
+          </label>
+        )}
         <legend className='px-1 font-semibold'>قم اس‌ام‌اس · API v3</legend>
         <label className='grid min-w-0 gap-1.5'>
           توکن دسترسی {setup ? '' : '(برای تعویض)'}
@@ -247,8 +297,8 @@ export function OtpSettings({
               }
             />
             <span className='text-muted-foreground text-xs'>
-              پیش‌فرض <bdi dir='ltr'>verification-code</bdi> است و در حالت
-              الگو استفاده می‌شود؛ می‌توانید آن را تغییر دهید.
+              پیش‌فرض <bdi dir='ltr'>verification-code</bdi> است و در حالت الگو
+              استفاده می‌شود؛ می‌توانید آن را تغییر دهید.
             </span>
           </label>
         </div>
@@ -281,7 +331,8 @@ export function OtpSettings({
                 onChange={(event) =>
                   setValues((current) => ({
                     ...current,
-                    format: event.target.value === 'object' ? 'object' : 'string',
+                    format:
+                      event.target.value === 'object' ? 'object' : 'string',
                   }))
                 }
               >
@@ -309,11 +360,23 @@ export function OtpSettings({
               placeholder={DEFAULT_TEMPLATE}
             />
             <span className='text-muted-foreground text-xs'>
-              متن باید شامل جای‌نگهدار <bdi dir='ltr'>{'{code}'}</bdi> باشد؛
-              هنگام ارسال با کد شش‌رقمی ورود جایگزین می‌شود.
+              جای‌نگهدار <bdi dir='ltr'>{'{' + values.variable + '}'}</bdi> یا{' '}
+              <bdi dir='ltr'>{'{code}'}</bdi> را درج کنید. هنگام ارسال با کد
+              شش‌رقمی ورود جایگزین می‌شود.
             </span>
           </label>
         )}
+        <output
+          data-testid='otp-preview'
+          role='note'
+          className='break-words whitespace-pre-wrap'
+        >
+          پیش‌نمایش نمونه‌ —{' '}
+          {values.mode === 'text'
+            ? previewOtp(values.template, values.variable) ||
+              'جای‌نگهدار نامعتبر است'
+            : values.variable + ' = 123456'}
+        </output>
       </fieldset>
       {!setup && (
         <label className='grid min-w-0 gap-1.5'>
@@ -332,9 +395,7 @@ export function OtpSettings({
       {feedback && (
         <p
           role={feedback.error ? 'alert' : 'status'}
-          className={
-            feedback.error ? 'text-destructive text-sm' : 'text-sm'
-          }
+          className={feedback.error ? 'text-destructive text-sm' : 'text-sm'}
         >
           {feedback.message}
         </p>
@@ -346,6 +407,16 @@ export function OtpSettings({
             ? 'بررسی اتصال و ساخت حساب مدیر'
             : 'بررسی اتصال و ذخیره'}
       </Button>
+      {!setup && (
+        <Button
+          variant='outline'
+          type='submit'
+          id='test-otp'
+          disabled={busy || !values.enabled}
+        >
+          آزمون ارسال با تنظیمات ذخیره‌شده
+        </Button>
+      )}
     </form>
   )
 }

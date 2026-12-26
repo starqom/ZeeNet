@@ -216,3 +216,9 @@ acceptance is claimed.
   Owner must configure and verify real provider settings in the product UI. No
   P3 acceptance, merge, VPS/staging, second-member/device, D6, D7/GF-05, PERF-05,
   Horizon/`ext-pcntl`, fresh-volume migration or P4 claim.
+
+## Follow-up after integrating 7a59293 (2026-12-26)
+
+On integration base 02fccdf the new tests first failed on the missing named template, per-issuance challenge and identity-field checks. The browser timed out waiting for the absent preview. The fixed implementation passed local isolated PHPUnit (95 tests, 3391 assertions), TypeScript and the P2/P3 component browser suite including 320px. Identity and OTP issuance now serialize on transaction-scoped PostgreSQL advisory keys. Each issue rotates the challenge UUID. Resend checks the previous generation inside the transaction. Tests cover invalid placeholders, legacy compatibility, disabling dispatch, rejection of recipient overrides and a throttled non-login probe using fake HTTP. QA independently reviewed the corrected implementation. Final acceptance awaits matching CI. Provider delivery remains owner-only.
+
+The routing tests initially failed for misplaced external rows, invalid counts, role, missing receipt and absent context phase. The corrected router and validator passed all three scope tests. The synthetic dashboard test now labels its temporary receipt explicitly. Local shift, lease, safety, dashboard refresh, synthetic PostgreSQL and Redis restore and controlled rollback were exercised with verify_p0_05.py, verify_p0_06_07.py, verify_p0_08_09_10.py and verify_p0_14_16.py. No external acceptance follows.

@@ -1,6 +1,10 @@
 # ZeeNet V5 — AI Agent Working Agreement
 
-## Current owner direction (2026-12-25)
+## Current owner amendment (2026-12-26)
+
+The [ZN-R1 amendment](docs/07-plan/v5-rebuild-plan.md) supersedes older scope statements below. Local P0–P3 completion is authorized. P4 is not. Independent technical review, lease, five strict checks and PR-only integration are mandatory. Human second-member approval and external hosting belong to P11. Only the owner performs real SMS probes. Protect existing data and credentials. Local 8282 deployment requires verified backup, restore, rollback and successful gates.
+
+## Historical engineering round (2026-12-25)
 
 The owner authorized the engineering-method upgrade (six specialist roles, CI quality gates, server-side PR publication, targeted context, TDD, monitoring and release automation), without running Codex or Docker for this round. The engineering-method changes were published through PR #1; documentation consolidation is separately owner-authorized and does not authorize P3/P4 or a product-stack migration. See [engineering workflow](docs/06-operations/engineering-workflow.md). Historical decisions and receipts remain in project memory and the handoff.
 

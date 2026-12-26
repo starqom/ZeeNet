@@ -31,6 +31,7 @@ Route::prefix('v1')->middleware([EncryptCookies::class, StartSession::class, Pan
         Route::post('recovery/request', [AccountLifecycleController::class, 'recoveryRequest']);
         Route::post('recovery/verify', [AccountLifecycleController::class, 'recoveryVerify']);
         Route::post('setup', [OtpSettingsController::class, 'setup']);
+        Route::post('settings/otp/test', [OtpSettingsController::class, 'probe']);
         Route::get('settings/otp', [OtpSettingsController::class, 'show']);
         Route::put('settings/otp', [OtpSettingsController::class, 'update']);
         Route::get('session', 'current');

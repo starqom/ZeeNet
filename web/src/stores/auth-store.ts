@@ -106,6 +106,7 @@ export const supportTargetsSchema = z.object({
 export type SupportTargetsResponse = z.infer<typeof supportTargetsSchema>
 
 export const otpSettingsSchema = z.object({
+  enabled: z.boolean().optional(),
   from: z.string().min(1),
   mode: z.enum(['pattern', 'text']),
   pattern_id: z.union([

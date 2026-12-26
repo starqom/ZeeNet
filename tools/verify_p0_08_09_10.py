@@ -832,6 +832,7 @@ def verify(tmp):
         target_id = target["id"]
         assert target_id == first_open, (target_id, first_open)
         target["status"] = "accepted"
+        target["receipt"] = {"fixture_only": "temporary dashboard refresh test"}
         expected_next_open = active_pending[1]["id"]
         new_accepted = expected_accepted + 1
         new_pending = expected_pending - 1

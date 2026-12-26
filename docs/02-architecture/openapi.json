@@ -694,7 +694,8 @@
                   },
                   "template": {
                     "type": "string",
-                    "maxLength": 500
+                    "maxLength": 500,
+                    "description": "Text mode requires the configured variable in braces or legacy {code}. Reject unmatched or unknown placeholders."
                   },
                   "token": {
                     "type": "string",
@@ -721,6 +722,13 @@
                     "format": "password",
                     "writeOnly": true,
                     "maxLength": 72
+                  },
+                  "provider": {
+                    "const": "qmsms"
+                  },
+                  "enabled": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
@@ -752,7 +760,7 @@
                         "template": {
                           "type": "string",
                           "maxLength": 500,
-                          "pattern": "\\{code\\}"
+                          "pattern": "\\{[a-zA-Z_][a-zA-Z0-9_-]{0,63}\\}"
                         }
                       }
                     },
@@ -813,6 +821,12 @@
                     "template": {
                       "type": "string",
                       "maxLength": 500
+                    },
+                    "provider": {
+                      "const": "qmsms"
+                    },
+                    "enabled": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -821,7 +835,9 @@
                     "pattern_id",
                     "variable",
                     "format",
-                    "template"
+                    "template",
+                    "provider",
+                    "enabled"
                   ]
                 }
               }
@@ -877,6 +893,12 @@
                     "template": {
                       "type": "string",
                       "maxLength": 500
+                    },
+                    "provider": {
+                      "const": "qmsms"
+                    },
+                    "enabled": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -885,7 +907,9 @@
                     "pattern_id",
                     "variable",
                     "format",
-                    "template"
+                    "template",
+                    "provider",
+                    "enabled"
                   ]
                 }
               }
@@ -967,7 +991,7 @@
                   "template": {
                     "type": "string",
                     "maxLength": 500,
-                    "description": "Required for mode=text; must contain {code}, at most 500 characters, no control characters."
+                    "description": "Text mode requires the configured variable in braces or legacy {code}. Reject unmatched or unknown placeholders."
                   },
                   "password": {
                     "type": "string",
@@ -982,6 +1006,12 @@
                     ],
                     "writeOnly": true,
                     "maxLength": 1024
+                  },
+                  "provider": {
+                    "const": "qmsms"
+                  },
+                  "enabled": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -1009,7 +1039,7 @@
                         "template": {
                           "type": "string",
                           "maxLength": 500,
-                          "pattern": "\\{code\\}"
+                          "pattern": "\\{[a-zA-Z_][a-zA-Z0-9_-]{0,63}\\}"
                         }
                       }
                     },
@@ -3432,6 +3462,61 @@
             }
           }
         ]
+      }
+    },
+    "/api/v1/settings/otp/test": {
+      "post": {
+        "operationId": "probeOwnerOtp",
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "description": "Owner only. Sends a non-login sample to the authenticated owner using saved settings. One per five minutes.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "password"
+                ],
+                "properties": {
+                  "password": {
+                    "type": "string",
+                    "maxLength": 72,
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Provider accepted, delivery unconfirmed"
+          },
+          "401": {
+            "description": "No session"
+          },
+          "403": {
+            "description": "Denied"
+          },
+          "419": {
+            "description": "CSRF"
+          },
+          "422": {
+            "description": "Invalid fields"
+          },
+          "429": {
+            "description": "Too frequent"
+          },
+          "503": {
+            "description": "Disabled or acceptance unknown"
+          }
+        }
       }
     }
   },

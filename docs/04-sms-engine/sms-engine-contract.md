@@ -1,5 +1,10 @@
 # SMS Engine Contract
 
+## Owner OTP delivery (2026-12-26)
+
+Only QmSms REST v3 is supported. Use sms/pattern-send with JSON-string message per v3. Object encoding remains a compatibility option, unverified with the provider. For sms/send, use the configured variable in braces (default `{verification-code}`) or legacy `{code}`. Reject unfilled placeholders. Settings are encrypted. The probe acts on saved settings only and cannot create a usable login code. Automated tests use fake HTTP. Real delivery and verification in each mode are reserved for the owner. Never retry a timeout automatically. Disabling delivery stops new SMS logins including the owner. Keep a signed-in owner session open, reactivate and test before logout. If locked out require offline recovery from a verified configuration backup, never bypass OTP.
+
+
 ## Purpose and status
 
 This document defines the replaceable boundary between the Laravel business application and the SMS engine. P2 implemented the first local transport (durable PostgreSQL outbox/inbox/scheduler lease with Redis ID-only wakeups) and the [local v1 result schema](result-v1.schema.json) with an independent fixture consumer. Provider adapters, live calls, billing/campaign consumers, and a separate non-PHP engine remain future work. The contract is language-neutral: the initial V5 implementation uses PHP components/workers, but the durable protocol allows a Rust engine to replace the processor later without changing the API, ledger, or UI.

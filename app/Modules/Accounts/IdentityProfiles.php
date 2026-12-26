@@ -109,6 +109,11 @@ final class IdentityProfiles
         $fail = static function (string $message): never {
             throw ValidationException::withMessages(['identity' => [$message]]);
         };
+        if (array_diff(array_keys($input), [
+            'first_name', 'family_name', 'national_id', 'birth_certificate_number', 'bank_card', 'birth_date', 'address',
+        ])) {
+            $fail('unknown identity field');
+        }
         if (array_key_exists('first_name', $input)) {
             $value = is_string($input['first_name']) ? trim($input['first_name']) : null;
             if ($value === null || $value === '' || mb_strlen($value) > 100) {
@@ -185,6 +190,7 @@ final class IdentityProfiles
             }
             if (array_key_exists('national_id', $validated)) {
                 $hmac = hash_hmac('sha256', 'national-id:'.$validated['national_id'], (string) config('app.key'));
+                DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['national:'.$hmac]);
                 $duplicate = DB::table('identity_profiles')
                     ->where('national_id_hmac', $hmac)
                     ->where('account_id', '!=', $accountId)

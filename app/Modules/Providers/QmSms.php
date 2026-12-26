@@ -13,13 +13,15 @@ final class QmSms
     private const DEFAULT_TEMPLATE = 'کد ورود شما: {code}';
     private const DEFAULTS = [
         'from' => '500010',
+        'enabled' => true,
+        'provider' => 'qmsms',
         'mode' => 'pattern',
         'variable' => 'verification-code',
         'pattern_id' => 1891,
         'format' => 'string',
         'template' => self::DEFAULT_TEMPLATE,
     ];
-    private const PUBLIC_FIELDS = ['from', 'mode', 'pattern_id', 'variable', 'format', 'template'];
+    private const PUBLIC_FIELDS = ['enabled', 'provider', 'from', 'mode', 'pattern_id', 'variable', 'format', 'template'];
 
     public function owner(): ?string
     {
@@ -69,11 +71,18 @@ final class QmSms
         return $values;
     }
 
-    private function validTemplate(mixed $template, bool $requirePlaceholder = false): bool
+    private function validTemplate(mixed $template, bool $requirePlaceholder = false, string $variable = 'code'): bool
     {
         return is_string($template) && $template !== '' && mb_strlen($template) <= 500
             && preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $template) !== 1
-            && (! $requirePlaceholder || str_contains($template, '{code}'));
+            && (! $requirePlaceholder || self::renderText($template, $variable, '123456') !== null);
+    }
+
+    public static function renderText(string $template, string $variable, string $code): ?string
+    {
+        $message = str_replace(['{'.$variable.'}', '{code}'], $code, $template, $count);
+
+        return $count > 0 && ! strpbrk($message, '{}') ? $message : null;
     }
 
     public function publicSettings(): array
@@ -101,13 +110,18 @@ final class QmSms
     public function save(string $owner, #[\SensitiveParameter] array $fields): void
     {
         $input = array_intersect_key($fields, array_flip([
-            'token', 'from', 'mode', 'pattern_id', 'variable', 'format', 'template',
+            'enabled', 'provider', 'token', 'from', 'mode', 'pattern_id', 'variable', 'format', 'template',
         ]));
         $prior = $this->settings();
         $mode = array_key_exists('mode', $input) ? $input['mode'] : 'pattern';
         abort_unless(in_array($mode, ['pattern', 'text'], true), 422);
         $values = array_merge(self::DEFAULTS, $prior);
         $values['mode'] = $mode;
+        if (array_key_exists('enabled', $input)) {
+            abort_unless(is_bool($input['enabled']), 422);
+            $values['enabled'] = $input['enabled'];
+        }
+        abort_unless(($input['provider'] ?? 'qmsms') === 'qmsms', 422);
 
         foreach (['from', 'variable'] as $key) {
             if (array_key_exists($key, $input)) {
@@ -125,7 +139,7 @@ final class QmSms
                 abort_if($input['template'] === null, 422);
                 $values['template'] = $input['template'];
             }
-            abort_unless($this->validTemplate($values['template'] ?? null, true), 422);
+            abort_unless($this->validTemplate($values['template'] ?? null, true, $values['variable']), 422);
         } else {
             if (array_key_exists('pattern_id', $input)) {
                 abort_if($input['pattern_id'] === null, 422);
@@ -141,7 +155,7 @@ final class QmSms
         ]);
         abort_if($patternId === false, 422);
         abort_unless(in_array($values['format'] ?? null, ['string', 'object'], true), 422);
-        abort_unless($this->validTemplate($values['template'] ?? null, $mode === 'text'), 422);
+        abort_unless($this->validTemplate($values['template'] ?? null, $mode === 'text', $values['variable']), 422);
         $token = $input['token'] ?? null;
         if (! is_string($token) || $token === '') {
             $token = $prior['token'] ?? '';
@@ -151,6 +165,8 @@ final class QmSms
         abort_unless(in_array($check['return']['status'] ?? null, [200, '200'], true)
             && is_numeric($check['data']['credit'] ?? null), 503);
         $values = [
+            'enabled' => $values['enabled'],
+            'provider' => 'qmsms',
             'from' => $values['from'],
             'mode' => $mode,
             'pattern_id' => $patternId,
@@ -173,14 +189,15 @@ final class QmSms
     public function send(string $actor, string $id, #[\SensitiveParameter] string $mobile, #[\SensitiveParameter] string $code): bool
     {
         $config = $this->settings();
-        if (! $config || ! DB::table('otp_dispatches')->insertOrIgnore([
+        if (! $config || $config['enabled'] !== true || ! DB::table('otp_dispatches')->insertOrIgnore([
             'id' => $id, 'actor_id' => $actor, 'state' => 'UNKNOWN', 'started_at' => now(),
         ])) {
             return false;
         }
         $recipient = '0'.substr($mobile, 3);
         if ($config['mode'] === 'text') {
-            if (! str_contains($config['template'], '{code}')) {
+            $message = self::renderText($config['template'], $config['variable'], $code);
+            if ($message === null) {
                 DB::table('otp_dispatches')->where('id', $id)->update([
                     'state' => 'UNKNOWN', 'finished_at' => now(),
                 ]);
@@ -189,7 +206,7 @@ final class QmSms
             }
             $result = $this->post('sms/send', $config['token'], [
                 'from' => $config['from'], 'recipients' => [$recipient],
-                'message' => str_replace('{code}', $code, $config['template']), 'type' => 0,
+                'message' => $message, 'type' => 0,
             ]);
         } else {
             $params = [$config['variable'] => $code];

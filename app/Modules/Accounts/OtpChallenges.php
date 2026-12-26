@@ -25,13 +25,19 @@ final class OtpChallenges
         ?string $payload = null,
         ?string $principalId = null,
         int $sessionVersion = 0,
+        ?string $expectedId = null,
     ): ?array {
         $mobileKey = Mobile::key($canonicalMobile);
 
-        return DB::transaction(function () use ($purpose, $canonicalMobile, $payload, $principalId, $sessionVersion, $mobileKey): ?array {
+        return DB::transaction(function () use ($purpose, $canonicalMobile, $payload, $principalId, $sessionVersion, $mobileKey, $expectedId): ?array {
+            // Serialize even the first issuance, when no row exists to lock.
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['otp:'.$purpose.':'.$mobileKey]);
             $row = DB::table('panel_otp_challenges')
                 ->where('mobile_key', $mobileKey)->where('purpose', $purpose)
                 ->lockForUpdate()->first();
+            if ($expectedId !== null && (! $row || $row->id !== $expectedId || $row->consumed_at !== null)) {
+                return null;
+            }
             $now = CarbonImmutable::now();
             $sameWindow = $row !== null && CarbonImmutable::parse($row->window_start)->addMinutes(15)->gt($now);
             if ($row) {
@@ -42,7 +48,7 @@ final class OtpChallenges
                 }
             }
 
-            $id = $row?->id ?? (string) Str::uuid();
+            $id = (string) Str::uuid();
             $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
             $values = [
                 'mobile_encrypted' => Crypt::encryptString($canonicalMobile),
@@ -60,7 +66,7 @@ final class OtpChallenges
                 $values['payload_encrypted'] = Crypt::encryptString($payload);
             }
             if ($row) {
-                DB::table('panel_otp_challenges')->where('id', $id)->update($values);
+                DB::table('panel_otp_challenges')->where('id', $row->id)->update(['id' => $id] + $values);
             } else {
                 DB::table('panel_otp_challenges')->insert($values + [
                     'id' => $id, 'purpose' => $purpose, 'mobile_key' => $mobileKey,
