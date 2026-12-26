@@ -95,11 +95,11 @@ final class AccountLifecycleController
 
         $challenge = $this->otp->issue('register', $canonical, expectedId: $pending['challenge']);
         abort_unless($challenge !== null, 429);
-        $this->deliver($challenge, 'register', $canonical);
         $request->session()->put('pending_registration', [
             'mobile' => $canonical,
             'challenge' => $challenge['id'],
         ]);
+        $this->deliver($challenge, 'register', $canonical);
 
         return response()->json(['expires_in' => 120, 'resend_after' => 60], 202);
     }

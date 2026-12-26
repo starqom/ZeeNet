@@ -403,6 +403,43 @@ final class OtpDeliverySettingsTest extends TestCase
         $this->assertTrue($this->authorizationValid);
     }
 
+    public function test_failed_provider_resend_keeps_rotated_challenge_bound_to_session(): void
+    {
+        $admin = $this->createAdminRecord();
+        app(QmSms::class)->save($admin['principal'], [
+            'from' => '500010', 'token' => $this->token, 'mode' => 'text',
+            'template' => self::DEFAULT_TEMPLATE,
+        ]);
+        $mobile = $this->syntheticMobile();
+        $password = $this->syntheticPassword();
+        $canonical = Mobile::normalize($mobile);
+        $this->assertNotNull($canonical);
+        $mobileKey = Mobile::key($canonical);
+
+        $this->postJson('/api/v1/register', ['mobile' => $mobile, 'password' => $password])
+            ->assertStatus(202);
+        $firstCode = $this->codeFor($mobile);
+        $firstChallenge = DB::table('panel_otp_challenges')
+            ->where('mobile_key', $mobileKey)->where('purpose', 'register')->value('id');
+        $this->assertIsString($firstChallenge);
+
+        $this->travel(61)->seconds();
+        $this->sendOutcome = 'http_503';
+        $this->postJson('/api/v1/register/resend', ['mobile' => $mobile])->assertStatus(503);
+        $rotated = DB::table('panel_otp_challenges')
+            ->where('mobile_key', $mobileKey)->where('purpose', 'register')->value('id');
+        $this->assertIsString($rotated);
+        $this->assertNotSame($firstChallenge, $rotated);
+
+        $this->postJson('/api/v1/register/verify', ['code' => $firstCode])->assertUnauthorized();
+        $this->travel(61)->seconds();
+        $this->sendOutcome = 'accepted';
+        $this->postJson('/api/v1/register/resend', ['mobile' => $mobile])->assertStatus(202);
+        $this->postJson('/api/v1/register/verify', ['code' => $this->codeFor($mobile)])
+            ->assertOk()
+            ->assertJsonPath('role', 'customer');
+    }
+
     public function test_custom_text_transport_failure_returns_503_once_per_request(): void
     {
         $admin = $this->createAdminRecord();
