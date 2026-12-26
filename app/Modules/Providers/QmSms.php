@@ -2,6 +2,7 @@
 
 namespace App\Modules\Providers;
 
+use App\Modules\Accounts\Contracts\AdminDirectory;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -25,7 +26,12 @@ final class QmSms
 
     public function owner(): ?string
     {
-        return DB::table('otp_settings')->where('id', 1)->value('owner_id');
+        $owner = DB::table('otp_settings')->where('id', 1)->value('owner_id');
+        if (is_string($owner) && $owner !== '') {
+            return $owner;
+        }
+
+        return app(AdminDirectory::class)->adminId();
     }
 
     public function configured(): bool
@@ -88,6 +94,9 @@ final class QmSms
     public function publicSettings(): array
     {
         $values = $this->settings();
+        if ($values === []) {
+            $values = self::DEFAULTS;
+        }
 
         return array_intersect_key($values, array_flip(self::PUBLIC_FIELDS));
     }

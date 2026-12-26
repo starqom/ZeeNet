@@ -3,9 +3,11 @@
 namespace App\Providers;
 
 use App\Modules\Accounts\Contracts\AccountDirectory;
+use App\Modules\Accounts\Contracts\AdminDirectory;
 use App\Modules\Accounts\Contracts\IdentityDirectory;
 use App\Modules\Accounts\Contracts\MobileNumber;
 use App\Modules\Accounts\DatabaseAccountDirectory;
+use App\Modules\Accounts\DatabaseAdminDirectory;
 use App\Modules\Accounts\DatabaseIdentityDirectory;
 use App\Modules\Accounts\MobileNumbers;
 use App\Modules\Contacts\ContactBook;
@@ -38,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(AccountDirectory::class, DatabaseAccountDirectory::class);
+        $this->app->bind(AdminDirectory::class, DatabaseAdminDirectory::class);
         $this->app->bind(IdentityDirectory::class, DatabaseIdentityDirectory::class);
         $this->app->bind(MobileNumber::class, MobileNumbers::class);
         $this->app->bind(RecipientSource::class, ContactBook::class);

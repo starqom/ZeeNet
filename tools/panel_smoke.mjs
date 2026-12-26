@@ -978,6 +978,8 @@ try {
   await admin.getByRole('button', { name: 'بررسی اتصال و ذخیره' }).click()
   assert.equal((await wrongPassword).status(), 403)
   assert.deepEqual((await patternRequestPromise).postDataJSON(), {
+    enabled: true,
+    provider: 'qmsms',
     mode: 'pattern',
     from: '1234',
     variable: 'code',
@@ -1009,6 +1011,8 @@ try {
   await admin.getByRole('button', { name: 'بررسی اتصال و ذخیره' }).click()
   assert.equal((await textWrongPassword).status(), 403)
   assert.deepEqual((await textRequestPromise).postDataJSON(), {
+    enabled: true,
+    provider: 'qmsms',
     mode: 'text',
     from: '1234',
     variable: 'login-code',
