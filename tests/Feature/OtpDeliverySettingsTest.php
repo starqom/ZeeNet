@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Modules\Accounts\Mobile;
 use App\Modules\Providers\QmSms;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -29,6 +30,8 @@ final class OtpDeliverySettingsTest extends TestCase
     private array $sentCodes = [];
     /** @var array<int, object> */
     private array $dispatchDuringPost = [];
+    /** @var array<int, string> */
+    private array $seenDispatchIds = [];
 
     protected function setUp(): void
     {
@@ -48,7 +51,11 @@ final class OtpDeliverySettingsTest extends TestCase
             $url = $request->url();
             $body = $request->data();
             $this->providerRequests[] = ['url' => $url, 'body' => $body];
-            $this->dispatchDuringPost[] = (object) DB::table('otp_dispatches')->orderByDesc('started_at')->first();
+            $dispatch = DB::table('otp_dispatches')->get()
+                ->first(fn ($row) => ! in_array($row->id, $this->seenDispatchIds, true));
+            $this->assertNotNull($dispatch, 'provider request must follow dispatch insertion');
+            $this->seenDispatchIds[] = $dispatch->id;
+            $this->dispatchDuringPost[] = $dispatch;
             if ($this->sendOutcome === 'http_503') {
                 return Http::response(['return' => ['status' => 503]], 503);
             }
@@ -71,6 +78,12 @@ final class OtpDeliverySettingsTest extends TestCase
                 'data' => ['messageid' => $messageId],
             ]);
         });
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 
     private static function recipient(string $mobile): string
@@ -302,6 +315,7 @@ final class OtpDeliverySettingsTest extends TestCase
             'from' => '500010', 'token' => $this->token, 'mode' => 'text',
             'template' => 'کد ورود شما: {code}',
         ]);
+        Carbon::setTestNow('2026-12-26 12:00:00');
 
         $this->postJson('/api/v1/login', [
             'mobile' => $admin['mobile'], 'password' => $admin['password'],
