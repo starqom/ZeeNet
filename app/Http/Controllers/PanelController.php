@@ -23,14 +23,18 @@ final class PanelController
     {
         $setupPath = config('zeenet.files.ZN_SETUP_FILE');
         $setup = is_string($setupPath) && $setupPath !== '' && ! $this->sms->owner();
-        $defaults = ['from' => '500010', 'pattern_id' => 1891, 'variable' => 'verification-code', 'format' => 'string'];
+        $defaults = [
+            'from' => '500010', 'mode' => 'pattern', 'pattern_id' => 1891,
+            'variable' => 'verification-code', 'format' => 'string',
+            'template' => 'کد ورود شما: {code}',
+        ];
         $defaultsPath = config('zeenet.files.ZN_DEFAULTS_FILE');
         if ($setup && is_string($defaultsPath) && $defaultsPath !== '') {
             try {
                 $custom = json_decode(SecretFile::read('ZN_DEFAULTS_FILE'), true, 512, JSON_THROW_ON_ERROR);
                 if (is_array($custom)) {
                     $defaults = array_replace($defaults, array_intersect_key(
-                        $custom, array_flip(['from', 'pattern_id', 'variable', 'format'])
+                        $custom, array_flip(['from', 'mode', 'pattern_id', 'variable', 'format', 'template'])
                     ));
                 }
             } catch (\Throwable) {
@@ -40,7 +44,9 @@ final class PanelController
 
         return response()->json([
             'csrf' => $request->session()->token(), 'setup' => $setup,
-            'defaults' => $setup ? (object) array_intersect_key($defaults, array_flip(['from', 'pattern_id', 'variable', 'format'])) : (object) [],
+            'defaults' => $setup
+                ? (object) array_intersect_key($defaults, array_flip(['from', 'mode', 'pattern_id', 'variable', 'format', 'template']))
+                : (object) [],
         ]);
     }
 

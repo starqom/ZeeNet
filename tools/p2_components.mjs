@@ -1477,6 +1477,116 @@ async function testP3Contacts(browser) {
   await context.close()
 }
 
+async function testP3OtpSettings(browser) {
+  const { context, page } = await openScenario(
+    browser,
+    'p3-otp-settings',
+    320,
+    800
+  )
+  await page.locator('[name=from]').waitFor()
+  await assertNoOverflow(page, 'p3 otp settings 320')
+  let requests = await p3Requests(page)
+  assert.deepEqual(
+    requests.map((request) => request.method + ' ' + request.path),
+    ['GET settings/otp']
+  )
+  assert.equal(await page.locator('[name=from]').inputValue(), '500010')
+  assert.equal(await page.locator('[name=variable]').inputValue(), 'verification-code')
+  assert.equal(await page.locator('[name=mode]').inputValue(), 'pattern')
+  assert.equal(await page.locator('[name=pattern_id]').inputValue(), '1891')
+  assert.equal(await page.locator('[name=format]').inputValue(), 'string')
+  assert.equal(await page.locator('[name=template]').count(), 0)
+  assert.match(await page.locator('body').innerText(), /verification-code/)
+  assert.equal((await page.locator('body').innerText()).includes('token'), false)
+
+  await page.locator('[name=mode]').selectOption('text')
+  assert.equal(await page.locator('[name=pattern_id]').count(), 0)
+  assert.equal(await page.locator('[name=format]').count(), 0)
+  const template = page.locator('[name=template]')
+  await template.waitFor()
+  assert.equal(await template.inputValue(), 'کد ورود شما: {code}')
+  await page.locator('[name=variable]').fill('login-code')
+  await page.locator('[name=password]').fill('current-pass-123')
+
+  await template.fill('متن بدون جایگزین')
+  await page.getByRole('button', { name: 'بررسی اتصال و ذخیره' }).click()
+  await page.getByRole('alert').waitFor()
+  assert.match(
+    await page.getByRole('alert').innerText(),
+    /مقادیر واردشده معتبر نیستند/
+  )
+  assert.equal((await p3Requests(page)).length, 1)
+
+  await template.fill('کد تایید شما: {code}')
+  await page.getByRole('button', { name: 'بررسی اتصال و ذخیره' }).click()
+  await page
+    .getByRole('status')
+    .filter({ hasText: /تنظیمات ذخیره شد/ })
+    .waitFor()
+  requests = await p3Requests(page)
+  assert.equal(requests.length, 2)
+  const textPut = requests[1]
+  assert.equal(textPut.method, 'PUT')
+  assert.equal(textPut.path, 'settings/otp')
+  assert.equal(textPut.csrf, 'csrf-token')
+  assert.deepEqual(textPut.body, {
+    mode: 'text',
+    from: '500010',
+    variable: 'login-code',
+    template: 'کد تایید شما: {code}',
+    token: '',
+    password: 'current-pass-123',
+  })
+  assert.equal(await page.locator('[name=token]').inputValue(), '')
+  assert.equal(await page.locator('[name=password]').inputValue(), '')
+  await shot(page, 'p3-otp-settings-text-320')
+
+  await page.locator('[name=mode]').selectOption('pattern')
+  assert.equal(await template.count(), 0)
+  const patternId = page.locator('[name=pattern_id]')
+  await patternId.waitFor()
+  assert.equal(await patternId.inputValue(), '1891')
+  assert.equal(await page.locator('[name=format]').inputValue(), 'string')
+  await page.locator('[name=mode]').selectOption('text')
+  await template.waitFor()
+  assert.equal(await template.inputValue(), 'کد تایید شما: {code}')
+  await page.locator('[name=mode]').selectOption('pattern')
+  await patternId.waitFor()
+  assert.equal(await patternId.inputValue(), '1891')
+  await patternId.fill('77')
+  await page.locator('[name=format]').selectOption('object')
+  await page.locator('[name=variable]').fill('verification-code')
+  await page.locator('[name=password]').fill('current-pass-123')
+  await page.getByRole('button', { name: 'بررسی اتصال و ذخیره' }).click()
+  await page
+    .getByRole('status')
+    .filter({ hasText: /تنظیمات ذخیره شد/ })
+    .waitFor()
+  requests = await p3Requests(page)
+  assert.equal(requests.length, 3)
+  assert.deepEqual(requests[2].body, {
+    mode: 'pattern',
+    from: '500010',
+    variable: 'verification-code',
+    pattern_id: '77',
+    format: 'object',
+    token: '',
+    password: 'current-pass-123',
+  })
+  await page.locator('[name=mode]').selectOption('text')
+  await template.waitFor()
+  assert.equal(await template.inputValue(), 'کد تایید شما: {code}')
+  await page.locator('[name=mode]').selectOption('pattern')
+  await patternId.waitFor()
+  assert.equal(await patternId.inputValue(), '77')
+  assert.equal(await page.locator('[name=format]').inputValue(), 'object')
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.evaluate(() => document.fonts.ready)
+  await shot(page, 'p3-otp-settings-pattern-1280')
+  await context.close()
+}
+
 const browser = await chromium.launch({ ...(process.env.ZN_BROWSER_CHANNEL === 'bundled' ? {} : { channel: 'msedge' }), headless: true })
 try {
   await testMoney(browser)
@@ -1488,11 +1598,12 @@ try {
   await testP3SignUp(browser)
   await testP3ForgotPassword(browser)
   await testP3Identity(browser)
+  await testP3OtpSettings(browser)
   await testP3Recipients(browser)
   await testP3AdminIdentity(browser)
   await testP3Contacts(browser)
   console.log(
-    'PASS isolated P2 + P3 components: money/Jalali/table/advanced/detail/recipient and P3 sign-up/recovery lifecycle, identity readiness/upload/submit, recipients builder/gate/history, admin identity review/decision/filter/download, contacts support-read-only/customer create/search/import preview+replace-confirm+commit/detail; 320px no-overflow and screenshots captured'
+    'PASS isolated P2 + P3 components: money/Jalali/table/advanced/detail/recipient and P3 sign-up/recovery lifecycle, OTP settings delivery modes, identity readiness/upload/submit, recipients builder/gate/history, admin identity review/decision/filter/download, contacts support-read-only/customer create/search/import preview+replace-confirm+commit/detail; 320px no-overflow and screenshots captured'
   )
 } finally {
   await browser.close()

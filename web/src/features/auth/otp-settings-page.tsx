@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { otpSettingsSchema, panelRequest } from '@/stores/auth-store'
 import { usePanelSession } from '@/features/auth/session-context'
 import { Button } from '@/components/ui/button'
@@ -13,10 +13,12 @@ import { OtpSettings } from './otp-settings'
 
 export function OtpSettingsPage() {
   const session = usePanelSession()
+  const queryClient = useQueryClient()
   const allowed =
     session.role === 'admin' && session.can_configure && !session.support_id
+  const queryKey = ['otp-settings', session.actor_id, session.csrf]
   const settings = useQuery({
-    queryKey: ['otp-settings', session.actor_id, session.csrf],
+    queryKey,
     queryFn: async ({ signal }) =>
       otpSettingsSchema.parse(
         await panelRequest(
@@ -41,7 +43,8 @@ export function OtpSettingsPage() {
           تنظیمات پیامک ورود
         </h2>
         <p className='text-muted-foreground text-sm leading-6'>
-          خط فرستنده، شماره الگو، نام متغیر کد و توکن سرویس قم اس‌ام‌اس.
+          روش ارسال (الگوی پیامک یا متن دلخواه)، خط فرستنده، نام متغیر کد ورود و
+          توکن سرویس قم اس‌ام‌اس.
         </p>
       </div>
       {!allowed ? (
@@ -84,7 +87,11 @@ export function OtpSettingsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <OtpSettings initial={settings.data} csrf={session.csrf} />
+            <OtpSettings
+              initial={settings.data}
+              csrf={session.csrf}
+              onSaved={(saved) => queryClient.setQueryData(queryKey, saved)}
+            />
           </CardContent>
         </Card>
       )}

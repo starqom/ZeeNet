@@ -106,10 +106,15 @@ export const supportTargetsSchema = z.object({
 export type SupportTargetsResponse = z.infer<typeof supportTargetsSchema>
 
 export const otpSettingsSchema = z.object({
-  from: z.string(),
-  pattern_id: z.union([z.number(), z.string()]),
-  variable: z.string(),
+  from: z.string().min(1),
+  mode: z.enum(['pattern', 'text']),
+  pattern_id: z.union([
+    z.number().int().positive(),
+    z.string().regex(/^[0-9]+$/),
+  ]),
+  variable: z.string().min(1),
   format: z.enum(['string', 'object']),
+  template: z.string().min(1),
 })
 export type OtpSettingsValues = z.infer<typeof otpSettingsSchema>
 

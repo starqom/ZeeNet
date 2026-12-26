@@ -67,6 +67,8 @@ import {
   formatCountdown,
   remainingSeconds,
 } from '../web/src/shared/auth.ts'
+import * as authShared from '../web/src/shared/auth.ts'
+import { otpSettingsSchema } from '../web/src/stores/auth-store.ts'
 
 function memoryStorage() {
   const map = new Map()
@@ -557,6 +559,107 @@ assert.equal(formatCountdown(65), '1:05')
 assert.equal(formatCountdown(-5), '0:00')
 assert.equal(formatCountdown(59.9), '0:59')
 
+// P3 OTP delivery settings: mode/template schema and conditional request payloads.
+const otpTextSettings = {
+  from: '500010',
+  mode: 'text',
+  pattern_id: 1891,
+  variable: 'verification-code',
+  format: 'string',
+  template: 'کد ورود شما: {code}',
+}
+const parsedOtpSettings = otpSettingsSchema.parse(otpTextSettings)
+assert.equal(parsedOtpSettings.mode, 'text')
+assert.equal(parsedOtpSettings.template, 'کد ورود شما: {code}')
+assert.equal(parsedOtpSettings.variable, 'verification-code')
+assert.equal(
+  otpSettingsSchema.safeParse({ ...otpTextSettings, mode: 'voice' }).success,
+  false
+)
+assert.equal(
+  otpSettingsSchema.safeParse({ ...otpTextSettings, template: '' }).success,
+  false
+)
+const { template: _omittedTemplate, ...withoutTemplate } = otpTextSettings
+assert.equal(otpSettingsSchema.safeParse(withoutTemplate).success, false)
+
+assert.equal(typeof authShared.otpSettingsPayload, 'function')
+assert.deepEqual(
+  authShared.otpSettingsPayload({
+    mode: 'pattern',
+    from: '500010',
+    variable: 'login-code',
+    pattern_id: '77',
+    format: 'object',
+    template: 'باید در حالت الگو حذف شود: {code}',
+  }),
+  {
+    mode: 'pattern',
+    from: '500010',
+    variable: 'login-code',
+    pattern_id: '77',
+    format: 'object',
+  }
+)
+assert.deepEqual(
+  authShared.otpSettingsPayload({
+    mode: 'text',
+    from: '500010',
+    variable: 'login-code',
+    template: 'کد تایید شما: {code}',
+    pattern_id: '12',
+    format: 'string',
+  }),
+  {
+    mode: 'text',
+    from: '500010',
+    variable: 'login-code',
+    template: 'کد تایید شما: {code}',
+  }
+)
+assert.throws(
+  () =>
+    authShared.otpSettingsPayload({
+      mode: 'text',
+      from: '500010',
+      variable: 'verification-code',
+      template: 'بدون جایگزین کد',
+    }),
+  /422/
+)
+assert.throws(
+  () =>
+    authShared.otpSettingsPayload({
+      mode: 'voice',
+      from: '500010',
+      variable: 'verification-code',
+      template: 'کد: {code}',
+    }),
+  /422/
+)
+assert.throws(
+  () =>
+    authShared.otpSettingsPayload({
+      mode: 'pattern',
+      from: '500010',
+      variable: '',
+      pattern_id: '77',
+      format: 'string',
+    }),
+  /422/
+)
+assert.throws(
+  () =>
+    authShared.otpSettingsPayload({
+      mode: 'pattern',
+      from: '500010',
+      variable: 'verification-code',
+      pattern_id: '',
+      format: 'string',
+    }),
+  /422/
+)
+
 console.log(
-  'PASS P2-06..P2-10 + P3 shared helpers (labels, readiness, recipient payloads, contacts query, import mapping, auth errors/countdowns)'
+  'PASS P2-06..P2-10 + P3 shared helpers (labels, readiness, recipient payloads, contacts query, import mapping, auth errors/countdowns, OTP delivery settings)'
 )

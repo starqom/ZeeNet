@@ -18,13 +18,39 @@ final class OtpSettingsController
 
     private function fields(Request $request, bool $first): array
     {
-        return $request->validate([
+        $mode = $request->input('mode', 'pattern');
+        $isPattern = $mode === 'pattern';
+
+        $data = $request->validate([
             'token' => [$first ? 'required' : 'nullable', 'string', 'max:1024', 'regex:/\A[!-~]+\z/'],
             'from' => ['required', 'string', 'regex:/\A\+?[0-9]{3,20}\z/'],
-            'pattern_id' => ['required', 'integer', 'min:1', 'max:2147483647'],
+            'mode' => ['sometimes', 'required', 'in:pattern,text'],
+            'pattern_id' => [$isPattern ? 'required' : 'nullable', 'integer', 'min:1', 'max:2147483647'],
             'variable' => ['required', 'string', 'regex:/\A[a-zA-Z_][a-zA-Z0-9_-]{0,63}\z/'],
-            'format' => ['required', 'in:string,object'],
+            'format' => [$isPattern ? 'required' : 'nullable', 'in:string,object'],
+            'template' => [
+                $mode === 'text' ? 'required' : 'nullable', 'string', 'max:500',
+                function (string $attribute, mixed $value, \Closure $fail) use ($mode): void {
+                    if (! is_string($value)) {
+                        return;
+                    }
+                    if (preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $value) === 1) {
+                        $fail('متن پیامک شامل نویسه‌های کنترلی غیرمجاز است.');
+                    }
+                    if ($mode === 'text' && ! str_contains($value, '{code}')) {
+                        $fail('متن پیامک باید شامل جای‌نگهدار {code} باشد.');
+                    }
+                },
+            ],
         ]);
+        $data['mode'] = $isPattern ? 'pattern' : 'text';
+        if ($isPattern) {
+            unset($data['template']);
+        } else {
+            unset($data['pattern_id'], $data['format']);
+        }
+
+        return $data;
     }
 
     public function setup(Request $request)

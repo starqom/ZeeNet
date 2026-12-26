@@ -52,3 +52,39 @@ export function formatCountdown(seconds: number): string {
   const rest = safe % 60
   return `${minutes}:${String(rest).padStart(2, '0')}`
 }
+
+export type OtpSettingsMode = 'pattern' | 'text'
+export type OtpSettingsInput = {
+  mode?: unknown
+  from?: unknown
+  variable?: unknown
+  pattern_id?: unknown
+  format?: unknown
+  template?: unknown
+}
+
+export function otpSettingsPayload(values: OtpSettingsInput) {
+  const mode = values.mode
+  if (mode !== 'pattern' && mode !== 'text') throw new Error('422')
+  const from = typeof values.from === 'string' ? values.from.trim() : ''
+  const variable =
+    typeof values.variable === 'string' ? values.variable.trim() : ''
+  if (from === '' || variable === '') throw new Error('422')
+  if (mode === 'text') {
+    const template = typeof values.template === 'string' ? values.template : ''
+    if (!template.includes('{code}')) throw new Error('422')
+    return { mode, from, variable, template }
+  }
+  const patternId =
+    typeof values.pattern_id === 'string'
+      ? values.pattern_id.trim()
+      : typeof values.pattern_id === 'number'
+        ? String(values.pattern_id)
+        : ''
+  const format =
+    values.format === 'string' || values.format === 'object'
+      ? values.format
+      : null
+  if (patternId === '' || format === null) throw new Error('422')
+  return { mode, from, variable, pattern_id: patternId, format }
+}

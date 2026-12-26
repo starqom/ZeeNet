@@ -17,6 +17,7 @@ import { IdentityPage } from '@/features/identity/identity-page'
 import { ContactsPage } from '@/features/contacts/contacts-page'
 import { RecipientsPage } from '@/features/recipients/recipients-page'
 import { AdminIdentityPage } from '@/features/admin-identity/admin-identity-page'
+import { OtpSettingsPage } from '@/features/auth/otp-settings-page'
 
 const NOW = '2026-12-25T10:00:00.000Z'
 
@@ -949,6 +950,53 @@ function ForgotPasswordScenario() {
   )
 }
 
+function OtpSettingsScenario() {
+  useMock(
+    (request, state) => {
+      if (request.method === 'GET' && request.path === 'settings/otp') {
+        return { json: state.settings }
+      }
+      if (request.method === 'PUT' && request.path === 'settings/otp') {
+        state.updates.push(request.body)
+        const body = request.body ?? {}
+        state.settings = {
+          from: body.from ?? state.settings.from,
+          mode: body.mode ?? state.settings.mode,
+          pattern_id: body.pattern_id ?? state.settings.pattern_id,
+          variable: body.variable ?? state.settings.variable,
+          format: body.format ?? state.settings.format,
+          template: body.template ?? state.settings.template,
+        }
+        return { json: state.settings }
+      }
+      return { status: 404, json: { message: 'not found: ' + request.path } }
+    },
+    {
+      updates: [],
+      settings: {
+        from: '500010',
+        mode: 'pattern',
+        pattern_id: 1891,
+        variable: 'verification-code',
+        format: 'string',
+        template: 'کد ورود شما: {code}',
+      },
+    }
+  )
+  const session = makeSession({
+    role: 'admin',
+    can_configure: true,
+    actor_id: ACTOR_ADMIN,
+    account_id: null,
+    identity_status: null,
+  })
+  return (
+    <P3Providers session={session}>
+      <OtpSettingsPage />
+    </P3Providers>
+  )
+}
+
 export function P3Scenario({
   scenario,
   variant,
@@ -956,6 +1004,7 @@ export function P3Scenario({
   scenario: string
   variant: string
 }) {
+  if (scenario === 'p3-otp-settings') return <OtpSettingsScenario />
   if (scenario === 'p3-recipients')
     return <RecipientsScenario variant={variant} />
   if (scenario === 'p3-admin-identity')

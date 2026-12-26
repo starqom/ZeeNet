@@ -699,6 +699,9 @@ try {
         can_configure: false,
         actor_id: IDS.admin,
         role: 'admin',
+        mobile_verified: true,
+        identity_status: null,
+        admin_permissions: [],
         account_id: IDS.accountB,
         support_id: crypto.randomUUID(),
         csrf: adminCsrf,
@@ -741,6 +744,9 @@ try {
           can_configure: false,
           actor_id: IDS.admin,
           role: 'admin',
+          mobile_verified: true,
+          identity_status: null,
+          admin_permissions: [],
           account_id: IDS.accountA,
           support_id: crypto.randomUUID(),
           csrf: adminCsrf,
@@ -928,6 +934,12 @@ try {
   const settingsJson = await settingsResponse.json()
   assert.equal(Object.prototype.hasOwnProperty.call(settingsJson, 'token'), false)
   assert.equal(JSON.stringify(settingsJson).includes(fixtureToken), false)
+  assert.equal(settingsJson.from, '1234')
+  assert.equal(settingsJson.mode, 'pattern')
+  assert.equal(settingsJson.pattern_id, 12)
+  assert.equal(settingsJson.variable, 'code')
+  assert.equal(settingsJson.format, 'string')
+  assert.equal(settingsJson.template, 'کد ورود شما: {code}')
   await admin.getByRole('heading', { name: 'تنظیمات پیامک ورود', exact: true }).waitFor()
   assert.equal(new URL(admin.url()).pathname, '/settings/otp')
   const settingsNavLink = admin
@@ -942,8 +954,11 @@ try {
     1
   )
   assert.equal(await admin.locator('[name=from]').inputValue(), '1234')
+  assert.equal(await admin.locator('[name=mode]').inputValue(), 'pattern')
   assert.equal(await admin.locator('[name=pattern_id]').inputValue(), '12')
   assert.equal(await admin.locator('[name=variable]').inputValue(), 'code')
+  assert.equal(await admin.locator('[name=format]').inputValue(), 'string')
+  assert.equal(await admin.locator('[name=template]').count(), 0)
   assert.equal(await admin.locator('[name=token]').inputValue(), '')
   assert.equal(await admin.locator('[name=token]').getAttribute('type'), 'password')
   assert.equal((await admin.locator('body').innerText()).includes(fixtureToken), false)
@@ -954,15 +969,59 @@ try {
   await admin.locator('[name=from]').waitFor()
   assert.equal(await admin.locator('[name=from]').inputValue(), '1234')
   await admin.locator('[name=password]').fill('wrong-synthetic-password')
+  const patternRequestPromise = admin.waitForRequest(
+    (r) => r.url() === origin + '/api/v1/settings/otp' && r.method() === 'PUT'
+  )
   const wrongPassword = admin.waitForResponse(
     (r) => r.url() === origin + '/api/v1/settings/otp' && r.request().method() === 'PUT'
   )
   await admin.getByRole('button', { name: 'بررسی اتصال و ذخیره' }).click()
   assert.equal((await wrongPassword).status(), 403)
+  assert.deepEqual((await patternRequestPromise).postDataJSON(), {
+    mode: 'pattern',
+    from: '1234',
+    variable: 'code',
+    pattern_id: '12',
+    format: 'string',
+    token: '',
+    password: 'wrong-synthetic-password',
+  })
   await admin
     .getByText('مجوز یا رمز عبور واردشده معتبر نیست.')
     .waitFor()
-  assert.equal((await browserFetch(admin, 'settings/otp')).body.from, '1234')
+
+  await admin.locator('[name=mode]').selectOption('text')
+  assert.equal(await admin.locator('[name=pattern_id]').count(), 0)
+  assert.equal(await admin.locator('[name=format]').count(), 0)
+  assert.equal(
+    await admin.locator('[name=template]').inputValue(),
+    'کد ورود شما: {code}'
+  )
+  await admin.locator('[name=variable]').fill('login-code')
+  await admin.locator('[name=template]').fill('کد سفارشی شما: {code}')
+  await admin.screenshot({ path: '.zeenet/local/ui/zn-r1-otp-settings-text.png' })
+  const textRequestPromise = admin.waitForRequest(
+    (r) => r.url() === origin + '/api/v1/settings/otp' && r.method() === 'PUT'
+  )
+  const textWrongPassword = admin.waitForResponse(
+    (r) => r.url() === origin + '/api/v1/settings/otp' && r.request().method() === 'PUT'
+  )
+  await admin.getByRole('button', { name: 'بررسی اتصال و ذخیره' }).click()
+  assert.equal((await textWrongPassword).status(), 403)
+  assert.deepEqual((await textRequestPromise).postDataJSON(), {
+    mode: 'text',
+    from: '1234',
+    variable: 'login-code',
+    template: 'کد سفارشی شما: {code}',
+    token: '',
+    password: 'wrong-synthetic-password',
+  })
+  const unchangedSettings = await browserFetch(admin, 'settings/otp')
+  assert.equal(unchangedSettings.body.from, '1234')
+  assert.equal(unchangedSettings.body.mode, 'pattern')
+  assert.equal(unchangedSettings.body.variable, 'code')
+  assert.equal(unchangedSettings.body.template, 'کد ورود شما: {code}')
+  assert.equal(unchangedSettings.body.pattern_id, 12)
 
   // A second cookie-independent admin session can hold another target at the same time.
   const secondContext = await browser.newContext({
@@ -2308,6 +2367,9 @@ try {
     ),
     [
       ['داشبورد', 'ready'],
+      ['احراز هویت', 'ready'],
+      ['دفترچه مخاطبین', 'ready'],
+      ['گیرندگان', 'ready'],
       ['پروفایل', 'ready'],
       ['مرکز تنظیمات', 'ready'],
       ['امنیت حساب', 'under_construction'],

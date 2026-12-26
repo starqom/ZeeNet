@@ -157,7 +157,45 @@
                       "type": "boolean"
                     },
                     "defaults": {
-                      "type": "object"
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "from": {
+                          "type": "string"
+                        },
+                        "mode": {
+                          "enum": [
+                            "pattern",
+                            "text"
+                          ]
+                        },
+                        "pattern_id": {
+                          "oneOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2147483647
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]{0,9}$"
+                            }
+                          ],
+                          "description": "Default pattern ID for first-run setup."
+                        },
+                        "variable": {
+                          "type": "string"
+                        },
+                        "format": {
+                          "enum": [
+                            "string",
+                            "object"
+                          ]
+                        },
+                        "template": {
+                          "type": "string"
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -619,22 +657,34 @@
                 "additionalProperties": false,
                 "properties": {
                   "from": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^\\+?[0-9]{3,20}$"
                   },
-                  "variable": {
-                    "type": "string"
+                  "mode": {
+                    "enum": [
+                      "pattern",
+                      "text"
+                    ],
+                    "default": "pattern",
+                    "description": "Defaults to pattern; inactive mode fields are ignored and retained from prior settings."
                   },
                   "pattern_id": {
                     "oneOf": [
                       {
                         "type": "integer",
-                        "minimum": 1
+                        "minimum": 1,
+                        "maximum": 2147483647
                       },
                       {
                         "type": "string",
-                        "pattern": "^[0-9]+$"
+                        "pattern": "^[1-9][0-9]{0,9}$"
                       }
-                    ]
+                    ],
+                    "description": "Required for mode=pattern; 1..2147483647 (integer or decimal string)."
+                  },
+                  "variable": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z_][a-zA-Z0-9_-]{0,63}$"
                   },
                   "format": {
                     "enum": [
@@ -642,8 +692,15 @@
                       "object"
                     ]
                   },
+                  "template": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
                   "token": {
                     "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024,
+                    "pattern": "^[!-~]+$",
                     "writeOnly": true
                   },
                   "setup_key": {
@@ -669,13 +726,43 @@
                 "required": [
                   "from",
                   "variable",
-                  "pattern_id",
-                  "format",
                   "token",
                   "setup_key",
                   "mobile",
                   "password",
                   "password_confirmation"
+                ],
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "mode": {
+                          "const": "text"
+                        }
+                      },
+                      "required": [
+                        "mode"
+                      ]
+                    },
+                    "then": {
+                      "required": [
+                        "template"
+                      ],
+                      "properties": {
+                        "template": {
+                          "type": "string",
+                          "maxLength": 500,
+                          "pattern": "\\{code\\}"
+                        }
+                      }
+                    },
+                    "else": {
+                      "required": [
+                        "pattern_id",
+                        "format"
+                      ]
+                    }
+                  }
                 ]
               }
             }
@@ -703,33 +790,38 @@
                     "from": {
                       "type": "string"
                     },
-                    "variable": {
-                      "type": "string"
+                    "mode": {
+                      "enum": [
+                        "pattern",
+                        "text"
+                      ]
                     },
                     "pattern_id": {
-                      "oneOf": [
-                        {
-                          "type": "integer",
-                          "minimum": 1
-                        },
-                        {
-                          "type": "string",
-                          "pattern": "^[0-9]+$"
-                        }
-                      ]
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2147483647
+                    },
+                    "variable": {
+                      "type": "string"
                     },
                     "format": {
                       "enum": [
                         "string",
                         "object"
                       ]
+                    },
+                    "template": {
+                      "type": "string",
+                      "maxLength": 500
                     }
                   },
                   "required": [
                     "from",
-                    "variable",
+                    "mode",
                     "pattern_id",
-                    "format"
+                    "variable",
+                    "format",
+                    "template"
                   ]
                 }
               }
@@ -762,33 +854,38 @@
                     "from": {
                       "type": "string"
                     },
-                    "variable": {
-                      "type": "string"
+                    "mode": {
+                      "enum": [
+                        "pattern",
+                        "text"
+                      ]
                     },
                     "pattern_id": {
-                      "oneOf": [
-                        {
-                          "type": "integer",
-                          "minimum": 1
-                        },
-                        {
-                          "type": "string",
-                          "pattern": "^[0-9]+$"
-                        }
-                      ]
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2147483647
+                    },
+                    "variable": {
+                      "type": "string"
                     },
                     "format": {
                       "enum": [
                         "string",
                         "object"
                       ]
+                    },
+                    "template": {
+                      "type": "string",
+                      "maxLength": 500
                     }
                   },
                   "required": [
                     "from",
-                    "variable",
+                    "mode",
                     "pattern_id",
-                    "format"
+                    "variable",
+                    "format",
+                    "template"
                   ]
                 }
               }
@@ -832,28 +929,45 @@
                 "additionalProperties": false,
                 "properties": {
                   "from": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^\\+?[0-9]{3,20}$"
                   },
-                  "variable": {
-                    "type": "string"
+                  "mode": {
+                    "enum": [
+                      "pattern",
+                      "text"
+                    ],
+                    "default": "pattern",
+                    "description": "Defaults to pattern. Fields for the inactive mode are ignored and prior stored values are retained; inactive values are never persisted as null."
                   },
                   "pattern_id": {
                     "oneOf": [
                       {
                         "type": "integer",
-                        "minimum": 1
+                        "minimum": 1,
+                        "maximum": 2147483647
                       },
                       {
                         "type": "string",
-                        "pattern": "^[0-9]+$"
+                        "pattern": "^[1-9][0-9]{0,9}$"
                       }
-                    ]
+                    ],
+                    "description": "Required for mode=pattern; 1..2147483647 (integer or decimal string)."
+                  },
+                  "variable": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z_][a-zA-Z0-9_-]{0,63}$"
                   },
                   "format": {
                     "enum": [
                       "string",
                       "object"
                     ]
+                  },
+                  "template": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "Required for mode=text; must contain {code}, at most 500 characters, no control characters."
                   },
                   "password": {
                     "type": "string",
@@ -866,15 +980,46 @@
                       "string",
                       "null"
                     ],
-                    "writeOnly": true
+                    "writeOnly": true,
+                    "maxLength": 1024
                   }
                 },
                 "required": [
                   "from",
                   "variable",
-                  "pattern_id",
-                  "format",
                   "password"
+                ],
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "mode": {
+                          "const": "text"
+                        }
+                      },
+                      "required": [
+                        "mode"
+                      ]
+                    },
+                    "then": {
+                      "required": [
+                        "template"
+                      ],
+                      "properties": {
+                        "template": {
+                          "type": "string",
+                          "maxLength": 500,
+                          "pattern": "\\{code\\}"
+                        }
+                      }
+                    },
+                    "else": {
+                      "required": [
+                        "pattern_id",
+                        "format"
+                      ]
+                    }
+                  }
                 ]
               }
             }

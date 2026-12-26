@@ -31,7 +31,9 @@ final class OwnerSetupTest extends TestCase
                 ->assertJsonPath('defaults.from', '500010')
                 ->assertJsonPath('defaults.pattern_id', 1891)
                 ->assertJsonPath('defaults.variable', 'verification-code')
-                ->assertJsonPath('defaults.format', 'string');
+                ->assertJsonPath('defaults.format', 'string')
+                ->assertJsonPath('defaults.mode', 'pattern')
+                ->assertJsonPath('defaults.template', 'کد ورود شما: {code}');
             $cookie = config('session.cookie');
             $this->withCredentials()->withUnencryptedCookie($cookie, $response->getCookie($cookie, false)->getValue());
             $this->withHeader('X-CSRF-TOKEN', $response->json('csrf'));
@@ -70,7 +72,8 @@ final class OwnerSetupTest extends TestCase
         file_put_contents($setup, Str::random(48));
         file_put_contents($defaults, json_encode([
             'from' => '777', 'pattern_id' => 88, 'variable' => 'custom-code',
-            'format' => 'object', 'token' => 'never-return-this', 'extra' => 'hidden',
+            'format' => 'object', 'mode' => 'pattern', 'template' => 'کد سفارشی: {code}',
+            'token' => 'never-return-this', 'extra' => 'hidden',
         ], JSON_THROW_ON_ERROR));
         config([
             'zeenet.files.ZN_SETUP_FILE' => $setup,
@@ -84,6 +87,8 @@ final class OwnerSetupTest extends TestCase
                 ->assertJsonPath('defaults.pattern_id', 88)
                 ->assertJsonPath('defaults.variable', 'custom-code')
                 ->assertJsonPath('defaults.format', 'object')
+                ->assertJsonPath('defaults.mode', 'pattern')
+                ->assertJsonPath('defaults.template', 'کد سفارشی: {code}')
                 ->assertJsonMissingPath('defaults.token')
                 ->assertJsonMissingPath('defaults.extra');
             $this->assertStringNotContainsString('never-return-this', $response->getContent());
@@ -93,7 +98,9 @@ final class OwnerSetupTest extends TestCase
                 ->assertJsonPath('defaults.from', '500010')
                 ->assertJsonPath('defaults.pattern_id', 1891)
                 ->assertJsonPath('defaults.variable', 'verification-code')
-                ->assertJsonPath('defaults.format', 'string');
+                ->assertJsonPath('defaults.format', 'string')
+                ->assertJsonPath('defaults.mode', 'pattern')
+                ->assertJsonPath('defaults.template', 'کد ورود شما: {code}');
 
             file_put_contents($defaults, 'null');
             $this->getJson('/api/v1/csrf')->assertOk()
