@@ -104,6 +104,14 @@ class ProtectionTests(unittest.TestCase):
 
 
 class ContextTests(unittest.TestCase):
+    def test_consolidated_context_has_existing_unique_paths_and_hints(self):
+        for role in zn_context.ROLES:
+            result = zn_context.context("governance", role)
+            self.assertEqual(len(result["read_on_demand"]), len(set(result["read_on_demand"])))
+            self.assertTrue(set(result["section_hints"]).issubset(result["read_on_demand"]))
+        result = zn_context.context("governance", "qa")
+        self.assertIn("Consolidated Security and Access Requirements", result["section_hints"]["docs/01-requirements/business-requirements.md"])
+
     def test_six_roles(self):
         self.assertEqual(len(zn_context.ROLES), 6)
 

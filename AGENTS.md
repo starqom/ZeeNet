@@ -2,12 +2,12 @@
 
 ## Current owner direction (2026-12-25)
 
-The owner authorized the engineering-method upgrade (six specialist roles, CI quality gates, server-side PR publication, targeted context, TDD, monitoring and release automation), without running Codex or Docker for this round. This is a governance/tooling candidate, not P3/P4 authorization or a product-stack migration. See [engineering workflow](docs/06-operations/engineering-workflow.md). Historical decisions and receipts remain in project memory and the handoff.
+The owner authorized the engineering-method upgrade (six specialist roles, CI quality gates, server-side PR publication, targeted context, TDD, monitoring and release automation), without running Codex or Docker for this round. The engineering-method changes were published through PR #1; documentation consolidation is separately owner-authorized and does not authorize P3/P4 or a product-stack migration. See [engineering workflow](docs/06-operations/engineering-workflow.md). Historical decisions and receipts remain in project memory and the handoff.
 
 ## Start here (read narrowly)
 
 1. Read the current [authority](docs/00-governance/authority-and-change-control.md) and this file; use `python -B tools/zn_context.py --task P2-01 --role architect` with the actual authorized row/role. For governance outside a row use `--task governance`.
-2. Read only the returned canonical documents, applicable ledger row, latest relevant handoff section and changed code. Do not copy entire archives or rerun successful same-revision checks without cause.
+2. Read only the returned canonical documents and role-specific section hints, applicable ledger row, latest relevant handoff section and changed code. Do not copy entire archives or rerun successful same-revision checks without cause.
 3. Before any write verify current main SHA, clean baseline, scope and an active [writer lease](docs/06-operations/writer-lease-workflow.md). The only plan status source is [plan-status.json](docs/07-plan/plan-status.json); do not change status without real evidence and independent review.
 
 ## Six specialist roles (plus the commander)
@@ -21,7 +21,7 @@ The owner authorized the engineering-method upgrade (six specialist roles, CI qu
 | `zn-qa` | Tests, security checks and independent code review; no self-approval |
 | `zn-platform` | GitHub, CI/CD, governance, safety, monitoring and release |
 
-Commander assigns only necessary work, serially when agent work is used, carries concise handoff evidence, and performs ordinary deterministic work with scripts rather than model calls. Reviewer must be independent of change author; no synthetic reviewer/session/test claims. Roles define responsibilities, not automatically installed agents.
+Commander assigns only necessary work, serially when agent work is used, carries concise handoff evidence, and performs ordinary deterministic work with scripts rather than model calls. Reviewer must be independent of change author; no synthetic reviewer/session/test claims. Six canonical GitHub profiles in [agent definitions](.github/agents) generate the six project-local OpenCode subagents in [.opencode/agents](.opencode/agents). Run `python -B tools/zn_agents.py check` for drift and `audit` before migrating old local files; global/runtime discovery remains a separate check. Read-only roles have edit/shell denied and writer roles ask for authorization in OpenCode. Do not use blanket auto-approval. Only the commander coordinates roles; subagents may not launch nested agents.
 
 ## Non-negotiable rules
 
