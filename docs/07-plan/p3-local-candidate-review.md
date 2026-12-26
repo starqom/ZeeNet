@@ -1,12 +1,13 @@
 # P3 Local Candidate Implementation and Independent QA Review
 
-Current PR #3 candidate head is `ed4e7deaa45042de50dd0c25d4001884a78d11e9` against
-`main` base `7a59293f64560919579ffbcfb07c5e0baf991282` on isolated branch
-`p3/identity-contacts-recipients-20261225` (earlier rounds below started from
+Current PR #3 code/test head is `71e10ecccb915699c3f2a4d6ab3498b3d26993d1` (with this
+final pre-merge documentation checkpoint immediately following it on the same
+branch) against `main` base `7a59293f64560919579ffbcfb07c5e0baf991282` on isolated
+branch `p3/identity-contacts-recipients-20261225` (earlier rounds started from
 `ab4d50ad4e7efc1c63c5b6bcb0ddeeae499ae0b6`; PR #2 was merged into the branch at
 `02fccdf`).
 
-Candidate commits:
+Substantive candidate commits:
 
 - `b4ba0f40fc07df793e7ab09c4c825a9f3280819b` — P3 backend, frontend, harness,
   tests, contracts and operation matrix.
@@ -16,12 +17,25 @@ Candidate commits:
   free-plan gift issuance.
 - `75afed89c4357e3a2349899340fe8b7db90109cd` — owner-authorized OTP delivery
   modes/variable/settings extension and QA blocker fixes.
+- `02fccdf` — merge reviewed PR #2 governance into the P3 branch.
+- `821d2e7` — OTP issuance, owner probe and identity integrity fixes; scoped
+  local gates and retained P11 evidence.
+- `4b055ed` — deterministic post-dispatch capture regression test.
+- `ed4e7de` — bind rotated resend challenge to the session before delivery.
+- `28bff98a295a950829445104df4cdbebf639a654` — administrator principal default
+  OTP ownership, nullable owner-only placeholder migration and fail-closed tests.
 
-This is local synthetic verification evidence only. All P3 rows P3-01..P3-09
-remain `pending` in [`plan-status.json`](plan-status.json); nothing here accepts
-a row, authorizes merge, deploys to `localhost:8282`, starts P4, or claims real
-SMS/provider, VPS/staging, second-member/device, D6, D7/GF-05, PERF-05 or
-Horizon evidence.
+Documentation checkpoints: `d725b51`, `1215c2a`, `810dd08`, `34325f0`,
+`a61df94`, `71e10ec`, and this final pre-merge/checkpoint round.
+
+Earlier-round synthetic verification below did not itself authorize merge or
+deployment. The later owner-directed finalization and independent QA/deployment
+checkpoints in this file govern this round and authorize only guarded PR #3
+integration plus local `live`-profile deployment after verified backup,
+restore and rollback drills. All P3 rows P3-01..P3-09 remain `pending` in
+[`plan-status.json`](plan-status.json); nothing here accepts a row, bypasses PR
+or protection, starts P4, or claims real SMS/provider, VPS/staging,
+second-member/device, D6, D7/GF-05, PERF-05 or Horizon evidence.
 
 ## Delivered scope mapped to plan rows
 
@@ -258,4 +272,6 @@ The owner subsequently directed finalizing all accumulated changes as the latest
 - **TDD GREEN:** `bash infra/panel.sh test test` → `OK (101 tests, 3545 assertions)` (`.zeenet/local/phpunit-admin-owner-final.log`). `AdminOtpOwnerTest` covers: admin without `otp_settings` row is owner, simulation login sends no provider request, `/api/v1/session` exposes `can_configure=true` and `/settings/otp` navigation, GET returns all eight schema-valid public defaults with no token/configuration; owner-only nullable placeholder can be configured through PUT password confirmation, stores encrypted token with admin owner and returns redacted settings with one credit lookup and no SMS send; migration backfills once for an existing admin, leaves the existing configured row byte/field-identical on re-run, and removes placeholders/restores not-null then re-applies; secondary admin and persisted `owner_id` mismatch stay fail-closed with no navigation/settings access.
 - **Refreshed served frontend:** `pnpm --dir web exec tsc -b --pretty false`, `pnpm --dir web run lint`, `pnpm --dir web run build` PASS; fresh `web/dist` is 84 files / 2,153,060 bytes with `index.html` sha256 `a2a005069aad1853bd3f2fcb4f97eef26991cbbda2da438ea83a6729225e92b5`; harness build and `node tools/p2_components.mjs` PASS; `node tools/p2_shared_tests.mjs` PASS. `tools/panel_smoke.mjs` expectations for the current-source `OTP settings` PUT payload now include the existing `enabled` and `provider` fields; rerun PASS (`.zeenet/local/panel-smoke-admin-owner-green.log`, screenshots under `.zeenet/local/ui/`).
 - **Static/local gates on `28bff98`:** `python -B tools/check_contracts.py` PASS (SMS fixture/negative checks, component schemas/references); `python -B tools/zn_ops.py scan --all` PASS (`files=578 findings=0`); `python -B -m unittest discover -s tools/tests -p 'test_*.py' -q` PASS (`Ran 27 tests ... OK`); `python -B tools/zn_quality.py --base 7a59293f64560919579ffbcfb07c5e0baf991282` PASS (static syntax, ledger, 239 local documentation links, safety scan, change/test pairing, 114 changed paths); `git diff --check 7a59293f64560919579ffbcfb07c5e0baf991282..HEAD` clean.
-- **Pending at this pre-merge checkpoint:** exact-head GitHub PR #3 checks on the final docs commit, independent read-only QA of this round, guarded merge to `main`, fresh live-profile backup/restore/rollback drill, local `live` deployment and post-deploy verification are recorded in the final checkpoint evidence after execution. No P3 acceptance, real provider/SMS call, external hosting, second-member/device, D6, D7/GF-05, PERF-05, Horizon/`ext-pcntl`, fresh-volume migration or P4 claim is made.
+- **Independent read-only QA (`71e10ec`): PASS, no blocking findings.** The reviewer verified module boundaries, fail-closed ownership/public-settings behavior, migration up/down and configured-row preservation, RED/GREEN logs, smoke expectation alignment and unchanged plan rows. Non-blocking notes addressed/recorded here: stale top-level review status and commit list (updated in this docs checkpoint), missing `AdminDirectory` binding mention in [module boundaries](../02-architecture/module-boundaries.md) (updated), `down()` deletes null-configuration rows (currently only the owner-only placeholder can be null), `DatabaseAdminDirectory` deterministically selects the lowest-id `admin` principal without filtering `disabled_at` (fail-closed edge), and the RED log ran 100 tests before the `down()`/re-up test made GREEN 101 tests. The QA environment lacked shell/git, so it inspected files/logs only and did not rerun tests/CI; the exact-head GitHub checks below were observed separately. This verdict is independent technical QA, not GitHub approval, merge authorization or row acceptance.
+- **Exact-head GitHub checks observed on `71e10ec`:** `static-gate` PASS (6s), `backend-gate` PASS (1m42s), `frontend-gate` PASS (1m22s), `lease-guard` PASS (2s), `trusted-lease-evaluator` PASS (7s); PR #3 `MERGEABLE`/`CLEAN` against `7a59293`. These must be re-observed on this docs commit's exact head before guarded merge.
+- **Pending at this pre-merge checkpoint:** exact-head GitHub PR #3 checks on this final docs commit, lease guard/refresh, independent docs-diff verification, guarded squash merge to `main`, fresh live-profile backup/restore/rollback drill, local `live` deployment and post-deploy verification are recorded in the final checkpoint evidence after execution. No P3 acceptance, real provider/SMS call, external hosting, second-member/device, D6, D7/GF-05, PERF-05, Horizon/`ext-pcntl`, fresh-volume migration or P4 claim is made.
