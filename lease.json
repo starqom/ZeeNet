@@ -14,9 +14,9 @@
     "previous_owner": "starqom",
     "reason": "resume"
   },
-  "released_at": null,
+  "released_at": "2026-12-26T12:38:37.431884Z",
   "schema": "zeenet-lease-v1",
   "session_id": "65774541-df58-4c88-a9ed-18f6903a6112",
-  "state": "active",
+  "state": "released",
   "ttl_seconds": 1800
 }
