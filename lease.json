@@ -1,16 +1,16 @@
 {
-  "acquired_at": "2026-12-26T12:52:59.521108Z",
+  "acquired_at": "2026-12-26T13:43:55.342701Z",
   "base_sha": "7a59293f64560919579ffbcfb07c5e0baf991282",
   "branch": "main",
   "device_id": "dev-e22fbd3c-c2dc-474f-8877-119087992548",
-  "expires_at": "2026-12-26T13:22:59.521108Z",
-  "heartbeat_at": "2026-12-26T12:52:59.521108Z",
-  "lease_id": "d850b1dd-49d3-4727-917e-db4ea7588fb3",
+  "expires_at": "2026-12-26T14:43:55.342701Z",
+  "heartbeat_at": "2026-12-26T13:43:55.342701Z",
+  "lease_id": "bfd9b090-bf60-4041-a702-59bdb95478b9",
   "owner": "starqom",
   "recovery": null,
-  "released_at": "2026-12-26T13:10:40.421388Z",
+  "released_at": null,
   "schema": "zeenet-lease-v1",
-  "session_id": "5ea0d124-7931-4abc-b75a-8fa07917cf69",
-  "state": "released",
-  "ttl_seconds": 1800
+  "session_id": "fb728765-29c3-4385-a451-31fc1dafc841",
+  "state": "active",
+  "ttl_seconds": 3600
 }
