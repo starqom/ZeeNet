@@ -25,18 +25,19 @@ CORE = ["AGENTS.md", "docs/00-governance/authority-and-change-control.md", "docs
 
 def context(task, role, root=ROOT):
     data = json.loads((root / "docs/07-plan/plan-status.json").read_text(encoding="utf-8"))
+    phase = None
     row = None
     if task != "governance":
-        rows = [r for p in data["phases"] for r in p["rows"] if r["id"] == task]
+        rows = [(p["id"], r) for p in data["phases"] for r in p["rows"] if r["id"] == task]
         if len(rows) != 1:
             raise ValueError("unrecognized task")
-        source = rows[0]
+        phase, source = rows[0]
         row = {k: source.get(k) for k in ("id", "status", "task", "evidence_required", "compliance_note")}
     paths = list(dict.fromkeys(CORE + ROLES[role]))
     if any(not (root / p).is_file() for p in paths):
         raise ValueError("canonical context path missing")
     return {"role": role, "task": task, "ledger": "docs/07-plan/plan-status.json",
-            "row": row, "read_on_demand": paths, "section_hints": SECTION_HINTS.get(role, {}),
+            "phase": phase, "row": row, "read_on_demand": paths, "section_hints": SECTION_HINTS.get(role, {}),
             "instruction": "Read only relevant sections; full receipt stays in ledger. Do not infer authority from this output."}
 
 

@@ -28,11 +28,32 @@ export type PanelNavigationCollapsible = z.infer<
 export type PanelNavigationItem = z.infer<typeof navigationItemSchema>
 export type PanelNavigationGroup = z.infer<typeof navigationGroupSchema>
 
+export const adminPermissionSchema = z.enum([
+  'admin.manage',
+  'identity.review',
+  'contacts.restore',
+  'line.manage',
+  'inbox.read',
+  'audit.read',
+])
+export type AdminPermissionValue = z.infer<typeof adminPermissionSchema>
+
+export const identityStatusSchema = z.enum([
+  'incomplete',
+  'submitted',
+  'approved',
+  'rejected',
+])
+export type IdentityStatusValue = z.infer<typeof identityStatusSchema>
+
 export const sessionSchema = z.object({
   diagnostics: z.boolean(),
   can_configure: z.boolean(),
   actor_id: z.uuid(),
   role: z.enum(['customer', 'admin']),
+  mobile_verified: z.boolean(),
+  identity_status: identityStatusSchema.nullable(),
+  admin_permissions: z.array(adminPermissionSchema),
   account_id: z.uuid().nullable(),
   support_id: z.uuid().nullable(),
   csrf: z.string().min(1),
@@ -85,10 +106,16 @@ export const supportTargetsSchema = z.object({
 export type SupportTargetsResponse = z.infer<typeof supportTargetsSchema>
 
 export const otpSettingsSchema = z.object({
-  from: z.string(),
-  pattern_id: z.union([z.number(), z.string()]),
-  variable: z.string(),
+  enabled: z.boolean().optional(),
+  from: z.string().min(1),
+  mode: z.enum(['pattern', 'text']),
+  pattern_id: z.union([
+    z.number().int().positive(),
+    z.string().regex(/^[0-9]+$/),
+  ]),
+  variable: z.string().min(1),
   format: z.enum(['string', 'object']),
+  template: z.string().min(1),
 })
 export type OtpSettingsValues = z.infer<typeof otpSettingsSchema>
 
@@ -115,6 +142,61 @@ export async function panelRequest(
   })
   if (!response.ok) throw new Error(String(response.status))
   return response.status === 204 ? null : response.json()
+}
+
+export async function panelUpload(
+  path: string,
+  form: FormData,
+  csrf?: string,
+  support?: string,
+  method = 'POST'
+) {
+  const response = await fetch('/api/v1/' + path, {
+    method,
+    cache: 'no-store',
+    credentials: 'same-origin',
+    headers: {
+      Accept: 'application/json',
+      ...(csrf && { 'X-CSRF-TOKEN': csrf }),
+      ...(support && { 'X-Support-Id': support }),
+    },
+    body: form,
+  })
+  if (!response.ok) throw new Error(String(response.status))
+  return response.status === 204 ? null : response.json()
+}
+
+export async function panelDownload(path: string, support?: string) {
+  const response = await fetch('/api/v1/' + path, {
+    cache: 'no-store',
+    credentials: 'same-origin',
+    headers: {
+      ...(support && { 'X-Support-Id': support }),
+    },
+  })
+  if (!response.ok) throw new Error(String(response.status))
+  const disposition = response.headers.get('Content-Disposition') ?? ''
+  const match = /filename="?([^";]+)"?/i.exec(disposition)
+  return {
+    blob: await response.blob(),
+    filename: match?.[1] ?? null,
+  }
+}
+
+export async function savePanelFile(
+  path: string,
+  fallbackName: string,
+  support?: string
+) {
+  const { blob, filename } = await panelDownload(path, support)
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = filename || fallbackName
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 export async function currentSession(signal?: AbortSignal) {

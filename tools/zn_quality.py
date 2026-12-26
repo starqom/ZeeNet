@@ -23,6 +23,10 @@ def changed_files(base, root=ROOT):
     return sorted(set(p for p in out.decode().split("\0") if p))
 
 
+def shell_check_path(path):
+    return path.as_posix()
+
+
 def test_pairing(paths, test_paths=None):
     test_paths = paths if test_paths is None else test_paths
     backend = any(p.startswith(BACKEND) and p.endswith(".php") for p in paths)
@@ -53,7 +57,7 @@ def gate(base, root=ROOT):
         if name.endswith(".py"):
             ast.parse(path.read_text(encoding="utf-8"), filename=name)
         elif name.endswith(".sh"):
-            subprocess.run(["bash", "-n", str(path)], cwd=root, check=True)
+            subprocess.run(["bash", "-n", shell_check_path(Path(name))], cwd=root, check=True)
     data = json.loads((root / "docs/07-plan/plan-status.json").read_text(encoding="utf-8"))
     zn_ops.validate_plan(data)
     links = zn_ops.check_markdown_links(root, existing)

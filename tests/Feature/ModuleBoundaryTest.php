@@ -40,14 +40,35 @@ final class ModuleBoundaryTest extends TestCase
 
         // Check table literals and SQL strings, including schema-qualified joins.
         $tables = ['accounts' => 'Accounts', 'readiness_observations' => 'Infrastructure'];
-        foreach (['panel_principals', 'panel_grants', 'login_challenges', 'support_sessions', 'panel_audit'] as $table) {
+        foreach (['panel_principals', 'panel_grants', 'login_challenges', 'support_sessions', 'panel_audit',
+            'panel_otp_challenges', 'panel_otp_deliveries', 'admin_permissions', 'identity_profiles', 'identity_documents'] as $table) {
             $tables[$table] = 'Accounts';
+        }
+        foreach (['notebooks', 'notebook_fields', 'contacts', 'notebook_memberships', 'contact_imports', 'contact_import_rows'] as $table) {
+            $tables[$table] = 'Contacts';
+        }
+        foreach (['gift_entitlements', 'wallet_ledger'] as $table) {
+            $tables[$table] = 'Finance';
+        }
+        foreach (['recipient_snapshots', 'recipient_snapshot_items'] as $table) {
+            $tables[$table] = 'Campaigns';
         }
         $tables['otp_settings'] = $tables['otp_dispatches'] = 'Providers';
         foreach (['outbox_messages', 'outbox_inbox', 'outbox_leases'] as $table) {
             $tables[$table] = 'SmsEngine';
         }
         foreach ((new NodeFinder)->findInstanceOf($nodes, Node\Scalar\String_::class) as $literal) {
+            // Admin capability keys (e.g. "contacts.restore") are authorization
+            // vocabulary, not database table references.
+            if (in_array($literal->value, \App\Modules\Accounts\AdminPermissions::KNOWN, true)) {
+                continue;
+            }
+            // Front-end route literals (e.g. "/contacts") are navigation paths,
+            // not SQL table references; SQL strings and bare identifiers are
+            // still scanned strictly.
+            if (preg_match('#\A/[A-Za-z0-9][A-Za-z0-9/_-]*\z#', $literal->value)) {
+                continue;
+            }
             foreach ($tables as $table => $writer) {
                 if ($owner !== $writer && preg_match('/\b'.preg_quote($table, '/').'\b/i', $literal->value)) {
                     $bad[] = $table;
@@ -80,6 +101,8 @@ final class ModuleBoundaryTest extends TestCase
         $this->assertNotEmpty($this->violations('Contacts', strtolower($private)));
         $this->assertNotEmpty($this->violations('Contacts', '<?php DB::table("accounts");'));
         $this->assertNotEmpty($this->violations('Contacts', '<?php DB::select("SELECT * FROM public.accounts");'));
+        $this->assertNotEmpty($this->violations('Accounts', '<?php DB::table("contacts");'));
+        $this->assertSame([], $this->violations('Accounts', '<?php $route = "/contacts";'));
         $this->assertNotEmpty($this->violations('SmsEngine', $public));
         $this->assertSame([], $this->violations('Contacts', $public));
     }

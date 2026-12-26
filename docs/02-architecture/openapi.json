@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ZeeNet local panel",
-    "version": "1.2.0",
-    "description": "ZeeNet API. Use a same-origin cookie and the CSRF header for state changes. Login checks mobile and password, then requires a session-bound SMS code."
+    "version": "1.3.0",
+    "description": "ZeeNet API. Use a same-origin cookie and the CSRF header for state changes. Login and registration/recovery verify mobile possession with a six-digit, two-minute, single-use OTP; identity verification is separate. Local simulation never sends real SMS and production requires a configured provider."
   },
   "paths": {
     "/api/v1/health": {
@@ -157,7 +157,45 @@
                       "type": "boolean"
                     },
                     "defaults": {
-                      "type": "object"
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "from": {
+                          "type": "string"
+                        },
+                        "mode": {
+                          "enum": [
+                            "pattern",
+                            "text"
+                          ]
+                        },
+                        "pattern_id": {
+                          "oneOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2147483647
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]{0,9}$"
+                            }
+                          ],
+                          "description": "Default pattern ID for first-run setup."
+                        },
+                        "variable": {
+                          "type": "string"
+                        },
+                        "format": {
+                          "enum": [
+                            "string",
+                            "object"
+                          ]
+                        },
+                        "template": {
+                          "type": "string"
+                        }
+                      }
                     }
                   },
                   "required": [
@@ -619,22 +657,34 @@
                 "additionalProperties": false,
                 "properties": {
                   "from": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^\\+?[0-9]{3,20}$"
                   },
-                  "variable": {
-                    "type": "string"
+                  "mode": {
+                    "enum": [
+                      "pattern",
+                      "text"
+                    ],
+                    "default": "pattern",
+                    "description": "Defaults to pattern; inactive mode fields are ignored and retained from prior settings."
                   },
                   "pattern_id": {
                     "oneOf": [
                       {
                         "type": "integer",
-                        "minimum": 1
+                        "minimum": 1,
+                        "maximum": 2147483647
                       },
                       {
                         "type": "string",
-                        "pattern": "^[0-9]+$"
+                        "pattern": "^[1-9][0-9]{0,9}$"
                       }
-                    ]
+                    ],
+                    "description": "Required for mode=pattern; 1..2147483647 (integer or decimal string)."
+                  },
+                  "variable": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z_][a-zA-Z0-9_-]{0,63}$"
                   },
                   "format": {
                     "enum": [
@@ -642,8 +692,16 @@
                       "object"
                     ]
                   },
+                  "template": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "Text mode requires the configured variable in braces or legacy {code}. Reject unmatched or unknown placeholders."
+                  },
                   "token": {
                     "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024,
+                    "pattern": "^[!-~]+$",
                     "writeOnly": true
                   },
                   "setup_key": {
@@ -664,18 +722,55 @@
                     "format": "password",
                     "writeOnly": true,
                     "maxLength": 72
+                  },
+                  "provider": {
+                    "const": "qmsms"
+                  },
+                  "enabled": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [
                   "from",
                   "variable",
-                  "pattern_id",
-                  "format",
                   "token",
                   "setup_key",
                   "mobile",
                   "password",
                   "password_confirmation"
+                ],
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "mode": {
+                          "const": "text"
+                        }
+                      },
+                      "required": [
+                        "mode"
+                      ]
+                    },
+                    "then": {
+                      "required": [
+                        "template"
+                      ],
+                      "properties": {
+                        "template": {
+                          "type": "string",
+                          "maxLength": 500,
+                          "pattern": "\\{[a-zA-Z_][a-zA-Z0-9_-]{0,63}\\}"
+                        }
+                      }
+                    },
+                    "else": {
+                      "required": [
+                        "pattern_id",
+                        "format"
+                      ]
+                    }
+                  }
                 ]
               }
             }
@@ -703,33 +798,46 @@
                     "from": {
                       "type": "string"
                     },
-                    "variable": {
-                      "type": "string"
+                    "mode": {
+                      "enum": [
+                        "pattern",
+                        "text"
+                      ]
                     },
                     "pattern_id": {
-                      "oneOf": [
-                        {
-                          "type": "integer",
-                          "minimum": 1
-                        },
-                        {
-                          "type": "string",
-                          "pattern": "^[0-9]+$"
-                        }
-                      ]
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2147483647
+                    },
+                    "variable": {
+                      "type": "string"
                     },
                     "format": {
                       "enum": [
                         "string",
                         "object"
                       ]
+                    },
+                    "template": {
+                      "type": "string",
+                      "maxLength": 500
+                    },
+                    "provider": {
+                      "const": "qmsms"
+                    },
+                    "enabled": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
                     "from",
-                    "variable",
+                    "mode",
                     "pattern_id",
-                    "format"
+                    "variable",
+                    "format",
+                    "template",
+                    "provider",
+                    "enabled"
                   ]
                 }
               }
@@ -762,33 +870,46 @@
                     "from": {
                       "type": "string"
                     },
-                    "variable": {
-                      "type": "string"
+                    "mode": {
+                      "enum": [
+                        "pattern",
+                        "text"
+                      ]
                     },
                     "pattern_id": {
-                      "oneOf": [
-                        {
-                          "type": "integer",
-                          "minimum": 1
-                        },
-                        {
-                          "type": "string",
-                          "pattern": "^[0-9]+$"
-                        }
-                      ]
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2147483647
+                    },
+                    "variable": {
+                      "type": "string"
                     },
                     "format": {
                       "enum": [
                         "string",
                         "object"
                       ]
+                    },
+                    "template": {
+                      "type": "string",
+                      "maxLength": 500
+                    },
+                    "provider": {
+                      "const": "qmsms"
+                    },
+                    "enabled": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
                     "from",
-                    "variable",
+                    "mode",
                     "pattern_id",
-                    "format"
+                    "variable",
+                    "format",
+                    "template",
+                    "provider",
+                    "enabled"
                   ]
                 }
               }
@@ -832,28 +953,45 @@
                 "additionalProperties": false,
                 "properties": {
                   "from": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^\\+?[0-9]{3,20}$"
                   },
-                  "variable": {
-                    "type": "string"
+                  "mode": {
+                    "enum": [
+                      "pattern",
+                      "text"
+                    ],
+                    "default": "pattern",
+                    "description": "Defaults to pattern. Fields for the inactive mode are ignored and prior stored values are retained; inactive values are never persisted as null."
                   },
                   "pattern_id": {
                     "oneOf": [
                       {
                         "type": "integer",
-                        "minimum": 1
+                        "minimum": 1,
+                        "maximum": 2147483647
                       },
                       {
                         "type": "string",
-                        "pattern": "^[0-9]+$"
+                        "pattern": "^[1-9][0-9]{0,9}$"
                       }
-                    ]
+                    ],
+                    "description": "Required for mode=pattern; 1..2147483647 (integer or decimal string)."
+                  },
+                  "variable": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z_][a-zA-Z0-9_-]{0,63}$"
                   },
                   "format": {
                     "enum": [
                       "string",
                       "object"
                     ]
+                  },
+                  "template": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "Text mode requires the configured variable in braces or legacy {code}. Reject unmatched or unknown placeholders."
                   },
                   "password": {
                     "type": "string",
@@ -866,15 +1004,52 @@
                       "string",
                       "null"
                     ],
-                    "writeOnly": true
+                    "writeOnly": true,
+                    "maxLength": 1024
+                  },
+                  "provider": {
+                    "const": "qmsms"
+                  },
+                  "enabled": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
                   "from",
                   "variable",
-                  "pattern_id",
-                  "format",
                   "password"
+                ],
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "mode": {
+                          "const": "text"
+                        }
+                      },
+                      "required": [
+                        "mode"
+                      ]
+                    },
+                    "then": {
+                      "required": [
+                        "template"
+                      ],
+                      "properties": {
+                        "template": {
+                          "type": "string",
+                          "maxLength": 500,
+                          "pattern": "\\{[a-zA-Z_][a-zA-Z0-9_-]{0,63}\\}"
+                        }
+                      }
+                    },
+                    "else": {
+                      "required": [
+                        "pattern_id",
+                        "format"
+                      ]
+                    }
+                  }
                 ]
               }
             }
@@ -1030,6 +1205,2318 @@
             }
           }
         ]
+      }
+    },
+    "/api/v1/register": {
+      "post": {
+        "operationId": "panelRegister",
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpAccepted"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Provider did not confirm request"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Register a customer and dispatch a simulated or provider OTP after password validation",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mobile": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true,
+                    "minLength": 8,
+                    "maxLength": 72
+                  }
+                },
+                "required": [
+                  "mobile",
+                  "password"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/register/resend": {
+      "post": {
+        "operationId": "panelRegisterResend",
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpAccepted"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Provider did not confirm request"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Resend the registration OTP for the pending session",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mobile": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "mobile"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/register/verify": {
+      "post": {
+        "operationId": "panelRegisterVerify",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PanelSession"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Verify registration OTP, create the customer and start an authenticated session",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[0-9]{6}$",
+                    "writeOnly": true
+                  }
+                },
+                "required": [
+                  "code"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recovery/request": {
+      "post": {
+        "operationId": "panelRecoveryRequest",
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpAccepted"
+                }
+              }
+            }
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "Provider did not confirm request"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Request a password recovery OTP without revealing account existence",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "mobile": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "mobile"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recovery/verify": {
+      "post": {
+        "operationId": "panelRecoveryVerify",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Verify recovery OTP and reset the password, invalidating existing sessions",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "pattern": "^[0-9]{6}$",
+                    "writeOnly": true
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true,
+                    "minLength": 8,
+                    "maxLength": 72
+                  }
+                },
+                "required": [
+                  "code",
+                  "password"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity": {
+      "get": {
+        "operationId": "getIdentity",
+        "responses": {
+          "200": {
+            "description": "Customer identity profile or masked support projection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/IdentityProfile"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdentitySupport"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Read the current identity profile",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Support-Id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "put": {
+        "operationId": "updateIdentity",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityProfile"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Update editable identity fields before submission",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityUpdateRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/documents": {
+      "post": {
+        "operationId": "uploadIdentityDocument",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityDocument"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Upload a private identity document (PDF/PNG/JPEG, max 5 MiB)",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "national_id_card",
+                      "birth_certificate"
+                    ]
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "file"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/documents/{document}": {
+      "get": {
+        "operationId": "getIdentityDocument",
+        "responses": {
+          "200": {
+            "description": "Private identity document bytes",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Download an owned identity document",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/submit": {
+      "post": {
+        "operationId": "submitIdentity",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityProfile"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Submit identity profile for admin review",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/identity/reviews": {
+      "get": {
+        "operationId": "adminIdentityReviews",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminIdentityReviewQueue"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "List identity profiles by review status",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "incomplete",
+                "submitted",
+                "approved",
+                "rejected"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/identity/documents/{document}": {
+      "get": {
+        "operationId": "adminIdentityDocument",
+        "responses": {
+          "200": {
+            "description": "Private identity document bytes",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Download an identity document for review",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/identity/reviews/{account}/decision": {
+      "post": {
+        "operationId": "adminIdentityDecision",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityDecisionResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Approve or reject a submitted identity profile",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "account",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "decision": {
+                    "enum": [
+                      "approve",
+                      "reject"
+                    ]
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "decision"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/permissions/{principal}": {
+      "get": {
+        "operationId": "adminPermissionsList",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPermissionsListing"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "List active permissions of an administrator",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "principal",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "put": {
+        "operationId": "adminPermissionsReplace",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPermissionsListing"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Replace active permissions of an administrator",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "principal",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminPermissionsReplaceRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notebooks": {
+      "get": {
+        "operationId": "listNotebooks",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotebooksList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "List notebooks for the customer or support scope",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_deleted",
+            "required": false,
+            "schema": {
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Support-Id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createNotebook",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notebook"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Create a notebook",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotebookNameRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notebooks/{notebook}": {
+      "patch": {
+        "operationId": "renameNotebook",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notebook"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Rename a notebook",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "notebook",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotebookNameRequest"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteNotebook",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Soft-delete a notebook",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "notebook",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/notebooks/{notebook}/restore": {
+      "post": {
+        "operationId": "restoreNotebook",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notebook"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Restore a soft-deleted notebook",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "notebook",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/notebooks/{notebook}/fields": {
+      "post": {
+        "operationId": "addNotebookField",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotebookField"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Add a custom field to a notebook (max 20)",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "notebook",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotebookNameRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notebooks/{notebook}/fields/{field}": {
+      "delete": {
+        "operationId": "deleteNotebookField",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Delete a custom field and strip its values from memberships",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "notebook",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "field",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/notebooks/{notebook}/contacts/{contact}": {
+      "delete": {
+        "operationId": "removeNotebookMembership",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Remove a contact from a notebook without deleting the contact",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "notebook",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "contact",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "updateNotebookMembership",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactMembershipUpdate"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Merge custom field values for a notebook membership",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "notebook",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "contact",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactMembershipPatch"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/contacts": {
+      "get": {
+        "operationId": "listContacts",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactsListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Search and page contacts for the customer or masked support scope",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "in": "query",
+            "name": "notebook_id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_deleted",
+            "required": false,
+            "schema": {
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "per_page",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Support-Id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createContact",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactCreated"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Create a contact or attach an existing profile (200 when not created)",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactCreateRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/contacts/{contact}": {
+      "get": {
+        "operationId": "getContact",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Contact"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ContactSupport"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Read a contact with notebook memberships",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "contact",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Support-Id",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "updateContact",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contact"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Update contact names",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "contact",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactUpdateRequest"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteContact",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Soft-delete a contact",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "contact",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/contacts/{contact}/restore": {
+      "post": {
+        "operationId": "restoreContact",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contact"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Restore a soft-deleted contact",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "contact",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/contacts/{contact}/restore": {
+      "post": {
+        "operationId": "adminRestoreContact",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contact"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Restore a soft-deleted contact across accounts with contacts.restore",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "contact",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/contacts/imports/sample": {
+      "get": {
+        "operationId": "contactImportSample",
+        "responses": {
+          "200": {
+            "description": "Sample CSV template",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Download a sample contact import CSV"
+      }
+    },
+    "/api/v1/contacts/imports": {
+      "post": {
+        "operationId": "contactImportPreview",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Upload CSV/TXT/XLSX (max 10 MiB, 100000 rows) and preview import validation",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "notebook_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "mapping": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "notebook_id",
+                  "file"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/contacts/imports/{import}": {
+      "get": {
+        "operationId": "contactImportReport",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Read an import preview or committed report",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "import",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/contacts/imports/{import}/errors.csv": {
+      "get": {
+        "operationId": "contactImportErrorsCsv",
+        "responses": {
+          "200": {
+            "description": "Row report CSV with formula-injection neutralization",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Download the full import row report CSV",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "import",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/contacts/imports/{import}/commit": {
+      "post": {
+        "operationId": "contactImportCommit",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportCommitResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "State conflict"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Commit a previewed import with keep_existing, fill_empty or confirmed replace strategy",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "import",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportCommitRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recipients/snapshots": {
+      "get": {
+        "operationId": "listRecipientSnapshots",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipientSnapshotsList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "List recipient snapshots of the customer account"
+      },
+      "post": {
+        "operationId": "createRecipientSnapshot",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipientSnapshotCreated"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "419": {
+            "description": "CSRF or media type error"
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Freeze a deduplicated recipient snapshot (requires approved identity)",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipientSnapshotCreateRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recipients/snapshots/{snapshot}": {
+      "get": {
+        "operationId": "getRecipientSnapshot",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipientSnapshotDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sign-in required or invalid session"
+          },
+          "403": {
+            "description": "Access denied"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "summary": "Read a frozen recipient snapshot",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "snapshot",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/settings/otp/test": {
+      "post": {
+        "operationId": "probeOwnerOtp",
+        "security": [
+          {
+            "panelSession": []
+          }
+        ],
+        "description": "Owner only. Sends a non-login sample to the authenticated owner using saved settings. One per five minutes.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "password"
+                ],
+                "properties": {
+                  "password": {
+                    "type": "string",
+                    "maxLength": 72,
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Provider accepted, delivery unconfirmed"
+          },
+          "401": {
+            "description": "No session"
+          },
+          "403": {
+            "description": "Denied"
+          },
+          "419": {
+            "description": "CSRF"
+          },
+          "422": {
+            "description": "Invalid fields"
+          },
+          "429": {
+            "description": "Too frequent"
+          },
+          "503": {
+            "description": "Disabled or acceptance unknown"
+          }
+        }
       }
     }
   },
@@ -1481,7 +3968,9 @@
               "bell",
               "users",
               "list",
-              "message"
+              "message",
+              "id-card",
+              "address-book"
             ]
           },
           "status": {
@@ -1613,12 +4102,41 @@
             "type": "string",
             "minLength": 8,
             "maxLength": 64
+          },
+          "mobile_verified": {
+            "type": "boolean"
+          },
+          "identity_status": {
+            "enum": [
+              "incomplete",
+              "submitted",
+              "approved",
+              "rejected",
+              null
+            ]
+          },
+          "admin_permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "admin.manage",
+                "identity.review",
+                "contacts.restore",
+                "line.manage",
+                "inbox.read",
+                "audit.read"
+              ]
+            }
           }
         },
         "additionalProperties": false,
         "required": [
           "actor_id",
           "role",
+          "mobile_verified",
+          "identity_status",
+          "admin_permissions",
           "account_id",
           "support_id",
           "csrf",
@@ -1627,6 +4145,1134 @@
           "navigation",
           "navigation_generation"
         ]
+      },
+      "OtpAccepted": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expires_in": {
+            "type": "integer"
+          },
+          "resend_after": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expires_in",
+          "resend_after"
+        ]
+      },
+      "IdentityDocument": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "enum": [
+              "national_id_card",
+              "birth_certificate"
+            ]
+          },
+          "original_name": {
+            "type": "string"
+          },
+          "mime": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "uploaded_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "original_name",
+          "mime",
+          "size",
+          "uploaded_at"
+        ]
+      },
+      "IdentityProfile": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "incomplete",
+              "submitted",
+              "approved",
+              "rejected"
+            ]
+          },
+          "first_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "family_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "national_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birth_certificate_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birth_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bank_card_masked": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mobile_verified": {
+            "type": "boolean"
+          },
+          "rejection_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "submitted_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewed_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentityDocument"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "first_name",
+          "family_name",
+          "national_id",
+          "birth_certificate_number",
+          "address",
+          "birth_date",
+          "bank_card_masked",
+          "mobile_verified",
+          "rejection_reason",
+          "submitted_at",
+          "reviewed_at",
+          "documents"
+        ]
+      },
+      "IdentitySupport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "incomplete",
+              "submitted",
+              "approved",
+              "rejected"
+            ]
+          },
+          "masked_name": {
+            "type": "string"
+          },
+          "mobile_verified": {
+            "type": "boolean"
+          },
+          "support_read_only": {
+            "const": true
+          }
+        },
+        "required": [
+          "status",
+          "masked_name",
+          "mobile_verified",
+          "support_read_only"
+        ]
+      },
+      "IdentityUpdateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "first_name": {
+            "type": "string"
+          },
+          "family_name": {
+            "type": "string"
+          },
+          "national_id": {
+            "type": "string"
+          },
+          "birth_certificate_number": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "bank_card": {
+            "type": "string"
+          }
+        }
+      },
+      "IdentityReviewItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "enum": [
+              "incomplete",
+              "submitted",
+              "approved",
+              "rejected"
+            ]
+          },
+          "first_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "family_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "national_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birth_certificate_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birth_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bank_card_masked": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mobile_verified": {
+            "type": "boolean"
+          },
+          "submitted_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewed_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rejection_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentityDocument"
+            }
+          }
+        },
+        "required": [
+          "account_id",
+          "status",
+          "first_name",
+          "family_name",
+          "national_id",
+          "birth_certificate_number",
+          "address",
+          "birth_date",
+          "bank_card_masked",
+          "mobile_verified",
+          "submitted_at",
+          "reviewed_at",
+          "rejection_reason",
+          "documents"
+        ]
+      },
+      "AdminIdentityReviewQueue": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentityReviewItem"
+            }
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "IdentityDecisionResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "approved",
+              "rejected"
+            ]
+          },
+          "gift": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "credit_issued": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "status",
+              "credit_issued"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "AdminPermissionsListing": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "principal_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "admin.manage",
+                "identity.review",
+                "contacts.restore",
+                "line.manage",
+                "inbox.read",
+                "audit.read"
+              ]
+            }
+          }
+        },
+        "required": [
+          "principal_id",
+          "permissions"
+        ]
+      },
+      "AdminPermissionsReplaceRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "admin.manage",
+                "identity.review",
+                "contacts.restore",
+                "line.manage",
+                "inbox.read",
+                "audit.read"
+              ]
+            }
+          }
+        },
+        "required": [
+          "permissions"
+        ]
+      },
+      "NotebookField": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "Notebook": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "contact_count": {
+            "type": "integer"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotebookField"
+            }
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deleted_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "contact_count",
+          "created_at",
+          "updated_at",
+          "deleted_at"
+        ]
+      },
+      "NotebooksList": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "notebooks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Notebook"
+            }
+          }
+        },
+        "required": [
+          "notebooks"
+        ]
+      },
+      "NotebookNameRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "ContactNotebook": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "custom_values": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "custom_values"
+        ]
+      },
+      "Contact": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mobile": {
+            "type": "string"
+          },
+          "first_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notebooks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContactNotebook"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "mobile",
+          "first_name",
+          "last_name",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "ContactSupport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mobile_masked": {
+            "type": "string"
+          },
+          "display_name_masked": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "mobile_masked",
+          "display_name_masked"
+        ]
+      },
+      "ContactCreated": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "created": {
+            "type": "boolean"
+          },
+          "contact": {
+            "$ref": "#/components/schemas/Contact"
+          },
+          "notebook_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "created",
+          "contact",
+          "notebook_id"
+        ]
+      },
+      "ContactCreateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mobile": {
+            "type": "string"
+          },
+          "first_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notebook_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "custom_values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "required": [
+          "mobile"
+        ]
+      },
+      "ContactUpdateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "first_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Pagination": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "type": "integer"
+          },
+          "per_page": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "total_pages": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page",
+          "per_page",
+          "total",
+          "total_pages"
+        ]
+      },
+      "ContactsListResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "contacts": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Contact"
+                },
+                {
+                  "$ref": "#/components/schemas/ContactSupport"
+                }
+              ]
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        },
+        "required": [
+          "contacts",
+          "pagination"
+        ]
+      },
+      "ContactMembershipUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "contact_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "notebook_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "custom_values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "required": [
+          "contact_id",
+          "notebook_id",
+          "custom_values"
+        ]
+      },
+      "ContactMembershipPatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "custom_values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "required": [
+          "custom_values"
+        ]
+      },
+      "ImportSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "valid": {
+            "type": "integer"
+          },
+          "invalid": {
+            "type": "integer"
+          },
+          "duplicate": {
+            "type": "integer"
+          },
+          "conflict": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "valid",
+          "invalid",
+          "duplicate",
+          "conflict"
+        ]
+      },
+      "ImportRow": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "row_number": {
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "valid",
+              "invalid",
+              "duplicate",
+              "conflict"
+            ]
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mobile": {
+            "type": "string"
+          },
+          "first_name": {
+            "type": "string"
+          },
+          "last_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "row_number",
+          "status",
+          "message",
+          "mobile",
+          "first_name",
+          "last_name"
+        ]
+      },
+      "ImportReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "enum": [
+              "previewed",
+              "committed"
+            ]
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ImportSummary"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mapping": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportRow"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "summary",
+          "columns",
+          "mapping",
+          "rows"
+        ]
+      },
+      "ImportCommitRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "strategy": {
+            "enum": [
+              "keep_existing",
+              "fill_empty",
+              "replace"
+            ]
+          },
+          "confirm_replace": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "strategy"
+        ]
+      },
+      "ImportCommitResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "const": "committed"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ImportSummary"
+          },
+          "committed": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "created": {
+                "type": "integer"
+              },
+              "attached": {
+                "type": "integer"
+              },
+              "updated": {
+                "type": "integer"
+              },
+              "skipped": {
+                "type": "integer"
+              },
+              "rejected": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "created",
+              "attached",
+              "updated",
+              "skipped",
+              "rejected"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "summary",
+          "committed"
+        ]
+      },
+      "RecipientSnapshotItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mobile": {
+            "type": "string"
+          },
+          "first_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "enum": [
+              "notebook",
+              "contact",
+              "manual"
+            ]
+          }
+        },
+        "required": [
+          "mobile",
+          "first_name",
+          "last_name",
+          "source"
+        ]
+      },
+      "RecipientSnapshotSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unique_count": {
+            "type": "integer"
+          },
+          "duplicate_count": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "unique_count",
+          "duplicate_count",
+          "created_at"
+        ]
+      },
+      "RecipientSnapshotCreated": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unique_count": {
+            "type": "integer"
+          },
+          "duplicate_count": {
+            "type": "integer"
+          },
+          "submitted_count": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipientSnapshotItem"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "unique_count",
+          "duplicate_count",
+          "submitted_count",
+          "created_at",
+          "items"
+        ]
+      },
+      "RecipientSnapshotDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unique_count": {
+            "type": "integer"
+          },
+          "duplicate_count": {
+            "type": "integer"
+          },
+          "submitted_count": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipientSnapshotItem"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "unique_count",
+          "duplicate_count",
+          "submitted_count",
+          "created_at",
+          "items"
+        ]
+      },
+      "RecipientSnapshotCreateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "notebook_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "contact_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "manual": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "RecipientSnapshotsList": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "snapshots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipientSnapshotSummary"
+            }
+          }
+        },
+        "required": [
+          "snapshots"
+        ]
+      },
+      "BinaryDocument": {
+        "type": "string",
+        "contentMediaType": "application/octet-stream"
       }
     },
     "securitySchemes": {

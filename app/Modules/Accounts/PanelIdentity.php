@@ -46,4 +46,35 @@ final class PanelIdentity
     {
         DB::table('panel_audit')->insert(['actor_id' => $actor, 'action' => 'otp.configure', 'allowed' => $allowed]);
     }
+
+    public function createCustomer(string $mobileKey, string $mobileEncrypted, #[\SensitiveParameter] string $passwordHash): object
+    {
+        $accountId = (string) Str::uuid();
+        $principalId = (string) Str::uuid();
+        DB::table('accounts')->insert(['id' => $accountId, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('panel_principals')->insert([
+            'id' => $principalId, 'account_id' => $accountId, 'role' => 'customer',
+            'password_hash' => $passwordHash, 'session_version' => 1,
+            'mobile_key' => $mobileKey, 'mobile_encrypted' => $mobileEncrypted,
+            'mobile_verified_at' => now(),
+        ]);
+        DB::table('identity_profiles')->insert([
+            'account_id' => $accountId, 'status' => 'incomplete',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return DB::table('panel_principals')->where('id', $principalId)->first();
+    }
+
+    public function resetPassword(string $principalId, #[\SensitiveParameter] string $password): bool
+    {
+        $updated = DB::table('panel_principals')->where('id', $principalId)
+            ->whereNull('disabled_at')
+            ->update([
+                'password_hash' => Hash::make($password),
+                'session_version' => DB::raw('session_version + 1'),
+            ]);
+
+        return $updated === 1;
+    }
 }

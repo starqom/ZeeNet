@@ -33,6 +33,13 @@ class TddGateTests(unittest.TestCase):
         zn_quality.test_pairing(["web/src/component.tsx", "tools/p2_components.mjs"])
         zn_quality.test_pairing(["tools/zn_health_probe.py", "tools/tests/test_engineering.py"])
 
+    def test_shell_check_path_is_posix_for_bash(self):
+        from pathlib import PureWindowsPath
+        self.assertEqual(
+            zn_quality.shell_check_path(PureWindowsPath(r"E:\repo\infra\install-php.sh")),
+            "E:/repo/infra/install-php.sh",
+        )
+
 
 class LeaseGateTests(unittest.TestCase):
     def setUp(self):

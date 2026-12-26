@@ -28,6 +28,7 @@ import { DetailModal } from '@/components/panel/detail-modal'
 import { RecipientTable, type RecipientRow } from '@/components/panel/recipient-table'
 import type { TableRegistry } from '@/shared/table-registry'
 import { usersTableRegistry } from '@/shared/table-registry'
+import { P3Scenario } from './p3-scenarios'
 
 function useInvalidCount() {
   const [invalid, setInvalid] = useState<Record<string, string>>({})
@@ -880,14 +881,17 @@ function RecipientHarness() {
 }
 
 function App() {
-  const scenario =
-    new URLSearchParams(window.location.search).get('scenario') ?? 'money'
+  const params = new URLSearchParams(window.location.search)
+  const scenario = params.get('scenario') ?? 'money'
+  const variant = params.get('variant') ?? 'default'
   if (scenario === 'money') return <MoneyHarness />
   if (scenario === 'jalali') return <JalaliHarness />
   if (scenario === 'table') return <TableHarness />
   if (scenario === 'advanced') return <AdvancedHarness />
   if (scenario === 'detail') return <DetailHarness />
   if (scenario === 'recipient') return <RecipientHarness />
+  if (scenario.startsWith('p3-'))
+    return <P3Scenario scenario={scenario} variant={variant} />
   return <main>سناریوی ناشناخته</main>
 }
 

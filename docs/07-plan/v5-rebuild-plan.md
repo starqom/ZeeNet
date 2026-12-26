@@ -1,5 +1,16 @@
 # V5 Rebuild Plan (Refined Snapshot)
 
+## ZN-R1 — اصلاح مصوب مالک در ۲۶ دسامبر ۲۰۲۶
+
+[دفتر وضعیت](plan-status.json) مرجع یگانهٔ ۱۱۸ ردیف است. نسخهٔ چاپی اولیه و جداول قدیمی پایین صفحه برای ردیابی تاریخچه حفظ شده‌اند. محدوده و ترتیب جاری از این اصلاحیه و آرایهٔ فازها در دفتر خوانده می‌شود.
+
+- P0 زیرساخت و بازیابی، P1 هسته و گراف، P2 پنل و P3 حساب، هویت و مخاطبان در محیط محلی اجرا می‌شوند. P4 مجاز نیست.
+- P0-12 برای سرور، P0-18 برای دستگاه و عضو دوم و P1-14 برای استقرار خارجی با همان شناسه و بدون پذیرش به P11 منتقل شدند. اکنون P0 شانزده و P1 سیزده وظیفه دارند.
+- در P11-01 بخش خارجی کارهای ترکیبی ثبت شد. ساخت، سنجش، حفاظت، قفل، بازیابی، تحلیل گراف و آزمون پنل در فازهای محلی باقی می‌مانند. بازبینی مستقل فنی برای هر انتشار الزامی است.
+- وابستگی محلی از زیرساخت به هسته، پنل و سپس حساب می‌رسد. آزمون تحویل به عضو دیگر، رأی انسانی GitHub، دسترسی اعضای آینده، رجیستری، VPS، استقرار اینترنتی و پایش خارجی فقط پیش‌نیاز P11 هستند. آزمون واقعی پیامک با مالک است.
+
+## Historical baseline before the amendment
+
 ## Plan identity and status
 
 This document is a refined, public-safe summary of the V5 rebuild plan. The authoritative source plan remains the archive-only `v5-kit/PLAN.json` and is not mutated; this page and the sanitized machine-readable snapshot [`plan-status.json`](plan-status.json) mirror its structure and record only evidence-backed acceptance under governance.

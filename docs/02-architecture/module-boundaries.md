@@ -1,19 +1,21 @@
-# Local module boundaries (P2-02/P2-04)
+# Local module boundaries (P2-02/P2-04/P3)
 
-The composition root in `AppServiceProvider` binds `AccountDirectory` to PostgreSQL and the `SmsEngine` outbox/inbox/lease services to PostgreSQL/Redis. Other ports describe future dependencies and have no bindings, routes or commercial effects. The original four diagnostics have been extended by [panel authentication and owner settings](../07-plan/p2-access-review.md) and the [P2-04 durable outbox transport](../07-plan/p2-04-outbox-review.md). See [OpenAPI](openapi.json) for implemented routes.
+The composition root in `AppServiceProvider` binds `AccountDirectory` to PostgreSQL and the `SmsEngine` outbox/inbox/lease services to PostgreSQL/Redis. Since P3 it also binds the cross-module contracts `IdentityDirectory` → `DatabaseIdentityDirectory`, `MobileNumber` → `MobileNumbers`, `RecipientSource` → `ContactBook`, `GiftEntitlements` → `DatabaseGiftEntitlements`, `WalletBalance` → `DatabaseWalletBalance`, `WalletLedger` → `DatabaseWalletLedger` and `AdminDirectory` → `DatabaseAdminDirectory` (the deterministic lowest-id admin principal used only for owner fallback when `otp_settings` has no stored owner). Other ports describe future dependencies and have no bindings, routes or commercial effects. The original four diagnostics have been extended by [panel authentication and owner settings](../07-plan/p2-access-review.md), the [P2-04 durable outbox transport](../07-plan/p2-04-outbox-review.md) and the [P3 operation matrix](../07-plan/p3-01-operation-matrix.md). See [OpenAPI](openapi.json) for implemented routes.
 
 ## Dependency tree and ownership
 
 | Module | Allowed dependencies via Contracts | Exclusive writes |
 | --- | --- | --- |
-| Accounts | none | accounts, principals, grants, support sessions, verification |
-| Contacts | Accounts | profiles, notebooks, memberships, custom fields |
-| Finance | Accounts | wallet ledger, reservations, gift expiry, prices |
-| Providers | Accounts | line assignments, provider configuration, OTP dispatch attempts |
-| Campaigns | Accounts, Contacts, Finance, Providers | revisions, snapshots, approval, acceptance outbox |
+| Accounts | none | accounts, principals, grants, support sessions, panel audit, verification, OTP challenges/deliveries, admin permissions, identity profiles/documents |
+| Contacts | Accounts | notebooks, notebook fields, contacts, memberships, contact imports/rows |
+| Finance | Accounts | wallet ledger, gift entitlements, reservations, gift expiry, prices |
+| Providers | Accounts | line assignments, provider configuration, OTP settings/dispatch attempts |
+| Campaigns | Accounts, Contacts, Finance, Providers | recipient snapshots and snapshot items, revisions, approval, acceptance outbox |
 | SmsEngine | none | restricted tables `outbox_messages`, `outbox_inbox`, `outbox_leases`; queues, claims, fences, attempts, provider receipts, result outbox |
 
-Within `app/Modules`, references to another module must go through its Contracts namespace on an allowed edge. HTTP and console adapters resolve public ports. Composition bindings are centralized. Never bypass ownership via SQL, dynamic container keys or shared models. The AST test checks static module references and known table names in literal strings. Register new tables in the test when adding migrations (`outbox_messages`, `outbox_inbox`, `outbox_leases` are registered as SmsEngine-owned). Dynamic queries and lookups need separate review. A positive account existence check alone never authorizes an operation.
+Within `app/Modules`, references to another module must go through its Contracts namespace on an allowed edge. HTTP and console adapters resolve public ports. Composition bindings are centralized. Never bypass ownership via SQL, dynamic container keys or shared models. The AST test checks static module references and known table names in literal strings. Register new tables in the test when adding migrations (`outbox_messages`, `outbox_inbox`, `outbox_leases` are registered as SmsEngine-owned; P3 tables are registered under Accounts, Contacts, Finance, Campaigns and Providers). Admin permission keys (`AdminPermissions::KNOWN`) and front-end route-only literals are the only allowed non-table string exceptions. Dynamic queries and lookups need separate review. A positive account existence check alone never authorizes an operation.
+
+P3 keeps the policy boundaries explicit: Accounts owns all identity state (national ID and birth certificate encrypted, national ID HMAC unique even for disabled accounts, raw bank card never returned); Contacts owns shared customer profiles and per-notebook memberships; Campaigns owns frozen recipient snapshots and reads contacts only through `RecipientSource`; Finance owns gifts and the wallet and reads account status only through `AccountDirectory`, serializing balance changes on the account row. No module stores OTP, password, national ID, bank card or document bytes in audit rows or logs.
 
 Existing accounts and infrastructure readiness migrations stay in `database/migrations`. Add uniquely timestamped migrations under `app/Modules/<Owner>/Migrations`, automatically registered by the service provider. Expand before switching readers, backfill in bounded idempotent batches, then contract only after rollback compatibility expires. Scope unique keys and foreign references by account where applicable.
 

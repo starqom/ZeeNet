@@ -1,5 +1,7 @@
 # ADR-0002: Local-Docker Development First with Deferred Release Gates
 
+**2026-12-26 amendment:** local Docker → local core → shared panel → identity and contacts. [P11](../07-plan/v5-rebuild-plan.md) owns the registry, external environments, team onboarding and device transfer. No scope expansion beyond P3.
+
 | Field | Value |
 |---|---|
 | ADR ID | `ADR-0002` |

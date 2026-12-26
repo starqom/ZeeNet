@@ -2,6 +2,7 @@
 
 return [
     'files' => [
+        'ZN_GIFT_FILE' => env('ZN_GIFT_FILE'),
         'ZN_SETUP_FILE' => env('ZN_SETUP_FILE'),
         'ZN_DEFAULTS_FILE' => env('ZN_DEFAULTS_FILE'),
     ],

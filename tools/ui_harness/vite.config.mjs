@@ -37,6 +37,14 @@ export default {
         find: /^react-dom\/client$/,
         replacement: path.resolve(webNodeModules, 'react-dom/client.js'),
       },
+      {
+        find: /^@tanstack\/react-query$/,
+        replacement: path.resolve(webNodeModules, '@tanstack/react-query'),
+      },
+      {
+        find: /^@tanstack\/react-router$/,
+        replacement: path.resolve(webNodeModules, '@tanstack/react-router'),
+      },
     ],
   },
   build: {

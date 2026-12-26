@@ -1,12 +1,17 @@
 # SMS Engine Contract
 
+## Owner OTP delivery (2026-12-26)
+
+Only QmSms REST v3 is supported. Use sms/pattern-send with JSON-string message per v3. Object encoding remains a compatibility option, unverified with the provider. For sms/send, use the configured variable in braces (default `{verification-code}`) or legacy `{code}`. Reject unfilled placeholders. Settings are encrypted. The probe acts on saved settings only and cannot create a usable login code. Automated tests use fake HTTP. Real delivery and verification in each mode are reserved for the owner. Never retry a timeout automatically. Disabling delivery stops new SMS logins including the owner. Keep a signed-in owner session open, reactivate and test before logout. If locked out require offline recovery from a verified configuration backup, never bypass OTP.
+
+
 ## Purpose and status
 
 This document defines the replaceable boundary between the Laravel business application and the SMS engine. P2 implemented the first local transport (durable PostgreSQL outbox/inbox/scheduler lease with Redis ID-only wakeups) and the [local v1 result schema](result-v1.schema.json) with an independent fixture consumer. Provider adapters, live calls, billing/campaign consumers, and a separate non-PHP engine remain future work. The contract is language-neutral: the initial V5 implementation uses PHP components/workers, but the durable protocol allows a Rust engine to replace the processor later without changing the API, ledger, or UI.
 
 **Primary sources:** `v5-kit/REBUILD_FA.md`, `rc11-final/03_ZeeNet_SMS_Engine_and_Monitoring_Core_FA.md`.
 
-Local P2-04 code exists under `App\Modules\SmsEngine` (`Outbox`, `Inbox`, `SchedulerLease`, `RedisWakeup`, `SmsResultV1`, worker/scheduler commands, migrations 000005–000008) and is covered by `tests/Feature/OutboxQueueTest.php`. Laravel Horizon and `ext-pcntl` are **not installed** (documented prerequisite gap in [P2-04 review](../07-plan/p2-04-outbox-review.md)); `/api/v1/admin/queue` reports `horizon=false`. No live campaign SMS-engine provider adapter is enabled; the P2-03 owner OTP dispatch path under `Providers\QmSms` is separate from future campaign engine provider adapters and attempt records. Live provider calls and real sends remain forbidden until D6, authorization, and evidence are in place.
+Local P2-04 code exists under `App\Modules\SmsEngine` (`Outbox`, `Inbox`, `SchedulerLease`, `RedisWakeup`, `SmsResultV1`, worker/scheduler commands, migrations 000005–000008) and is covered by `tests/Feature/OutboxQueueTest.php`. Laravel Horizon and `ext-pcntl` are **not installed** (documented prerequisite gap in [P2-04 review](../07-plan/p2-04-outbox-review.md)); `/api/v1/admin/queue` reports `horizon=false`. No live campaign SMS-engine provider adapter is enabled; the P2-03 owner OTP dispatch path under `Providers\QmSms` is separate from future campaign engine provider adapters and attempt records. Under the owner-authorized 2026-12-26 OTP directive, that owner-only OTP path may send real login/registration/recovery codes after the owner saves encrypted provider settings: `pattern` mode uses `sms/pattern-send` with the configured variable (default `verification-code`), and `text` mode uses `sms/send` with an owner template containing `{code}`. Automated tests and CI must use `Http::fake()` and synthetic fixtures; real sends occur only when owner-configured settings exist, and the token is never returned, logged, or documented. Campaign SMS-engine live calls and real sends remain gated by D6, authorization, and evidence.
 
 ## Ownership boundary
 

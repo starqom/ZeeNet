@@ -2,6 +2,8 @@
 
 ## Authority and scope
 
+**Current policy verified 2026-12-26.** GitHub readback requires PR, strict base, resolved conversations, linear history, administrator enforcement, no force push and no deletion. Five required checks from GitHub Actions app 15368 are static-gate, backend-gate, frontend-gate, lease-guard and trusted-lease-evaluator. Owner explicitly approved zero required human reviews until P11. Technical QA remains independent. Recheck the lease, base, check identity and head immediately before squash merge. Earlier rollout proposals and multi-member prerequisites below are historical. Never downgrade these controls with the legacy bootstrap helper.
+
 Owner authorized these six engineering improvements and requested no Codex or Docker execution for this round. Preserve PHP/Laravel, React/shadcn-admin, PostgreSQL, Redis, the 118-row ledger, all decisions and deployment boundaries. This candidate may be built on a separate GitHub branch under an active lease via equivalent guarded Git API operations (not a direct main push). No phase acceptance or public deployment follows from this authorization alone.
 
 ## Work cycle

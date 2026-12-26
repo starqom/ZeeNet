@@ -17,7 +17,7 @@ export default defineConfig({
     tanstackRouter({
       target: 'react',
       routeFileIgnorePattern:
-        '^(?!__root[.]tsx$|_authenticated$|index[.]tsx$|route[.]tsx$|users[.]tsx$|settings$|profile[.]tsx$|account[.]tsx$|notifications[.]tsx$|settings[.]otp[.]tsx$).+',
+        '^(?!__root[.]tsx$|_authenticated$|index[.]tsx$|route[.]tsx$|users[.]tsx$|settings$|profile[.]tsx$|account[.]tsx$|notifications[.]tsx$|settings[.]otp[.]tsx$|[(]auth[)]$|sign-in[.]tsx$|sign-up[.]tsx$|forgot-password[.]tsx$|identity[.]tsx$|contacts[.]tsx$|recipients[.]tsx$|admin$).+',
       autoCodeSplitting: true,
     }),
     react(),

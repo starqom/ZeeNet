@@ -1,5 +1,7 @@
 import {
   Bell,
+  BookUser,
+  IdCard,
   LayoutDashboard,
   List,
   MessageSquareText,
@@ -41,6 +43,8 @@ const NAV_ICONS = {
   users: UsersRound,
   list: List,
   message: MessageSquareText,
+  'id-card': IdCard,
+  'address-book': BookUser,
 } as const
 
 function iconFor(name: string) {

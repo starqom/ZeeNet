@@ -1,5 +1,7 @@
 # Delivery Gates and Evidence
 
+**Current scope (2026-12-26).** Apply [ZN-R1](../07-plan/v5-rebuild-plan.md) before the historical snapshots below. P0–P3 local checks and independent technical review are required. No local acceptance satisfies P11 external, human or capacity checks. Five checks and PR-only integration are enforced as recorded in [the workflow](engineering-workflow.md).
+
 ## Purpose and authority
 
 This document is the canonical control sheet for hard gates, acceptance evidence, team execution rules, and non-claims. It governs how a plan row may move from `pending` to `accepted`. A plan row is not accepted because a document exists, a tool ran once, or an agent claims success.

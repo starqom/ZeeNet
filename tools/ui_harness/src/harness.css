@@ -1,6 +1,8 @@
 @import '../../../web/src/styles/index.css';
 @source '../../../web/src/components/panel';
 @source '../../../web/src/components/ui';
+@source '../../../web/src/components/layout';
+@source '../../../web/src/features';
 @source './';
 
 body {
